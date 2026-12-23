@@ -18,7 +18,7 @@ function readStorage(): Progress | null {
     const saved: unknown = JSON.parse(localStorage.getItem(KEY) ?? '{}');
     if (!saved || typeof saved !== 'object') return null;
     return Object.fromEntries(Object.entries(saved).flatMap(([id, lineups]) =>
-      (Array.isArray(lineups) ? [[id, lineups.filter(isValidLineup).slice(0, MAX_ATTEMPTS)]] : [])));
+      (Array.isArray(lineups) ? [[id, lineups.filter(l => isValidLineup(l)).slice(0, MAX_ATTEMPTS)]] : [])));
   } catch {
     return null;
   }

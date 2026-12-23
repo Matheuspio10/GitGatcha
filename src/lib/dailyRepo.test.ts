@@ -4,12 +4,12 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { MESSAGES } from '../i18n/messages';
 import {
-  allLineups, attemptSquares, costsOf, explain, forecast, isValidLineup, MAX_ATTEMPTS, needOf, planByHand, runLineup, shareGrid, solve, TWISTS,
+  allLineups, attemptSquares, billOf, costNow, explain, forecast, guess, isValidLineup, MAX_ATTEMPTS, runLineup, shareGrid, solve, TWISTS,
   type Attempt, type DailyRepoChallenge,
 } from './dailyRepo';
 import {
-  bestThree, brokenPromises, combatLanguages, DAYS, drawOffer, languagesAreDistinct, nobodyIsBestAtEverything, obviousLineup, PHASE_STATS, pointless,
-  problemsOf, readability, rivalFromFacts, TWIST_RULES,
+  bestThree, combatLanguages, DAYS, drawOffer, guesses, languagesAreDistinct, nobodyIsBestAtEverything, obviousLineup, PHASE_STATS, pointless,
+  problemsOf, readability, rivalFromFacts, surprises, TWIST_RULES,
 } from './dailyRepoGenerator';
 import { mulberry32 } from './seededRng';
 
@@ -26,6 +26,7 @@ test('every saved challenge passes the generator rules for its day', () => {
     assert.equal(c.twist, DAYS[i].target.twist);
     assert.deepEqual(problemsOf(c, DAYS[i].target), [], c.repo);
     assert.equal(c.winners, winnersOf(i).length, c.repo);
+    assert.equal(c.best, Math.max(...winnersOf(i).map(w => runLineup(c, w).duels.at(-1)!.devHp.end)), c.repo);
   });
 });
 
@@ -34,12 +35,31 @@ test('the idea told to the player is a fact, checked against the real battles', 
   challenges.forEach((c, i) => assert.ok(TWIST_RULES[c.twist](c.cost, winnersOf(i)), c.repo));
 });
 
-test('the costs on the screen are enough to plan: done by hand they get at least 97% of the lineups right', () => {
-  challenges.forEach((c, i) => {
-    assert.ok(readability(c, c.cost, solved[i]) >= 0.97, c.repo);
-    assert.equal(brokenPromises(c, c.cost, solved[i]), 0, `${c.repo}: a last pick that looked safe lost, or a hopeless one won`);
-    assert.deepEqual(c.cost, c.offer.map(d => costsOf(c.rival, d)), `${c.repo}: costs out of date`);
-  });
+test('the numbers on the page let a player work out the result, and never promise the opposite of what happens', () => {
+  for (const c of challenges) {
+    const list = guesses(c, c.twist);
+    assert.ok(readability(list) >= 0.95, `${c.repo}: ${readability(list)}`);
+    assert.deepEqual(surprises(list, c.twist), [], c.repo);
+  }
+});
+
+test('the number of whoever enters next is their real battle: 100% or less means the phase falls', () => {
+  for (const c of challenges) {
+    for (const lineup of allLineups(c.offer.length)) {
+      const { duels } = runLineup(c, lineup);
+      lineup.forEach((dev, place) => {
+        const duel = duels.find(d => d.dev === dev);
+        if (!duel) return;
+        const shown = costNow(c, lineup.slice(0, place), dev);
+        const at = `${c.repo} ${lineup} (${place + 1})`;
+        assert.equal(shown.findIndex(x => x !== null), duel.phase, at);
+        assert.equal(shown[duel.phase]! <= 100, duel.phaseHp.end === 0, at);
+        if (duel.phaseHp.end === 0) assert.equal(shown[duel.phase], 100 - duel.devHp.end, at);
+      });
+    }
+    // The table before any pick
+    c.offer.forEach((_, dev) => assert.deepEqual(costNow(c, [], dev), c.cost[dev], c.repo));
+  }
 });
 
 test('there is a choice to make: nobody is the best everywhere, nobody is hopeless, and after the first day the obvious teams lose', () => {
@@ -74,11 +94,11 @@ test('an empty plan is the whole project', () => {
 });
 
 test('adding up what is left', () => {
-  assert.equal(needOf([40, 60, 90], { phase: 0, left: 100 }), 190);
-  assert.equal(needOf([40, 60, 90], { phase: 1, left: 50 }), 120);
-  assert.equal(needOf([40, 60, 90], { phase: 2, left: 10 }), 9);
-  assert.ok(planByHand([[50, 50, 50], [200, 200, 40], [100, 100, 90]], [0, 1, 2]));
-  assert.ok(!planByHand([[50, 60, 50], [200, 200, 100], [300, 300, 310]], [0, 1, 2]));
+  assert.equal(billOf([null, 40, 55]), 95);
+  assert.deepEqual(guess([[null, 40, 55]], { phase: 1, left: 30 }), { wins: true, margin: 5 });
+  assert.deepEqual(guess([[null, 40, 90]], { phase: 1, left: 30 }), { wins: false, margin: 30 });
+  // The second one takes half of phase 2, so it costs half to the third
+  assert.deepEqual(guess([[null, 200, 200], [null, 80, 50]], { phase: 1, left: 100 }), { wins: true, margin: 10 });
 });
 
 test('a lineup gives the same battle to everyone, whatever names are on the cards', () => {
@@ -144,7 +164,7 @@ test('every sentence about the result is true', () => {
         const beaten = new Set(a.duels.filter(d => d.phaseHp.end === 0).map(d => d.phase));
         assert.ok(!beaten.has(cause.phase) && [...Array(cause.phase).keys()].every(p => beaten.has(p)), at);
         assert.equal(cause.left, a.duels.filter(d => d.phase === cause.phase).at(-1)?.phaseHp.end ?? 100, at);
-        assert.ok(cause.key === 'short' ? cause.need > 100 : cause.need > 90 && cause.need <= 100, `${at}: ${cause.need}`);
+        assert.ok(cause.key === 'short' ? cause.need > 100 : cause.need > 95 && cause.need <= 100, `${at}: ${cause.need}`);
       }
     }
   }
@@ -156,8 +176,8 @@ test('a draw does not light the last square, and the share grid says nobody who 
   assert.deepEqual(attemptSquares(draw), [true, true, false]);
   const duel = { dev: 2, phase: 2, devHp: { start: 50, end: 0 }, phaseHp: { start: 40, end: 0 } };
   assert.deepEqual(explain(challenges[0], { ...draw, lineup: [0, 1, 2], duels: [duel] } as unknown as Attempt), { key: 'draw' });
-  assert.equal(shareGrid('Repo · curl', [{ won: false, cleared: 1 }, { won: true, cleared: 3 }]), 'Repo · curl\n🟩⬛⬛\n🟩🟩🟩  2/3');
-  assert.equal(shareGrid('x', Array.from({ length: MAX_ATTEMPTS }, () => ({ won: false, cleared: 2 }))), 'x\n🟩🟩⬛\n🟩🟩⬛\n🟩🟩⬛  X/3');
+  assert.equal(shareGrid('Repo · curl', [{ won: false, cleared: 1, duels: [] }, { won: true, cleared: 3, duels: [{ ...duel, devHp: { start: 50, end: 12 } }] }]), 'Repo · curl\n🟩⬛⬛\n🟩🟩🟩  2/3  ❤️12%');
+  assert.equal(shareGrid('x', Array.from({ length: MAX_ATTEMPTS }, () => ({ won: false, cleared: 2, duels: [] }))), 'x\n🟩🟩⬛\n🟩🟩⬛\n🟩🟩⬛  X/3');
 });
 
 test('saved lineups from the browser are checked before use', () => {
@@ -178,4 +198,16 @@ test('every challenge has its texts in both languages, in up to 240 characters',
     const repos = messages.dailyRepo.repos as Record<string, { name: string; story: string }>;
     for (const c of challenges) assert.ok(repos[c.slug].name && repos[c.slug].story.length <= 240, c.slug);
   }
+});
+
+test('the browser keeps every attempt of every challenge', async () => {
+  const store = new Map<string, string>();
+  (globalThis as { localStorage?: unknown }).localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => store.set(k, v) };
+  const { saveAttempt } = await import('../app/lab/daily-repo/progress');
+  const saved = () => JSON.parse([...store.values()][0]);
+  for (const l of [[0, 1, 2], [1, 2, 3], [2, 1, 0]]) saveAttempt('a', l);
+  saveAttempt('b', [5, 4, 3]);
+  assert.deepEqual(saved(), { a: [[0, 1, 2], [1, 2, 3], [2, 1, 0]], b: [[5, 4, 3]] });
+  saveAttempt('a', [3, 2, 1]); // a fourth one doesn't count
+  assert.equal(saved().a.length, MAX_ATTEMPTS);
 });

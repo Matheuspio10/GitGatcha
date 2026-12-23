@@ -8,11 +8,11 @@ import { useReducedMotion } from 'framer-motion';
 import { useLocale, useTranslations } from 'next-intl';
 import { copyText } from '@/components/ShareButtons';
 import {
-  allLineups, attemptSquares, explain, forecast, isValidLineup, MAX_ATTEMPTS, needOf, PHASES, runLineup, shareGrid, squaresText, TEAM_SIZE,
+  attemptSquares, billOf, costNow, explain, forecast, isValidLineup, LOOK_AHEAD, MAX_ATTEMPTS, PHASES, runLineup, shareGrid, squaresText, TEAM_SIZE,
   type Attempt, type DailyRepoChallenge, type Standing,
 } from '@/lib/dailyRepo';
 import type { DevFace } from '@/lib/dailyRepoDevs';
-import { anonymousAvatar, costLeft, CostTable, PhaseBars, Stage, WhyNumbers, type ShownDev } from './parts';
+import { anonymousAvatar, CostTable, PhaseBars, Stage, WhoDidWhat, WhyNumbers, type ShownDev } from './parts';
 import { clearProgress, saveAttempt, useProgress } from './progress';
 
 const BattleReplay = dynamic(() => import('@/components/BattleReplay').then(m => m.BattleReplay), { ssr: false });
@@ -65,7 +65,7 @@ function HowItWorks({ open }: { open: boolean }) {
     <details key={String(open)} open={open} className="my-4 rounded-xl border border-slate-800 bg-slate-900/60 px-3">
       <summary className="min-h-11 cursor-pointer py-3 text-sm font-bold text-white">{t('title')}</summary>
       <ul className="space-y-1.5 pb-3 text-[14px] leading-snug text-slate-200">
-        {(['cost', 'carry', 'over'] as const).map(k => (
+        {(['cost', 'carry', 'over', 'last'] as const).map(k => (
           <li key={k} className="flex gap-2"><span aria-hidden className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-commit" />{t(k)}</li>
         ))}
       </ul>
@@ -82,7 +82,7 @@ export default function DailyRepoClient({ challenges, faces }: Props) {
   const [playing, setPlaying] = useState(false);
 
   const status = (c: DailyRepoChallenge, i: number): Status => {
-    const all = progress[c.id] ?? [];
+    const all = (progress[c.id] ?? []).filter(l => isValidLineup(l, c.offer.length));
     const lineups = playing && i === index ? all.slice(0, -1) : all;
     if (lineups.some(l => runLineup(c, l).won)) return 'solved';
     return lineups.length >= MAX_ATTEMPTS ? 'failed' : 'open';
@@ -169,8 +169,9 @@ function Board({ challenge, faces, onCounting, nav }: {
   const [watching, setWatching] = useState<Attempt | null>(null);
   const view: View = chosen ?? (over ? { name: 'result', attempt: attempts[attempts.length - 1] } : { name: 'pick' });
 
-  /** The first two picks, played for real; the third is the player's call. */
-  const plan = useMemo(() => forecast(challenge, picks.slice(0, TEAM_SIZE - 1)), [challenge, picks]);
+  /** The picks the page plays ahead, for real. The rest is the player's call. */
+  const known = useMemo(() => picks.slice(0, LOOK_AHEAD[challenge.twist]), [challenge, picks]);
+  const plan = useMemo(() => forecast(challenge, known), [challenge, known]);
   const ready = picks.length === TEAM_SIZE;
   const repeated = ready && (attempts.some(a => sameLineup(a.lineup, picks)) || (!!lastTraining && sameLineup(lastTraining, picks)));
   const left = MAX_ATTEMPTS - attempts.length;
@@ -215,8 +216,14 @@ function Board({ challenge, faces, onCounting, nav }: {
         </div>
         <p className="text-lg font-extrabold leading-snug text-white">{t(`twist.${challenge.twist}.title`)}</p>
         <p className="mt-1 text-[14px] leading-snug text-slate-200">
-          {t(`twist.${challenge.twist}.text`, { winners: challenge.winners, total: allLineups(challenge.offer.length).length })}
+          {t(`twist.${challenge.twist}.text`)}
         </p>
+        {/* Only after losing: before, it would play the challenge for you */}
+        {!solved && attempts.length > 0 && view.name !== 'stage' && (
+          <p className="mt-2 flex gap-1.5 text-[14px] leading-snug text-amber-200">
+            <Lightbulb size={17} weight="fill" className="mt-0.5 shrink-0" /> {t('hint', { text: t(`twist.${challenge.twist}.hint`) })}
+          </p>
+        )}
       </div>
 
       {view.name === 'pick' && (
@@ -241,32 +248,27 @@ function Board({ challenge, faces, onCounting, nav }: {
                 )}
               </div>
             )}
-            <CostTable challenge={challenge} devs={devs} picks={picks} at={plan} onToggle={toggle} />
+            <CostTable challenge={challenge} devs={devs} picks={picks} known={known} at={plan} onToggle={toggle} />
             <WhyNumbers challenge={challenge} devs={devs}
               date={new Date(challenge.facts.checkedAt).toLocaleDateString(locale, { dateStyle: 'medium', timeZone: 'UTC' })} />
           </div>
 
           {/* On phones the plan stays under the thumb while the table scrolls */}
           <div className="sticky bottom-[var(--bottom-nav-h)] z-20 -mx-4 mt-3 border-t border-slate-700 bg-ink-0/95 px-4 pb-3 pt-3 backdrop-blur lg:bottom-auto lg:top-20 lg:mx-0 lg:mt-0 lg:rounded-2xl lg:border lg:p-4">
-            {/* Before the first pick the plan is one line, so phones show the whole table */}
-            <div className={clsx(picks.length === 0 && 'hidden lg:block')}>
-              <div className="mb-2 flex items-center justify-between gap-2">
-                <h3 className="text-sm font-bold text-white">{t('plan.title')}</h3>
-                <button type="button" onClick={() => setPicks([])} disabled={picks.length === 0}
-                  className="-my-3 min-h-11 px-2 text-[13px] text-slate-400 underline underline-offset-4 enabled:hover:text-white disabled:opacity-0">
-                  {t('plan.clear')}
-                </button>
-              </div>
-              <PhaseBars duels={plan.duels} devs={devs} lineup={picks} open />
-            </div>
-            <PlanLine challenge={challenge} devs={devs} picks={picks} plan={plan} />
+            {/* On phones it stays small: one line before the first pick, the button only when there is a team */}
+            <div className={clsx(picks.length === 0 && 'hidden lg:block')}><PhaseBars duels={plan.duels} devs={devs} lineup={picks} open compact /></div>
+            <PlanLine challenge={challenge} devs={devs} picks={picks} known={known} plan={plan} />
             <button type="button" onClick={fight} disabled={!ready || repeated}
-              className={clsx('btn-brand mt-2 w-full items-center justify-center gap-2 py-3 text-base font-bold text-white disabled:opacity-50', picks.length === 0 ? 'hidden lg:flex' : 'flex')}>
+              className={clsx('btn-brand mt-2 w-full items-center justify-center gap-2 py-3 text-base font-bold text-white disabled:opacity-50', ready ? 'flex' : 'hidden lg:flex')}>
               <Sword size={18} weight="fill" /> {ready ? t('fight') : t('pickMore', { count: TEAM_SIZE - picks.length })}
             </button>
-            <p className="mt-1.5 text-center text-[13px] text-slate-300" role="status">
-              {repeated ? t('alreadyTried') : over ? t('training') : t('attemptsLeft', { count: left })}
-            </p>
+            <div className="mt-1.5 flex items-center justify-between gap-3 text-[13px] text-slate-300">
+              <p role="status">{repeated ? t('alreadyTried') : over ? t('training') : t('attemptsLeft', { count: left })}</p>
+              <button type="button" onClick={() => setPicks([])} disabled={picks.length === 0}
+                className="-my-2 min-h-11 shrink-0 px-1 underline underline-offset-4 enabled:hover:text-white disabled:opacity-0">
+                {t('plan.clear')}
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -295,8 +297,8 @@ function Board({ challenge, faces, onCounting, nav }: {
           {over && !solved && (showSolution ? (
             <section className="rounded-2xl border border-slate-700 bg-slate-900/60 p-4">
               <h3 className="text-base font-bold text-white">{t('result.solutionTitle')}</h3>
-              <p className="mb-3 mt-1 text-sm text-slate-200">{challenge.solution.map((d, i) => `${t('picked', { n: i + 1 })} ${devs[d].name}`).join(', ')}</p>
-              <PhaseBars duels={runLineup(challenge, challenge.solution).duels} devs={devs} lineup={challenge.solution} />
+              <div className="mt-3"><PhaseBars duels={runLineup(challenge, challenge.solution).duels} devs={devs} lineup={challenge.solution} /></div>
+              <WhoDidWhat duels={runLineup(challenge, challenge.solution).duels} devs={devs} lineup={challenge.solution} />
               <button type="button" onClick={() => pickAgain(challenge.solution)} className="mt-3 w-full rounded-xl border border-slate-600 py-3 text-sm font-semibold text-slate-200 hover:bg-slate-800">
                 {t('result.solutionTry')}
               </button>
@@ -317,23 +319,32 @@ function Board({ challenge, faces, onCounting, nav }: {
 }
 
 /** The plan in words: where it stands and what the next pick has to do. */
-function PlanLine({ challenge, devs, picks, plan }: { challenge: DailyRepoChallenge; devs: ShownDev[]; picks: number[]; plan: Standing }) {
+function PlanLine({ challenge, devs, picks, known, plan }: {
+  challenge: DailyRepoChallenge;
+  devs: ShownDev[];
+  picks: number[];
+  known: number[];
+  plan: Standing;
+}) {
   const t = useTranslations('dailyRepo.plan');
-  const last = picks.length > 0 ? devs[picks[picks.length - 1]].name : '';
+  const name = (place: number) => devs[picks[place]].name;
   const what = PHASES.map((_, i) => i).filter(i => i >= plan.phase)
     .map(i => (i === plan.phase && plan.left < 100 ? t('part', { left: plan.left, n: i + 1 }) : t('whole', { n: i + 1 }))).join(t('and'));
 
   let line: string;
   if (picks.length === 0) line = t('first');
   else if (picks.length === 1) {
-    line = plan.left < 100 ? t('next', { dev: last, n: plan.phase + 1, left: plan.left }) : t('nextWhole', { dev: last, done: plan.phase, n: plan.phase + 1 });
+    line = plan.left < 100 ? t('next', { dev: name(0), n: plan.phase + 1, left: plan.left }) : t('nextWhole', { dev: name(0), done: plan.phase, n: plan.phase + 1 });
+  } else if (known.length < 2) {
+    // From the third challenge on, the page stops here
+    line = picks.length === 2 ? t('yours', { dev: name(1), what }) : t('yoursReady', { a: name(1), b: name(2), what });
   } else if (picks.length === 2) line = t('last', { what });
-  else if (challenge.twist === 'match') {
-    // The first challenge teaches the sum; after it, adding up is the player's job
-    const cost = challenge.cost[picks[2]];
-    line = t('sum', { dev: last, sum: costLeft(cost, plan).filter(c => c !== null).join(' + '), total: needOf(cost, plan) });
-  } else line = t('ready', { dev: last, what });
-
+  else {
+    const bill = costNow(challenge, known, picks[2]).filter((c): c is number => c !== null);
+    const total = billOf(bill);
+    line = total > 100 ? t('sumOver', { dev: name(2), total })
+      : bill.length > 1 ? t('sum', { dev: name(2), sum: bill.join(' + '), total }) : t('sumOne', { dev: name(2), total });
+  }
   return <p className={clsx('text-[14px] leading-snug text-slate-100', picks.length === 0 ? 'text-center font-bold lg:mt-2 lg:text-left' : 'mt-2 min-h-10')} aria-live="polite">{line}</p>;
 }
 
@@ -344,7 +355,7 @@ function ResultHead({ attempt, challenge, devs }: { attempt: Attempt; challenge:
   useEffect(() => { ref.current?.focus({ preventScroll: true }); }, [attempt]);
 
   const cause = explain(challenge, attempt);
-  const why = cause.key === 'win' ? t('cause.win', { dev: devs[cause.dev].name, hp: cause.hp })
+  const why = cause.key === 'win' ? t(cause.hp >= challenge.best ? 'cause.best' : 'cause.win', { dev: devs[cause.dev].name, hp: cause.hp, best: challenge.best })
     : cause.key === 'draw' ? t('cause.draw')
       : t(cause.key === 'short' && cause.left === 100 ? 'cause.untouched' : `cause.${cause.key}`, { dev: devs[cause.dev].name, n: cause.phase + 1, left: cause.left, need: cause.need });
 
@@ -357,6 +368,7 @@ function ResultHead({ attempt, challenge, devs }: { attempt: Attempt; challenge:
       <div className="mt-4 text-left">
         <h3 className="mb-2 text-[13px] font-bold text-slate-400">{t('result.how')}</h3>
         <PhaseBars duels={attempt.duels} devs={devs} lineup={attempt.lineup} />
+        <WhoDidWhat duels={attempt.duels} devs={devs} lineup={attempt.lineup} />
       </div>
     </section>
   );

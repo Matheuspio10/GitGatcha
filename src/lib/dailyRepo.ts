@@ -7,8 +7,7 @@
  * engine (battleResolver.ts, unchanged) and is the only number the player needs:
  *
  *  - a cost of 40% means they beat the phase and walk into the next one with 60%;
- *  - above 100% they fall before the end; at 200% they take half of the phase down;
- *  - half a phase costs half.
+ *  - above 100% they fall before the end; at 200% they take about half of the phase down.
  *
  * Pure and client-safe. The seed is fixed, so a lineup always gives the same
  * result to everyone. Challenges come from scripts/daily-repo.ts.
@@ -28,8 +27,14 @@ export type PhaseKey = (typeof PHASES)[number];
  * The one idea of each challenge, told to the player before they start. Each is
  * a fact about the costs, checked by the generator and by the tests (dailyRepoGenerator.ts).
  */
-export const TWISTS = ['match', 'wall', 'save', 'star', 'tight'] as const;
+export const TWISTS = ['match', 'wall', 'save', 'star', 'finale'] as const;
 export type TwistKey = (typeof TWISTS)[number];
+
+/**
+ * How many picks the page plays ahead. Two at first, so the player learns how a
+ * plan goes; then only the opener, and who comes next is their call.
+ */
+export const LOOK_AHEAD: Record<TwistKey, 1 | 2> = { match: 2, wall: 2, save: 1, star: 1, finale: 1 };
 
 /**
  * A borrowed developer: a snapshot of the card's numbers, so a card refresh never
@@ -87,12 +92,14 @@ export interface DailyRepoChallenge extends Matchup {
   slug: string;
   twist: TwistKey;
   facts: RepoFacts;
-  /** cost[dev][phase], in % of the developer's HP. */
+  /** cost[dev][phase], in % of the developer's HP, against the whole phase: the real battle on the first, an average on the others. */
   cost: number[][];
   /** How many lineups win, out of allLineups(offer.length). */
   winners: number;
   /** The winning lineup with the most HP to spare, offered to who ran out of attempts. */
   solution: number[];
+  /** HP (%) its last developer has left: the best result there is. */
+  best: number;
 }
 
 /** Indexes into `offer`, in the order they enter the field. */
@@ -198,8 +205,6 @@ export function runLineup(challenge: Matchup, lineup: Lineup, options: { seed?: 
 
 // ─── Planning ─────────────────────────────────────────────────────────────────
 
-/** Costs are shown in steps of 5%, and that is how they are stored. */
-const COST_STEP = 5;
 /** Anything above is shown as this: hopeless either way. */
 export const MAX_COST = 300;
 const COST_RUNS = 12;
@@ -220,7 +225,7 @@ export function costsOf(rival: RivalPhase[], dev: OfferedDev): number[] {
       const [duel] = runLineup(m, [0, 1, 2], { seed: 9001 + i * 101 }).duels;
       sum += (100 - duel.devHp.end) / Math.max(1, 100 - duel.phaseHp.end);
     }
-    return Math.min(MAX_COST, Math.max(COST_STEP, Math.round((100 * sum) / COST_RUNS / COST_STEP) * COST_STEP));
+    return Math.min(MAX_COST, Math.max(1, Math.round((100 * sum) / COST_RUNS)));
   });
 }
 
@@ -248,26 +253,60 @@ export function forecast(challenge: Matchup, picks: readonly number[]): Forecast
   return { duels, ...(last.phaseHp.end > 0 ? { phase: last.phase, left: last.phaseHp.end } : { phase: last.phase + 1, left: last.phase + 1 < PHASES.length ? 100 : 0 }) };
 }
 
-/** HP (%) a rested developer needs to finish the project from there, by the costs on the screen. */
-export function needOf(cost: readonly number[], { phase, left }: Standing): number {
-  return Math.round(cost.reduce((sum, c, i) => sum + (i < phase ? 0 : i === phase ? (c * left) / 100 : c), 0));
+/**
+ * What a rested developer spends if they enter now, after `picks`: null for the
+ * phases already beaten. For the phase they would face it is the real battle
+ * (when they fall before the end, how much HP it would have taken); for the ones
+ * after it, the usual cost.
+ */
+export function costNow(challenge: Matchup & Pick<DailyRepoChallenge, 'cost'>, picks: readonly number[], dev: number): (number | null)[] {
+  const at = forecast(challenge, picks);
+  return challenge.cost[dev].map((usual, phase) => {
+    if (phase < at.phase) return null;
+    if (phase > at.phase) return usual;
+    const duel = forecast(challenge, [...picks, dev]).duels.find(d => d.dev === dev)!;
+    if (duel.phaseHp.end === 0) return 100 - duel.devHp.end;
+    return Math.min(MAX_COST, Math.max(101, Math.round((100 * duel.phaseHp.start) / Math.max(1, duel.phaseHp.start - duel.phaseHp.end))));
+  });
 }
 
-/** The whole plan done by hand with the costs, as a player would. True when it says the team wins. */
-export function planByHand(cost: readonly (readonly number[])[], lineup: Lineup): boolean {
-  let phase = 0;
-  let left = 1;
-  for (const dev of lineup) {
-    let hp = 100;
+/** HP (%) needed to finish everything still up. */
+export const billOf = (costs: readonly (number | null)[]): number => costs.reduce<number>((sum, c) => sum + (c ?? 0), 0);
+
+export interface Guess {
+  wins: boolean;
+  /** HP points the last one has to spare, or is short of. */
+  margin: number;
+}
+
+/** The rest of a plan done by hand from a standing, with the costs on the screen, as a player would. */
+export function guess(rows: readonly (readonly (number | null)[])[], from: Standing): Guess {
+  let phase = from.phase;
+  let share = 1; // of what the rows say about that phase
+  let hp = 100;
+  let short = 0;
+  for (const row of rows) {
+    hp = 100;
+    short = 0;
     while (phase < PHASES.length) {
-      const price = cost[dev][phase] * left;
-      if (price > hp) { left -= hp / cost[dev][phase]; break; }
+      const price = (row[phase] ?? 0) * share;
+      if (price > hp) {
+        short = price - hp + row.slice(phase + 1).reduce<number>((sum, c) => sum + (c ?? 0), 0);
+        share -= hp / (row[phase] ?? 1);
+        break;
+      }
       hp -= price;
       phase++;
-      left = 1;
+      share = 1;
     }
   }
-  return phase >= PHASES.length;
+  return phase >= PHASES.length ? { wins: true, margin: hp } : { wins: false, margin: short };
+}
+
+/** What the page lets a player conclude about a team before the fight. */
+export function guessLineup(challenge: Matchup & Pick<DailyRepoChallenge, 'cost'>, lineup: Lineup, lookAhead: 1 | 2): Guess {
+  const known = lineup.slice(0, lookAhead);
+  return guess(lineup.slice(lookAhead).map(dev => costNow(challenge, known, dev)), forecast(challenge, known));
 }
 
 // ─── Result ───────────────────────────────────────────────────────────────────
@@ -282,9 +321,9 @@ const SQUARE = { lit: '🟩', dark: '⬛' } as const;
 export const squaresText = (a: Pick<Attempt, 'won' | 'cleared'>) => attemptSquares(a).map(on => (on ? SQUARE.lit : SQUARE.dark)).join('');
 
 /** The grid to paste in a chat. It says how it went, never who was picked. */
-export function shareGrid(title: string, attempts: Pick<Attempt, 'won' | 'cleared'>[]): string {
+export function shareGrid(title: string, attempts: Pick<Attempt, 'won' | 'cleared' | 'duels'>[]): string {
   const winAt = attempts.findIndex(a => a.won);
-  const score = `${winAt >= 0 ? winAt + 1 : 'X'}/${MAX_ATTEMPTS}`;
+  const score = winAt >= 0 ? `${winAt + 1}/${MAX_ATTEMPTS}  ❤️${attempts[winAt].duels[attempts[winAt].duels.length - 1].devHp.end}%` : `X/${MAX_ATTEMPTS}`;
   return [title, ...attempts.map((a, i) => squaresText(a) + (i === attempts.length - 1 ? `  ${score}` : ''))].join('\n');
 }
 
@@ -299,15 +338,14 @@ export type Cause =
   /** The costs said they could just make it, and they didn't: too close to call. */
   | { key: 'close'; phase: number; left: number; dev: number; need: number };
 
-export function explain(challenge: Pick<DailyRepoChallenge, 'cost'>, attempt: Attempt): Cause {
+export function explain(challenge: Matchup & Pick<DailyRepoChallenge, 'cost'>, attempt: Attempt): Cause {
   const { duels, won, lineup } = attempt;
   const last = duels[duels.length - 1];
   if (won) return { key: 'win', dev: last.dev, hp: last.devHp.end };
   const phase = last.phaseHp.end > 0 ? last.phase : last.phase + 1;
   if (phase >= PHASES.length) return { key: 'draw' };
   const dev = lineup[TEAM_SIZE - 1];
-  const entered = duels.find(d => d.dev === dev)!;
-  const need = needOf(challenge.cost[dev], { phase: entered.phase, left: entered.phaseHp.start });
+  const need = billOf(costNow(challenge, lineup.slice(0, TEAM_SIZE - 1), dev));
   return { key: need > 100 ? 'short' : 'close', phase, left: last.phaseHp.end > 0 ? last.phaseHp.end : 100, dev, need };
 }
 

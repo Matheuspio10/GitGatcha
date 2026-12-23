@@ -3,14 +3,14 @@
 import { useEffect, useState } from 'react';
 import clsx from 'clsx';
 import { motion } from 'framer-motion';
-import { Check, Heart, Shield, Skull, Sword } from '@phosphor-icons/react';
+import { CaretDown, CaretUp, Check, Heart, Shield, Skull, Sword } from '@phosphor-icons/react';
 import { useTranslations } from 'next-intl';
 import { useGameText } from '@/i18n/gameText';
 import { sizedAvatar } from '@/lib/avatarUrl';
 import { cardPassive, cardPassiveMessage, type CombatLanguage } from '@/lib/battleConfig';
 import { languageStyle } from '@/lib/cardVisuals';
 import { ANONYMOUS_DEV_AVATAR } from '@/lib/devRemoval';
-import { ageYears, edge, MAX_COST, type Attempt, type DailyRepoChallenge, type Duel, type RivalPhase, type Standing } from '@/lib/dailyRepo';
+import { ageYears, costNow, edge, MAX_COST, type Attempt, type DailyRepoChallenge, type Duel, type RivalPhase, type Standing } from '@/lib/dailyRepo';
 import type { Rarity } from '@/lib/rarity';
 
 /** What the screen shows of a borrowed developer. */
@@ -35,8 +35,8 @@ function LangHex({ language }: { language: string }) {
 
 // ─── The table: who spends how much ───────────────────────────────────────────
 
-/** Comfortable, close to the limit, or can't beat it alone. */
-const costTone = (cost: number) => (cost > 100 ? 'bad' : cost > 65 ? 'ok' : 'good');
+/** Wins with HP to spare, wins with little left, or falls before the end. */
+const costTone = (cost: number) => (cost > 100 ? 'bad' : cost > 80 ? 'ok' : 'good');
 const TONE = {
   good: 'border-commit/60 bg-commit/15 text-commit',
   ok: 'border-amber-300/50 bg-amber-400/10 text-amber-200',
@@ -45,73 +45,83 @@ const TONE = {
 
 const costLabel = (cost: number) => (cost >= MAX_COST ? `${MAX_COST}%+` : `${cost}%`);
 
-function CostCell({ cost }: { cost: number }) {
-  return <span className={clsx('grid h-9 w-full place-items-center rounded-lg border font-mono text-sm font-bold tabular-nums', TONE[costTone(cost)])}>{costLabel(cost)}</span>;
+/** Language advantage behind a number: it says why, at a glance. */
+function EdgeIcon({ value }: { value: number }) {
+  if (value === 1) return null;
+  return value > 1 ? <CaretUp size={11} weight="fill" className="shrink-0" /> : <CaretDown size={11} weight="fill" className="shrink-0" />;
 }
 
-/** What a developer spends on what is still up of each phase; null when it is already beaten. */
-export const costLeft = (cost: readonly number[], at: Standing) =>
-  cost.map((c, i) => (i < at.phase ? null : i === at.phase ? Math.round((c * at.left) / 100) : c));
+function CostCell({ cost, mult }: { cost: number; mult: number }) {
+  return (
+    <span className={clsx('flex h-9 w-full items-center justify-center gap-0.5 rounded-lg border font-mono text-sm font-bold tabular-nums', TONE[costTone(cost)])}>
+      <EdgeIcon value={mult} />{costLabel(cost)}
+    </span>
+  );
+}
 
-export function CostTable({ challenge, devs, picks, at, onToggle }: {
+/** Phones: name on its own line, then photo and numbers. Wider: all in one line. */
+const COLUMNS = 'grid grid-cols-[2.25rem_repeat(3,minmax(0,1fr))] items-center gap-x-2 gap-y-1 sm:grid-cols-[2.25rem_minmax(0,1.4fr)_repeat(3,minmax(0,1fr))]';
+
+export function CostTable({ challenge, devs, picks, known, at, onToggle }: {
   challenge: DailyRepoChallenge;
   devs: ShownDev[];
   /** Offer indexes in team order. */
   picks: number[];
-  /** Where the plan stands now: the numbers of the free developers are for what is left. */
+  /** The first of them, the ones the page plays ahead. */
+  known: number[];
+  /** Where the project stands after them: the numbers of everybody else are for that moment. */
   at: Standing;
   onToggle: (dev: number) => void;
 }) {
   const t = useTranslations('dailyRepo');
   const full = picks.length === 3;
-  // With the team complete, the standing is the one its last member faces
-  const moved = at.phase > 0 || at.left < 100;
-  const columns = 'grid grid-cols-[minmax(0,1.35fr)_repeat(3,minmax(0,1fr))] items-center gap-1.5';
   return (
     <section>
-      <div className={clsx(columns, 'items-end px-2 pb-1.5')}>
-        <p className="text-[12px] leading-tight text-slate-400">{t(moved ? 'table.captionLeft' : 'table.caption')}</p>
-        {challenge.rival.map((p, i) => {
-          const done = i < at.phase;
-          return (
-            <div key={p.key} className={clsx('flex min-w-0 flex-col items-center gap-0.5 text-center', done && 'opacity-60')}>
-              <LangHex language={p.language} />
-              <p className="text-[13px] font-bold leading-tight text-white">{t('phase.short', { n: i + 1 })}</p>
-              <p className="max-w-full truncate text-[12px] leading-tight text-slate-400">
-                {done ? t('phase.done') : i === at.phase && at.left < 100 ? t('phase.left', { left: at.left }) : p.language}
-              </p>
-            </div>
-          );
-        })}
+      <p className="mb-2 px-1 text-[13px] leading-snug text-slate-300" aria-live="polite">
+        {known.length > 0 ? t('table.captionLeft', { dev: devs[known[known.length - 1]].name }) : t('table.caption')}
+      </p>
+      <div className={clsx(COLUMNS, 'px-2.5 pb-1.5')}>
+        <span className="sm:col-span-2" />
+        {challenge.rival.map((p, i) => (
+          <div key={p.key} className={clsx('flex min-w-0 flex-col items-center gap-0.5 text-center', i < at.phase && 'opacity-70')}>
+            <LangHex language={p.language} />
+            <p className="text-[13px] font-bold leading-tight text-white">{t('phase.short', { n: i + 1 })}</p>
+            <p className="text-[12px] leading-tight text-slate-400">
+              {i < at.phase ? t('phase.done') : i === at.phase && at.left < 100 ? t('phase.left', { left: at.left }) : p.language}
+            </p>
+          </div>
+        ))}
       </div>
       <ul className="space-y-1.5">
         {devs.map((dev, i) => {
           const place = picks.indexOf(i);
           const picked = place >= 0;
           const { language } = challenge.offer[i];
-          // The last member is judged on what is left when they enter; the others already have their part in the plan
-          const costs = picked && place < 2 ? challenge.cost[i] : costLeft(challenge.cost[i], at);
+          // Everyone keeps the numbers of the moment they enter, as far as the page plays ahead
+          const costs = costNow(challenge, picked ? known.slice(0, place) : known, i);
           const spoken = costs.map((c, k) => (c === null ? null : `${t('phase.short', { n: k + 1 })} ${costLabel(c)}`)).filter(Boolean).join(', ');
           return (
             <li key={i}>
               <button
                 type="button" onClick={() => onToggle(i)} aria-pressed={picked} disabled={full && !picked}
-                aria-label={picked ? t('table.unpick', { dev: dev.name }) : t('table.pick', { dev: dev.name, language, costs: spoken })}
-                className={clsx(columns, 'w-full rounded-xl border-2 p-2 text-left transition-opacity', picked ? [PLACE[place].border, 'bg-white/5'] : 'border-slate-800 bg-slate-900/70 enabled:hover:border-slate-600', full && !picked && 'opacity-40')}
+                aria-label={`${t('table.pick', { dev: dev.name, language, costs: spoken })}${picked ? ` ${t('table.place', { n: place + 1 })}` : ''}`}
+                className={clsx(COLUMNS, 'w-full rounded-xl border-2 p-2 text-left transition-opacity', picked ? [PLACE[place].border, 'bg-white/5'] : 'border-slate-800 bg-slate-900/70 enabled:hover:border-slate-600', full && !picked && 'opacity-40')}
               >
-                <span className="flex min-w-0 items-center gap-2">
-                  <span className="relative shrink-0">
-                    <img src={sizedAvatar(dev.avatarUrl, 36)} alt="" width={36} height={36} className="h-9 w-9 rounded-lg object-cover" />
-                    {picked && <span className={clsx('absolute -left-1.5 -top-1.5 grid h-5 w-5 place-items-center rounded-full font-mono text-[12px] font-extrabold text-ink-0', PLACE[place].bg)}>{place + 1}</span>}
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block truncate text-[13px] font-bold leading-tight text-white">{dev.name}</span>
-                    <span className="block truncate text-[12px] leading-tight text-slate-400">{language}</span>
-                  </span>
+                <span className="col-span-full flex min-w-0 items-baseline gap-2 sm:order-2 sm:col-span-1 sm:block">
+                  <span className="block truncate text-[13px] font-bold leading-tight text-white">{dev.name}</span>
+                  <span className="block shrink-0 text-[12px] leading-tight text-slate-400">{language}</span>
                 </span>
-                {costs.map((c, k) => (c === null
-                  ? <span key={k} className="grid h-9 place-items-center text-slate-600"><Check size={16} weight="bold" /></span>
-                  : <CostCell key={k} cost={c} />))}
+                <span className="relative sm:order-1">
+                  <img src={sizedAvatar(dev.avatarUrl, 36)} alt="" width={36} height={36} className="h-9 w-9 rounded-lg object-cover" />
+                  {picked && <span className={clsx('absolute -left-1.5 -top-1.5 grid h-5 w-5 place-items-center rounded-full font-mono text-[12px] font-extrabold text-ink-0', PLACE[place].bg)}>{place + 1}</span>}
+                </span>
+                {costs.map((c, k) => (
+                  <span key={k} className="sm:order-3">
+                    {c === null
+                      ? <span className="grid h-9 place-items-center text-slate-500"><Check size={16} weight="bold" /></span>
+                      : <CostCell cost={c} mult={edge(challenge.offer[i], challenge.rival[k])} />}
+                  </span>
+                ))}
               </button>
             </li>
           );
@@ -121,6 +131,8 @@ export function CostTable({ challenge, devs, picks, at, onToggle }: {
         {(['good', 'ok', 'bad'] as const).map(k => (
           <span key={k} className="inline-flex items-center gap-1.5"><span className={clsx('h-3 w-3 rounded border', TONE[k])} /> {t(`table.legend.${k}`)}</span>
         ))}
+        <span className="inline-flex items-center gap-1"><EdgeIcon value={2} /> {t('table.legend.strong')}</span>
+        <span className="inline-flex items-center gap-1"><EdgeIcon value={0} /> {t('table.legend.weak')}</span>
       </p>
     </section>
   );
@@ -129,30 +141,32 @@ export function CostTable({ challenge, devs, picks, at, onToggle }: {
 // ─── The plan: who takes what out of each phase ───────────────────────────────
 
 /** Three bars, one per phase, filled by the developers who take it down. Used for the plan and for the result. */
-export function PhaseBars({ duels, devs, lineup, open }: {
+export function PhaseBars({ duels, devs, lineup, open, compact }: {
   duels: Duel[];
   devs: ShownDev[];
-  lineup: number[];
+  lineup: readonly number[];
   /** Shows a question mark on what nobody has taken yet. */
   open?: boolean;
+  /** The three side by side on phones. */
+  compact?: boolean;
 }) {
   const t = useTranslations('dailyRepo');
   return (
-    <div className="space-y-1.5">
+    <div className={compact ? 'grid grid-cols-3 gap-2 lg:block lg:space-y-1.5' : 'space-y-1.5'}>
       {[0, 1, 2].map(phase => {
         const parts = duels.filter(d => d.phase === phase && d.phaseHp.start > d.phaseHp.end);
         const label = t('plan.bar', { n: phase + 1, parts: parts.map(d => t('plan.barPart', { dev: devs[d.dev].name, pct: d.phaseHp.start - d.phaseHp.end })).join(', ') || t('plan.barEmpty') });
         const done = parts.some(d => d.phaseHp.end === 0);
         return (
-          <div key={phase} className="flex items-center gap-2" role="img" aria-label={label}>
-            <span className="w-14 shrink-0 text-[12px] font-bold text-slate-300" aria-hidden>{t('phase.short', { n: phase + 1 })}</span>
+          <div key={phase} className={clsx(compact ? 'lg:flex lg:items-center lg:gap-2' : 'flex items-center gap-2')} role="img" aria-label={label}>
+            <span className={clsx('block text-[12px] font-bold text-slate-300', compact ? 'mb-0.5 lg:mb-0 lg:w-14 lg:shrink-0' : 'w-14 shrink-0')} aria-hidden>{t('phase.short', { n: phase + 1 })}</span>
             <span className="relative flex h-6 min-w-0 flex-1 overflow-hidden rounded-md border border-slate-600 bg-black" aria-hidden>
               {parts.map((d, i) => {
                 const width = d.phaseHp.start - d.phaseHp.end;
+                const place = lineup.indexOf(d.dev);
                 return (
-                  <span key={i} className={clsx('flex h-full items-center justify-center gap-1 overflow-hidden border-r border-black/50 font-mono text-[12px] font-extrabold text-ink-0', PLACE[lineup.indexOf(d.dev)].bg)} style={{ width: `${width}%` }}>
-                    {width >= 14 && <img src={sizedAvatar(devs[d.dev].avatarUrl, 18)} alt="" width={18} height={18} className="h-[18px] w-[18px] rounded object-cover" />}
-                    {width >= 26 && `${width}%`}
+                  <span key={i} className={clsx('flex h-full items-center justify-center overflow-hidden border-r border-black/50 font-mono text-[12px] font-extrabold text-ink-0', PLACE[place].bg)} style={{ width: `${width}%` }}>
+                    {width >= (compact ? 45 : 22) ? `${width}%` : width >= 9 ? place + 1 : ''}
                   </span>
                 );
               })}
@@ -162,6 +176,25 @@ export function PhaseBars({ duels, devs, lineup, open }: {
         );
       })}
     </div>
+  );
+}
+
+/** The same in words, one line per developer: the bars alone don't say who is who. */
+export function WhoDidWhat({ duels, devs, lineup }: { duels: Duel[]; devs: ShownDev[]; lineup: readonly number[] }) {
+  const t = useTranslations('dailyRepo.plan');
+  return (
+    <ul className="mt-2 space-y-1 text-[13px] text-slate-200">
+      {lineup.map((dev, place) => {
+        const parts = duels.filter(d => d.dev === dev && d.phaseHp.start > d.phaseHp.end)
+          .map(d => t('tookPart', { pct: d.phaseHp.start - d.phaseHp.end, n: d.phase + 1 }));
+        return (
+          <li key={dev} className="flex items-start gap-2">
+            <span className={clsx('mt-px grid h-5 w-5 shrink-0 place-items-center rounded-full font-mono text-[12px] font-extrabold text-ink-0', PLACE[place].bg)} aria-hidden>{place + 1}</span>
+            <span className="min-w-0 [overflow-wrap:anywhere]"><b className="text-white">{devs[dev].name}</b>: {parts.join(', ') || t('tookNothing')}</span>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 

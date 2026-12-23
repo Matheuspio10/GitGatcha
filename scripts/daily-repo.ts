@@ -14,8 +14,8 @@ import { createHash } from 'node:crypto';
 import { fork } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { isCombatLanguage } from '../src/lib/battleConfig';
-import { solve, type DailyRepoChallenge, type OfferedDev, type RepoFacts } from '../src/lib/dailyRepo';
-import { combatLanguages, DAYS, problemsOf, readability, rivalFromFacts, searchOffers, type Candidate } from '../src/lib/dailyRepoGenerator';
+import { type DailyRepoChallenge, type OfferedDev, type RepoFacts } from '../src/lib/dailyRepo';
+import { combatLanguages, DAYS, guesses, problemsOf, readability, rivalFromFacts, searchOffers, type Candidate } from '../src/lib/dailyRepoGenerator';
 import type { Rarity } from '../src/lib/rarity';
 import { mulberry32 } from '../src/lib/seededRng';
 
@@ -66,10 +66,10 @@ async function cardPool(): Promise<OfferedDev[]> {
 function report(challenges: DailyRepoChallenge[]) {
   let ok = true;
   challenges.forEach((c, i) => {
-    const solved = solve(c);
+    const list = guesses(c, c.twist);
     const problems = problemsOf(c, DAYS[i].target);
     if (problems.length) ok = false;
-    console.log(`\n${i + 1}. ${c.repo} (${c.twist}): ${solved.filter(s => s.won).length} of ${solved.length} lineups win, costs predict ${Math.round(100 * readability(c, c.cost, solved))}%, solution ${c.solution.join('-')}${problems.length ? `  PROBLEM: ${problems.join('; ')}` : ''}`);
+    console.log(`\n${i + 1}. ${c.repo} (${c.twist}): ${list.filter(g => g.won).length} of ${list.length} lineups win, the screen lets you work out ${Math.round(100 * readability(list))}%, solution ${c.solution.join('-')} (${c.best}% left)${problems.length ? `  PROBLEM: ${problems.join('; ')}` : ''}`);
     console.table(Object.fromEntries(c.offer.map((d, j) => [`${j} ${d.language}`, Object.fromEntries(c.rival.map((p, k) => [`${k + 1} ${p.language}`, c.cost[j][k]]))])));
   });
   return ok;
@@ -104,10 +104,10 @@ async function write() {
   const out = shortlists.map((list, i): DailyRepoChallenge => {
     const { repo, slug, target } = DAYS[i];
     if (list.length === 0) throw new Error(`No puzzle found for ${repo}; look longer (STEPS=${STEPS * 2})`);
-    const [{ matchup, cost, winners, solution }] = [...list].sort((a, b) => repeats(a) - repeats(b));
+    const [{ matchup, cost, winners, solution, spare }] = [...list].sort((a, b) => repeats(a) - repeats(b));
     matchup.offer.forEach(d => used.add(d.cardId));
     const hash = createHash('sha256').update(JSON.stringify(matchup)).digest('hex').slice(0, 6);
-    return { id: `${slug}-${hash}`, repo, slug, twist: target.twist, facts: facts[i], ...matchup, cost, winners: winners.length, solution };
+    return { id: `${slug}-${hash}`, repo, slug, twist: target.twist, facts: facts[i], ...matchup, cost, winners: winners.length, solution, best: spare };
   });
   writeFileSync(FILE, `${JSON.stringify(out, null, 2)}\n`);
   report(out);

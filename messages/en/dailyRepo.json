@@ -9,7 +9,8 @@
     "title": "How it works",
     "cost": "The number is how much of their HP a dev spends to beat the phase. Lower is better.",
     "carry": "HP left? They move on to the next phase with what remains.",
-    "over": "Over 100%? They fall before the end, and the next one continues from there."
+    "over": "Over 100%? They fall before the end, and the next one continues from there.",
+    "last": "In the first two challenges the page shows almost the whole plan. After that, only the start."
   },
   "challenges": "Challenges",
   "challengeN": "Challenge {n}: {repo}",
@@ -18,26 +19,30 @@
   "statusOpen": "open",
   "openRepo": "See it on GitHub",
   "twist": {
-    "label": "The challenge",
     "match": {
       "title": "Each phase has its specialist",
-      "text": "Find the lowest number on each phase and put each dev on theirs."
+      "text": "Find the lowest number on each phase and put each dev on theirs.",
+      "hint": "add up the numbers of whoever finishes. The bill has to stay under 100%."
     },
     "wall": {
       "title": "Nobody beats phase 2 alone",
-      "text": "Every number there is over 100%. Two devs will have to share it."
+      "text": "Every number there is over 100%. Two devs will have to share it.",
+      "hint": "whoever starts phase 2 doesn't have to finish it. Leaving little for the next one is enough."
     },
     "save": {
-      "title": "The cheapest on phase 1 is a bait",
-      "text": "No team that opens with that dev wins. Where are they needed most?"
+      "title": "Mind the bait",
+      "text": "One dev beats phase 1 for much less than the rest. Opening with them looks obvious. Is it?",
+      "hint": "no team that opens with them wins. They are needed more later."
     },
     "star": {
       "title": "One star, two phases",
-      "text": "The same dev is the best on two phases. They are in every winning team, but never go first."
+      "text": "The same dev spends the least on two phases. Where are they worth more?",
+      "hint": "they are in every winning team, but never go first."
     },
-    "tight": {
-      "title": "Tight budget",
-      "text": "Only {winners} of the {total} possible teams win. Every 5% counts here."
+    "finale": {
+      "title": "Nobody beats the last phase alone",
+      "text": "Every number on phase 3 is over 100%. Somebody has to get there with HP left.",
+      "hint": "the second dev is the one who has to reach phase 3 with HP left, so the last one only finishes it."
     }
   },
   "phase": {
@@ -59,15 +64,16 @@
   },
   "table": {
     "caption": "How much of their HP each dev spends to beat each phase",
-    "captionLeft": "How much each dev spends to beat what is still up",
-    "dev": "Dev",
-    "pick": "Pick {dev}, {language}. Spends: {costs}.",
-    "unpick": "Remove {dev} from the team",
+    "captionLeft": "How much each dev spends if they enter after {dev}",
+    "pick": "{dev}, {language}. Spends: {costs}.",
     "legend": {
-      "good": "comfortable",
-      "ok": "close",
-      "bad": "can't beat it alone"
-    }
+      "good": "wins with HP to spare",
+      "ok": "wins with little left",
+      "bad": "falls before the end",
+      "strong": "their language has the edge",
+      "weak": "their language is at a disadvantage"
+    },
+    "place": "Number {n} in the team."
   },
   "devUnknown": "Dev {n}",
   "picked": "#{n}",
@@ -78,14 +84,21 @@
     "nextWhole": "{dev} beats phase {done} and falls. Phase {n} is untouched. Who takes over?",
     "last": "Still up: {what}. Who finishes it?",
     "ready": "{dev} has to finish: {what}.",
-    "sum": "{dev}'s bill: {sum} = {total}% of their HP.",
     "part": "{left}% of phase {n}",
     "whole": "all of phase {n}",
     "and": " and ",
     "bar": "Phase {n}: {parts}",
     "barPart": "{dev} takes {pct}%",
     "barEmpty": "nobody yet",
-    "clear": "Clear"
+    "clear": "Clear",
+    "sum": "{dev} finishes spending {total}% of their HP ({sum}).",
+    "sumOne": "{dev} finishes spending {total}% of their HP.",
+    "sumOver": "{dev} would need {total}% of their HP to finish, and only has 100%.",
+    "yours": "{dev} faces {what}. From here on, the maths is yours. Who finishes?",
+    "yoursReady": "{a} and then {b} face {what}. Does it add up?",
+    "took": "{n}. {dev}: {parts}",
+    "tookPart": "{pct}% of phase {n}",
+    "tookNothing": "didn't get to fight"
   },
   "fight": "Fight",
   "pickMore": "{count, plural, one {Pick # more dev} other {Pick # more devs}}",
@@ -98,8 +111,7 @@
   },
   "stage": {
     "title": "On the field",
-    "skip": "Skip to the result",
-    "hp": "{pct}%"
+    "skip": "Skip to the result"
   },
   "result": {
     "won": "Project beaten!",
@@ -122,15 +134,16 @@
     "how": "How it went"
   },
   "cause": {
-    "win": "{dev} finished the project with {hp}% of their HP left.",
+    "win": "{dev} finished the project with {hp}% of their HP left. The best team for this challenge has {best}% left.",
     "draw": "The last dev and the last phase fell together. A draw goes to the project.",
     "short": "{left}% of phase {n} was still up. To finish, {dev} needed {need}% HP and only had 100%.",
     "close": "{left}% of phase {n} was still up. {dev}'s bill was {need}%, right on the limit, and it fell short.",
-    "untouched": "Nobody reached phase {n}. To finish, {dev} needed {need}% HP and only had 100%."
+    "untouched": "Nobody reached phase {n}. To finish, {dev} needed {need}% HP and only had 100%.",
+    "best": "{dev} finished the project with {hp}% of their HP left. There is no better team for this challenge."
   },
   "why": {
     "title": "Where do the numbers come from?",
-    "text": "Each number is the average of real battles between the dev and the phase, in the game's own engine. Language, attack, defense, HP and power all count.",
+    "text": "Each number comes from real battles between the dev and the phase, in the game's own engine. Language, attack, defense, HP and power all count. For the phases ahead it is an average, so it can vary a little.",
     "strong": "strong against {langs}",
     "weak": "weak against {langs}",
     "fictional": "Languages and counts come from GitHub ({date}). Phase names, attack, defense and HP are made up. GitGacha is not affiliated with the project."
@@ -164,5 +177,6 @@
       "name": "BrasilAPI",
       "story": "Puts scattered Brazilian public data, like postal codes, company records, banks and holidays, into one free API. Its community keeps it running."
     }
-  }
+  },
+  "hint": "Hint: {text}"
 }

@@ -5,8 +5,8 @@
  */
 import { isCombatLanguage, type CombatLanguage } from './battleConfig';
 import {
-  ageYears, allLineups, costsOf, forecast, needOf, PHASES, planByHand, runLineup, solve,
-  type DailyRepoChallenge, type Lineup, type Matchup, type OfferedDev, type RepoFacts, type RivalPhase, type TwistKey,
+  ageYears, allLineups, costNow, costsOf, forecast, guess, guessLineup, LOOK_AHEAD, PHASES, runLineup, solve,
+  type DailyRepoChallenge, type Guess, type Lineup, type Matchup, type OfferedDev, type RepoFacts, type RivalPhase, type TwistKey,
 } from './dailyRepo';
 import type { Rng } from './seededRng';
 
@@ -108,8 +108,8 @@ export const TWIST_RULES: Record<TwistKey, (cost: number[][], winners: Lineup[])
     const opener = cheapest(cost, 0);
     return cost[opener][0] <= 70 && winners.some(w => w.includes(opener)) && winners.every(w => w[0] !== opener);
   },
-  /** "Only a few teams win": the number itself is shown to the player. */
-  tight: (_, winners) => winners.length <= 3,
+  /** "Nobody beats the last phase alone": the second one has to get there with HP left. */
+  finale: cost => cost.every(c => c[2] > 105),
 };
 
 // ─── Is it good? ──────────────────────────────────────────────────────────────
@@ -123,24 +123,20 @@ export interface Target {
   obviousWins: boolean;
 }
 
-/** Share of the lineups whose result the costs on the screen get right, done by hand. */
-export function readability(challenge: Matchup, cost: number[][], solved = solve(challenge)): number {
-  return solved.filter(({ lineup, won }) => planByHand(cost, lineup) === won).length / solved.length;
+/** The guess a player can make about every team, next to what happens. */
+export function guesses(challenge: Matchup & Pick<DailyRepoChallenge, 'cost'>, twist: TwistKey): { lineup: Lineup; won: boolean; guess: Guess }[] {
+  return solve(challenge).map(({ lineup, won }) => ({ lineup, won, guess: guessLineup(challenge, lineup, LOOK_AHEAD[twist]) }));
 }
 
-/**
- * Lineups where the last pick looked safe (10 points to spare) and lost, or
- * looked hopeless and won. The player sees the exact standing before that pick,
- * so any of these would feel like cheating.
- */
-export function brokenPromises(challenge: Matchup, cost: number[][], solved = solve(challenge)): number {
-  return solved.filter(({ lineup, won }) => {
-    const need = needOf(cost[lineup[2]], forecast(challenge, lineup.slice(0, 2)));
-    return won ? need > 110 : need <= 90;
-  }).length;
-}
+/** Share of the teams whose result the page lets you work out. */
+export const readability = (list: ReturnType<typeof guesses>): number => list.filter(g => g.guess.wins === g.won).length / list.length;
 
-const MIN_READABILITY = 0.97;
+/** Teams that looked safe (or hopeless) by this many points of HP and did the opposite: they would feel like cheating. */
+export const SURPRISE_MARGIN = { 1: 12, 2: 5 } as const;
+export const surprises = (list: ReturnType<typeof guesses>, twist: TwistKey) =>
+  list.filter(g => g.guess.wins !== g.won && g.guess.margin > SURPRISE_MARGIN[LOOK_AHEAD[twist]]);
+
+const MIN_READABILITY = 0.95;
 /** HP (%) the best solution keeps at the end, at least. */
 const MIN_SPARE = 8;
 
@@ -155,30 +151,33 @@ export interface Candidate {
 }
 
 /** Penalty of an offer, 0 when it passes every rule. Lower is closer: the search walks down it. */
-function judge(matchup: Matchup, cost: number[][], target: Target): { penalty: number; candidate: Candidate | null } {
-  const guesses = allLineups(matchup.offer.length).filter(l => planByHand(cost, l));
+function judge(matchup: Matchup, usual: number[][], target: Target): { penalty: number; candidate: Candidate | null } {
+  const byHand = allLineups(matchup.offer.length).filter(l => guess(l.map(i => usual[i]), { phase: 0, left: 100 }).wins);
   const has = (list: readonly Lineup[], l: Lineup) => list.some(x => x.every((v, i) => v === l[i]));
   const { min, max } = target.winners;
 
   // First by hand (no battles): most offers end here
-  let penalty = Math.max(0, min - guesses.length, guesses.length - max) / 4;
-  if (!nobodyIsBestAtEverything(cost)) penalty += 2;
-  const { hopeless, dominated } = pointless(cost);
-  penalty += hopeless + Math.max(0, dominated - (target.offerSize > 4 ? MAX_DOMINATED : 1)) / 2 + onTheFence(cost) / 2;
-  if (!TWIST_RULES[target.twist](cost, guesses)) penalty += 3;
-  const obvious = [obviousLineup(cost), bestThree(cost)];
-  if (target.obviousWins ? !has(guesses, obvious[0]) : obvious.some(o => has(guesses, o))) penalty += 2;
+  let penalty = Math.max(0, min - byHand.length, byHand.length - max) / 4;
+  if (!nobodyIsBestAtEverything(usual)) penalty += 2;
+  const { hopeless, dominated } = pointless(usual);
+  penalty += hopeless + Math.max(0, dominated - (target.offerSize > 4 ? MAX_DOMINATED : 1)) / 2 + onTheFence(usual) / 2;
+  if (!TWIST_RULES[target.twist](usual, byHand)) penalty += 3;
+  const obviousIn = (m: number[][]) => [obviousLineup(m), bestThree(m)];
+  if (target.obviousWins ? !has(byHand, obviousIn(usual)[0]) : obviousIn(usual).some(o => has(byHand, o))) penalty += 2;
   if (penalty > 0) return { penalty: penalty + 1, candidate: null };
 
   const spareOf = (w: Lineup) => { const { duels } = runLineup(matchup, w); return duels[duels.length - 1].devHp.end; };
-  const solved = solve(matchup);
-  const winners = solved.filter(s => s.won).map(s => s.lineup);
-  const read = readability(matchup, cost, solved);
+  // The opener's fight is the same for every team: the first column can be exact, not an average
+  const cost = usual.map((row, dev) => [costNow({ ...matchup, cost: usual }, [], dev)[0] ?? row[0], ...row.slice(1)]);
+  const list = guesses({ ...matchup, cost }, target.twist);
+  const winners = list.filter(g => g.won).map(g => g.lineup);
+  const read = readability(list);
   const fine = winners.length >= min && winners.length <= max
     && TWIST_RULES[target.twist](cost, winners)
-    && (target.obviousWins ? has(winners, obvious[0]) : !obvious.some(o => has(winners, o)))
+    && (target.obviousWins ? has(winners, obviousIn(cost)[0]) : !obviousIn(cost).some(o => has(winners, o)))
+    && nobodyIsBestAtEverything(cost) && pointless(cost).hopeless === 0 && onTheFence(cost) === 0
     && !winners.some(w => forecast(matchup, w.slice(0, 2)).phase >= PHASES.length) // the third pick always matters
-    && brokenPromises(matchup, cost, solved) === 0;
+    && surprises(list, target.twist).length === 0;
   if (!fine || read < MIN_READABILITY || winners.every(w => spareOf(w) < MIN_SPARE)) return { penalty: 0.5 + (1 - read), candidate: null };
 
   const solution = [...winners].sort((a, b) => spareOf(b) - spareOf(a))[0];
@@ -191,6 +190,9 @@ const PYTHON_LIKE = new Set<CombatLanguage>(['Python', 'Jupyter Notebook']);
 export function languagesAreDistinct(offer: readonly Pick<OfferedDev, 'language'>[]): boolean {
   return new Set(offer.map(d => (PYTHON_LIKE.has(d.language) ? 'Python' : d.language))).size === offer.length;
 }
+
+/** Powers that depend on a roll big enough to make a cost a lottery. JavaScript's is smaller, and stays. */
+const LOTTERY = new Set<CombatLanguage>(['CSS', 'C#', 'Swift']);
 
 export function drawOffer(pool: readonly OfferedDev[], size: number, rng: Rng): OfferedDev[] {
   const offer: OfferedDev[] = [];
@@ -210,14 +212,15 @@ const PATIENCE = 80;
  */
 export function searchOffers(base: Omit<Matchup, 'offer'>, pool: readonly OfferedDev[], target: Target, rng: Rng, steps: number): Candidate[] {
   // A cost only depends on the developer and the phase: measured once, the search by hand is instant
-  const costs = new Map(pool.map(d => [d.cardId, costsOf(base.rival, d)]));
+  const steady = pool.filter(d => !LOTTERY.has(d.language));
+  const costs = new Map(steady.map(d => [d.cardId, costsOf(base.rival, d)]));
   const found: Candidate[] = [];
-  let current = drawOffer(pool, target.offerSize, rng);
+  let current = drawOffer(steady, target.offerSize, rng);
   let penalty = Infinity;
   let stuck = 0;
   for (let i = 0; i < steps; i++) {
     const slot = Math.floor(rng() * target.offerSize);
-    const swapped = current.map((d, j) => (j === slot ? pool[Math.floor(rng() * pool.length)] : d));
+    const swapped = current.map((d, j) => (j === slot ? steady[Math.floor(rng() * steady.length)] : d));
     if (!languagesAreDistinct(swapped)) continue;
     const next = judge({ ...base, offer: swapped }, swapped.map(d => costs.get(d.cardId)!), target);
     if (next.candidate) found.push(next.candidate);
@@ -227,7 +230,7 @@ export function searchOffers(base: Omit<Matchup, 'offer'>, pool: readonly Offere
       penalty = next.penalty;
     }
     if (next.candidate || ++stuck > PATIENCE) {
-      current = drawOffer(pool, target.offerSize, rng);
+      current = drawOffer(steady, target.offerSize, rng);
       penalty = Infinity;
       stuck = 0;
     }
@@ -238,9 +241,10 @@ export function searchOffers(base: Omit<Matchup, 'offer'>, pool: readonly Offere
 /** Every rule at once, for the tests and the report. Empty when the challenge is fine. */
 export function problemsOf(c: DailyRepoChallenge, target: Target): string[] {
   const problems: string[] = [];
-  const cost = c.offer.map(d => costsOf(c.rival, d));
-  if (JSON.stringify(cost) !== JSON.stringify(c.cost)) problems.push('saved costs are out of date');
-  if (!judge({ seed: c.seed, rival: c.rival, offer: c.offer }, cost, target).candidate) problems.push('does not pass the generator rules');
+  const { candidate } = judge({ seed: c.seed, rival: c.rival, offer: c.offer }, c.offer.map(d => costsOf(c.rival, d)), target);
+  if (!candidate) problems.push('does not pass the generator rules');
+  else if (JSON.stringify(candidate.cost) !== JSON.stringify(c.cost)) problems.push('saved costs are out of date');
+  else if (candidate.spare !== c.best) problems.push('the best result is out of date');
   if (!languagesAreDistinct(c.offer)) problems.push('repeated language');
   if (!runLineup(c, c.solution).won) problems.push('the saved solution loses');
   return problems;
@@ -251,6 +255,6 @@ export const DAYS: { repo: string; slug: string; seed: number; target: Target }[
   { repo: 'jekyll/jekyll', slug: 'jekyll', seed: 101, target: { twist: 'match', offerSize: 4, winners: { min: 1, max: 6 }, obviousWins: true } },
   { repo: 'curl/curl', slug: 'curl', seed: 202, target: { twist: 'wall', offerSize: 6, winners: { min: 6, max: 24 }, obviousWins: false } },
   { repo: 'mastodon/mastodon', slug: 'mastodon', seed: 303, target: { twist: 'save', offerSize: 6, winners: { min: 4, max: 16 }, obviousWins: false } },
-  { repo: 'rust-lang/rust', slug: 'rust', seed: 404, target: { twist: 'star', offerSize: 6, winners: { min: 4, max: 12 }, obviousWins: false } },
-  { repo: 'BrasilAPI/BrasilAPI', slug: 'brasilapi', seed: 505, target: { twist: 'tight', offerSize: 6, winners: { min: 2, max: 3 }, obviousWins: false } },
+  { repo: 'BrasilAPI/BrasilAPI', slug: 'brasilapi', seed: 404, target: { twist: 'star', offerSize: 6, winners: { min: 4, max: 12 }, obviousWins: false } },
+  { repo: 'rust-lang/rust', slug: 'rust', seed: 505, target: { twist: 'finale', offerSize: 6, winners: { min: 2, max: 10 }, obviousWins: false } },
 ];
