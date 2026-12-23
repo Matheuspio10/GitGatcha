@@ -99,22 +99,29 @@ export type LineupError = 'teamSize' | 'duplicate' | 'notOnMarket' | 'self' | 'c
 export function lineupError(
   lineup: { cardIds: string[]; captainId: string },
   prices: ReadonlyMap<string, number>,
-  selfCardId: string | null,
+  ownCardIds: readonly string[],
 ): LineupError | null {
   const { cardIds, captainId } = lineup;
   if (cardIds.length !== LEAGUE_TEAM_SIZE) return 'teamSize';
   if (new Set(cardIds).size !== cardIds.length) return 'duplicate';
   if (cardIds.some(id => !prices.has(id))) return 'notOnMarket';
   // Your own GitHub account: you'd score by pushing commits (L6)
-  if (selfCardId && cardIds.includes(selfCardId)) return 'self';
+  if (cardIds.some(id => ownCardIds.includes(id))) return 'self';
   if (!cardIds.includes(captainId)) return 'captain';
   if (lineupCost(cardIds, prices) > LEAGUE_BUDGET) return 'budget';
   return null;
 }
 
-/** The lineups that may be repeated next round: a player who connected GitHub since can't keep fielding themself (L6). */
-export function withoutOwnCard<T extends { userId: string; cardIds: string[] }>(lineups: readonly T[], own: readonly { userId: string; cardId: string }[]): T[] {
-  return lineups.filter(l => !own.some(o => o.userId === l.userId && l.cardIds.includes(o.cardId)));
+/**
+ * The lineups that may be repeated next round. `ownCards` has an entry for each
+ * player with GitHub connected (required to play, L13) and the cards that are
+ * themself, which they can't field (L6).
+ */
+export function repeatableLineups<T extends { userId: string; cardIds: string[] }>(lineups: readonly T[], ownCards: ReadonlyMap<string, readonly string[]>): T[] {
+  return lineups.filter(l => {
+    const own = ownCards.get(l.userId);
+    return !!own && !l.cardIds.some(id => own.includes(id));
+  });
 }
 
 export function lineupCost(cardIds: string[], prices: ReadonlyMap<string, number>): number {

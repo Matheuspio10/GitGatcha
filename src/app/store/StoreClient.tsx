@@ -324,7 +324,7 @@ export default function StoreClient({
   weeklyResetInMs: number;
   canRerollMission: boolean;
   /** The Dev League card for players with no lineup (null: nothing to show) */
-  leagueInvite?: { roundId: string; startsAt: string; players: number } | null;
+  leagueInvite?: { roundId: string; startsAt: string; players: number; needsGithub: boolean } | null;
   /**
    * Time left until the next daily mission refresh (midnight UTC), measured on
    * the server: counting down from it works even when the device clock is off.

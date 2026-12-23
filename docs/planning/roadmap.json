@@ -205,7 +205,7 @@
       "id": "GG-GITHUB-001",
       "phase": "F1",
       "priority": "P0",
-      "status": "TESTING",
+      "status": "DONE",
       "type": "feature",
       "size": "P",
       "horizon": "7d",
@@ -225,7 +225,7 @@
       "player": "Missões que se cumprem jogando, como visitar o projeto de uma carta nova.",
       "solution": "Uma missão de time por dia, para todos e sem depender de vencer: lutar 3 batalhas, lutar com 3 linguagens, encarar a Torre ou levar um dev de uma linguagem que a pessoa tem. Ficaram fora a história da carta (a tela não existe) e a Liga (o calendário tornaria a missão impossível em alguns dias).",
       "alternatives": "Remover sem substituir.",
-      "tests": "missionUtils.test.ts e dois cenários novos em concurrency-test.ts: paga uma vez só com batalhas ao mesmo tempo, troca a missão antiga aberta e preserva a que já foi paga. Falta uma decisão do dono sobre a Liga Dev, anotada na auditoria privada.",
+      "tests": "missionUtils.test.ts e dois cenários novos em concurrency-test.ts: paga uma vez só com batalhas ao mesmo tempo, troca a missão antiga aberta e preserva a que já foi paga. Na Liga Dev, escalar exige o GitHub conectado (D-14), para ninguém pontuar com a própria atividade: cenário testLeagueGithub.",
       "acceptance": [
         "Nenhuma recompensa depende de commit, PR, issue, revisão, comentário ou estrela",
         "Wiki e textos atualizados nos dois idiomas"
@@ -2053,6 +2053,14 @@
       "recommendation": "Atualização de segurança, protótipo do Repo do Dia e então o resto da F1",
       "status": "APROVADA",
       "answer": "Segurança, protótipo, resto da F1 (dono, 23/12/2026)"
+    },
+    {
+      "id": "D-14",
+      "topic": "Quem pode escalar na Liga Dev",
+      "options": "Só quem conectou o GitHub, todos com prêmio só de participação, ou como estava",
+      "recommendation": "Só quem conectou o GitHub: garante que ninguém pontua com a própria atividade",
+      "status": "APROVADA",
+      "answer": "Exigir GitHub conectado (dono, 23/12/2026)"
     }
   ]
 }
