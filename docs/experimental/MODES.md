@@ -17,7 +17,7 @@
 ## 1. Repo do Dia
 
 ### A ideia
-Todo dia, um repositório open source real vira um desafio. É o mesmo para todo mundo. Você recebe oito devs emprestados, vê as três fases do repositório e escolhe três devs, em ordem, para vencê-lo. São três tentativas. No fim, o jogo explica o resultado, apresenta o projeto e gera uma grade para compartilhar.
+Todo dia, um repositório open source real vira um desafio. É o mesmo para todo mundo. Você recebe seis devs emprestados, vê as três fases do repositório e escolhe três devs, em ordem, para vencê-lo. São três tentativas. No fim, o jogo explica o resultado, apresenta o projeto e gera uma grade para compartilhar.
 
 ### Por que esta é a mecânica central
 - **Só existe aqui.** Troque o GitHub por outro tema e o modo perde o sentido: o desafio é um projeto de verdade, com as linguagens de verdade.
@@ -31,9 +31,10 @@ Todo dia, um repositório open source real vira um desafio. É o mesmo para todo
 | Item | Regra |
 |---|---|
 | Frequência | 1 por dia. Vira à meia-noite de Brasília |
-| Oferta | 8 devs emprestados: 3 Common, 3 Uncommon e 2 Rare, todos com linguagem de combate |
+| Oferta | 6 devs emprestados, de linguagens diferentes. Nenhum é o melhor em tudo |
 | Rival | 3 fases visíveis, com linguagem, atributos e ordem |
-| Escolha | 3 devs em ordem: 336 escalações possíveis |
+| Informação | Quanto da vida cada dev gasta para vencer cada fase |
+| Escolha | 3 devs em ordem: 120 times possíveis |
 | Tentativas | 3 valendo. Depois, treino livre |
 | Sorte | A mesma semente para todos: a mesma escalação dá sempre o mesmo resultado |
 | Prêmio | Pequeno e fixo por concluir. Vencer na primeira vale um selo, não mais BITS |
@@ -46,10 +47,10 @@ Todo dia, um repositório open source real vira um desafio. É o mesmo para todo
 flowchart LR
   A["Lista curada de repositórios"] --> B["Dados públicos: linguagens, idade, issues, contribuidores"]
   B --> C["3 fases do rival"]
-  D["Cartas existentes, sem devs removidos"] --> E["Oferta de 8 devs"]
-  C --> F["Testa as 336 escalações no motor"]
+  D["Cartas existentes, sem devs removidos"] --> E["Oferta de 6 devs"]
+  C --> F["Testa os 120 times no motor"]
   E --> F
-  F --> G{"De 3 a 25% vencem e os maiores números perdem?"}
+  F --> G{"A ideia do dia é verdade e os times óbvios perdem?"}
   G -- não --> E
   G -- sim --> H["Estoque de 14 dias"]
   H --> I["Desafio do dia"]
@@ -63,7 +64,38 @@ flowchart LR
 
 Os números são fictícios e ficam dentro da faixa Rare. O jogo diz isso na tela. Repositório com menos de três linguagens de combate repete a principal ou usa Shell.
 
+### O protótipo
+Na página `/lab/daily-repo`, fora do menu e dos buscadores. Está na **segunda versão**, refeita em 23/12/2026 depois que o dono jogou a primeira.
+
+**O que o dono disse da primeira:** "parece que é só escolher 3 devs aleatórios e torcer". Não dava para saber o que cada dev fazia nem qual era o desafio. Os dois problemas eram reais:
+- A tela mostrava ingredientes (ataque, defesa, vida, setas, poderes) e não a consequência.
+- Nas ofertas, quase sempre um dev era melhor em tudo. Não havia escolha.
+
+**O que a segunda versão faz:**
+- **Um número só.** Quanto da vida cada dev gasta para vencer cada fase. Quem gasta 40% segue com 60%. Acima de 100%, cai antes do fim e o próximo continua dali. O número vem do motor do jogo, sem mudar regra.
+- **O número não mente.** Para a próxima luta ele é a própria luta, calculada antes. Um teste confere isso em todos os times.
+- **Uma ideia por desafio.** Cada um tem uma frase, que é um fato conferido pelo gerador. A dica só aparece depois de perder.
+- **Ajuda que diminui.** Nos dois primeiros desafios a tela mostra quase todo o plano. Do terceiro em diante, só o primeiro dev.
+- **Menos gente.** Quatro devs no primeiro desafio e seis nos outros, em vez de oito. Nenhum é o melhor em tudo e nenhum é inútil.
+- **Um motivo para tentar de novo.** O resultado diz quanta vida sobrou e quanto sobra no melhor time possível.
+
+| # | Projeto | Ideia | Times que vencem | Melhor resultado |
+|---:|---|---|---:|---:|
+| 1 | Jekyll | Cada fase tem um especialista | 6 de 24 | 66% |
+| 2 | curl | Ninguém vence a fase 2 sozinho | 10 de 120 | 41% |
+| 3 | Moby | O mais barato para abrir é uma isca | 10 de 120 | 51% |
+| 4 | Rust | Ninguém vence a última fase sozinho | 6 de 120 | 21% |
+| 5 | BrasilAPI | Um craque para duas fases, que nunca abre | 3 de 120 | 13% |
+
+Continua valendo: o arquivo público só tem o código interno das cartas, e quem saiu do jogo não aparece. Os devs são escolhidos para formar o quebra-cabeça, não por sorteio. Os packs não mudam.
+
+**Teste às cegas com agentes de IA.** Em duas rodadas, três "jogadores" receberam só o texto da tela. É um jeito barato de achar erro de clareza. **Não mede diversão e não substitui o playtest com gente.**
+
+Para conferir ou gerar de novo: `node --import tsx scripts/daily-repo.ts`. O `--write` só lê o banco de desenvolvimento e troca os desafios salvos.
+
 ### A simulação que sustenta a proposta
+Estes números são da primeira ideia, com oito devs e sem o custo por fase. Ficam como registro.
+
 Foram 704 desafios gerados ao acaso, com o motor atual e devs sintéticos.
 
 | Medida | Resultado |
@@ -97,7 +129,7 @@ Cada linha é uma tentativa e cada quadrado é uma fase. Não revela a escalaç�
 | `DailyRepo` | `date` (única), `repo`, `story`, `rival` (JSON), `offer` (JSON), `seed`, `engineVersion` |
 | `DailyRepoResult` | `date`, `userId` ou `anonId`, `attempts` (JSON), `solved`, `createdAt` |
 
-Se o motor mudar, o estoque é gerado de novo. Os oito devs entram como cópia dos atributos, para uma atualização de carta não mudar o desafio do dia. Quem pede remoção sai do estoque na hora, e o desafio é refeito.
+Se o motor mudar, o estoque é gerado de novo. Os devs entram como cópia dos atributos, para uma atualização de carta não mudar o desafio do dia. Quem pede remoção sai do estoque na hora, e o desafio é refeito.
 
 ### Curadoria
 - Começar com 60 repositórios: linguagens, ferramentas clássicas e projetos brasileiros.

@@ -1,0 +1,179 @@
+{
+  "meta": {
+    "title": "Repo of the Day (prototype) · GitGacha"
+  },
+  "badge": "Prototype",
+  "title": "Repo of the Day",
+  "intro": "Beat the three phases of a real project with three borrowed devs.",
+  "how": {
+    "title": "How it works",
+    "cost": "The number is how much of their HP a dev spends to beat the phase. Lower is better.",
+    "carry": "HP left? They move on to the next phase with what remains.",
+    "over": "Over 100%? They fall before the end, and the next one continues from there.",
+    "about": "When a dev takes over half a phase, or gets there tired, the cost can vary a little.",
+    "last": "In the first two challenges the page shows almost the whole plan. After that, only the start."
+  },
+  "challenges": "Challenges",
+  "challengeN": "Challenge {n}: {repo}",
+  "statusSolved": "beaten",
+  "statusFailed": "not beaten",
+  "statusOpen": "open",
+  "openRepo": "See it on GitHub",
+  "twist": {
+    "match": {
+      "title": "Each phase has its specialist",
+      "text": "Find the lowest number on each phase and put each dev on theirs.",
+      "hint": "add up the numbers of whoever finishes. The bill has to stay under 100%."
+    },
+    "wall": {
+      "title": "Nobody beats phase 2 alone",
+      "text": "Every number there is over 100%. Two devs will have to share it.",
+      "hint": "whoever starts phase 2 doesn't have to finish it. Leaving little for the next one is enough."
+    },
+    "save": {
+      "title": "The cheapest start",
+      "text": "One dev spends the least on phase 1. Is it worth opening with them?",
+      "hint": "no team that opens with them wins. See where else they are good."
+    },
+    "star": {
+      "title": "One star, two phases",
+      "text": "The same dev spends the least on two phases. Where are they worth more?",
+      "hint": "they are in every winning team, but never go first."
+    },
+    "finale": {
+      "title": "Nobody beats the last phase alone",
+      "text": "Every number on phase 3 is over 100%. Somebody has to get there with HP left.",
+      "hint": "the second dev is the one who has to reach phase 3 with HP left, so the last one only finishes it."
+    }
+  },
+  "phase": {
+    "issues": {
+      "name": "Open issues",
+      "fact": "{count, plural, one {# issue or PR} other {# issues and PRs}}"
+    },
+    "debt": {
+      "name": "Technical debt",
+      "fact": "{years, plural, one {# year on GitHub} other {# years on GitHub}}"
+    },
+    "release": {
+      "name": "Release",
+      "fact": "{count, plural, one {# contributor} other {# contributors}}"
+    },
+    "short": "Phase {n}",
+    "done": "beaten",
+    "left": "{left}% left"
+  },
+  "table": {
+    "caption": "How much of their HP each dev spends to beat each phase",
+    "captionLeft": "How much each dev spends if they enter after {dev}",
+    "pick": "{dev}, {language}. Spends: {costs}.",
+    "legend": {
+      "good": "wins with HP to spare",
+      "ok": "wins with little left",
+      "bad": "falls before the end",
+      "strong": "their language has the edge",
+      "weak": "their language is at a disadvantage"
+    },
+    "place": "Number {n} in the team."
+  },
+  "devUnknown": "Dev {n}",
+  "plan": {
+    "first": "Who goes first?",
+    "next": "{dev} falls on phase {n}, with {left}% of it left. Who takes over?",
+    "nextWhole": "{dev} beats phase {done} and falls. Phase {n} is untouched. Who takes over?",
+    "last": "Still up: {what}. Who finishes it?",
+    "part": "{left}% of phase {n}",
+    "whole": "all of phase {n}",
+    "and": " and ",
+    "bar": "Phase {n}: {parts}",
+    "barPart": "{dev} takes {pct}%",
+    "barEmpty": "nobody yet",
+    "clear": "Clear",
+    "sum": "{dev} finishes spending {total}% of their HP ({sum}).",
+    "sumOne": "{dev} finishes spending {total}% of their HP.",
+    "sumOver": "{dev} would need {total} of their HP to finish, and only has 100%.",
+    "yours": "{dev} faces {what}. From here on, the maths is yours. Who finishes?",
+    "yoursReady": "{a} and then {b} face {what}. Does it add up?",
+    "tookPart": "{pct}% of phase {n}",
+    "tookNothing": "didn't get to fight"
+  },
+  "fight": "Fight",
+  "pickMore": "{count, plural, one {Pick # more dev} other {Pick # more devs}}",
+  "alreadyTried": "You already tried this team. Change someone or the order.",
+  "attemptsLeft": "{count, plural, =0 {No attempts left} one {# attempt} other {# attempts}}",
+  "training": "Free training: it doesn't count in the grid",
+  "past": {
+    "title": "Your attempts",
+    "open": "See attempt {n}: {cleared} of 3 phases"
+  },
+  "stage": {
+    "title": "On the field",
+    "skip": "Skip to the result"
+  },
+  "result": {
+    "won": "Project beaten!",
+    "lost": "Not this time",
+    "squares": "{cleared} of 3 phases beaten",
+    "retry": "Try again",
+    "train": "Train freely",
+    "back": "Back to the result",
+    "replay": "Watch the full battle",
+    "replayClose": "Back to the challenge",
+    "you": "Your team",
+    "solution": "Show a lineup that wins",
+    "solutionTitle": "A lineup that wins",
+    "solutionTry": "Use it in training",
+    "grid": "Your result",
+    "copy": "Copy grid",
+    "copied": "Copied",
+    "copyPrompt": "Copy the text:",
+    "about": "The project",
+    "how": "How it went"
+  },
+  "cause": {
+    "win": "{dev} finished the project with {hp}% of their HP left. The best team for this challenge has {best}% left.",
+    "draw": "The last dev and the last phase fell together. A draw goes to the project.",
+    "short": "{left}% of phase {n} was still up. To finish, {dev} needed {need} HP and only had 100%.",
+    "close": "{left}% of phase {n} was still up. {dev}'s bill was {need}, right on the limit, and it fell short.",
+    "untouched": "Nobody reached phase {n}. To finish, {dev} needed {need} HP and only had 100%.",
+    "best": "{dev} finished the project with {hp}% of their HP left. There is no better team for this challenge."
+  },
+  "why": {
+    "title": "Where do the numbers come from?",
+    "text": "Each number comes from real battles between the dev and the phase, in the game's own engine. Language, attack, defense, HP and power all count. For the phases ahead it is an average, so it can vary a little.",
+    "strong": "strong against {langs}",
+    "weak": "weak against {langs}",
+    "fictional": "Languages and counts come from GitHub ({date}). Phase names, attack, defense and HP are made up. GitGacha is not affiliated with the project."
+  },
+  "atk": "Attack",
+  "def": "Defense",
+  "hp": "HP",
+  "share": {
+    "title": "Repo of the Day (prototype) · {repo}"
+  },
+  "reset": "Erase my progress and start over",
+  "resetConfirm": "Erase the results of the 5 challenges on this device?",
+  "repos": {
+    "jekyll": {
+      "name": "Jekyll",
+      "story": "Turns plain text files into finished websites. It is written in Ruby and powers GitHub Pages, which hosts pages for free."
+    },
+    "curl": {
+      "name": "curl",
+      "story": "Moves data across the internet from a single command. Released in 1998 by Daniel Stenberg, it now runs inside cars, TVs, phones and game consoles."
+    },
+    "moby": {
+      "name": "Moby",
+      "story": "The open project created by Docker to work with containers, which carry a program along with everything it needs to run. It is written in Go."
+    },
+    "rust": {
+      "name": "Rust",
+      "story": "A language that catches many memory errors before the program runs. It started as Graydon Hoare's personal project and reached version 1.0 in 2015."
+    },
+    "brasilapi": {
+      "name": "BrasilAPI",
+      "story": "Puts scattered Brazilian public data, like postal codes, company records, banks and holidays, into one free API. Its community keeps it running."
+    }
+  },
+  "hint": "Hint: {text}"
+}

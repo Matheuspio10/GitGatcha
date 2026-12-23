@@ -172,7 +172,7 @@
       "id": "GG-SEC-001",
       "phase": "F1",
       "priority": "P0",
-      "status": "TESTING",
+      "status": "DONE",
       "type": "debt",
       "size": "P",
       "horizon": "7d",
@@ -190,7 +190,7 @@
       "why": "As versões instaladas têm avisos públicos já corrigidos em versões novas.",
       "player": "Nenhuma mudança visível.",
       "solution": "Next.js 16.5.3, next-auth 4.24.15, axios, zod, uuid e o adaptador do Prisma nas versões corrigidas. O lint continua na versão anterior: a nova traz regras que apontam 19 trechos antigos de tela.",
-      "tests": "Tipos, lint, 283 testes, build, 11 cenários de concorrência e roteiro de login, pack e batalha num servidor local. Falta entrar com GitHub e Google de verdade.",
+      "tests": "Tipos, lint, 283 testes, build, 11 cenários de concorrência e roteiro de login, pack e batalha num servidor local. Em produção desde 23/12/2026 (PR #80), com login real por GitHub e Google conferido pelo dono.",
       "acceptance": [
         "npm audit --omit=dev sem item crítico ou alto aplicável",
         "CI verde",
@@ -929,7 +929,7 @@
       "id": "GG-PVE-001",
       "phase": "F4",
       "priority": "P1",
-      "status": "PLANNED",
+      "status": "PLAYTEST",
       "type": "feature",
       "size": "M",
       "horizon": "7d",
@@ -940,6 +940,10 @@
       "files": [
         "src/lib/battleResolver.ts",
         "src/lib/balanceSim.ts",
+        "src/lib/dailyRepo.ts",
+        "src/lib/dailyRepoGenerator.ts",
+        "scripts/daily-repo.ts",
+        "src/app/lab/daily-repo/",
         "docs/experimental/MODES.md"
       ],
       "cost": "R$ 0",
@@ -947,9 +951,9 @@
       "metric": "Pessoas que pedem o próximo.",
       "why": "É a hipótese central. Nos 205 desafios bons de 704 simulados, escalar ao acaso vence 12%, pegar os maiores números 65% e casar tipos com o rival 96%.",
       "player": "Um quebra-cabeça de 2 minutos com um projeto de verdade.",
-      "solution": "Página atrás de uma chave, com 5 desafios fixos: 8 devs emprestados, rival de 3 fases à vista, escolher 3 em ordem, 3 tentativas, resultado explicado. Sem banco, sem recompensa.",
+      "solution": "Página fora do menu (/lab/daily-repo), com 5 desafios fixos: 4 a 6 devs emprestados, uma tabela com quanto da vida cada um gasta por fase, uma ideia por desafio, escolher 3 em ordem, 3 tentativas, resultado explicado. Sem banco, sem recompensa.",
       "alternatives": "Protótipo em papel com cartas impressas.",
-      "tests": "Filtro automático: de 3 a 25% das escalações vencem e os maiores números perdem.",
+      "tests": "Todos os times de cada desafio: o número da tela bate com a luta, a ideia do desafio é verdade e os times óbvios perdem. O dono jogou a 1ª versão em 23/12/2026 (\"parece só escolher 3 e torcer\") e ela foi refeita. Falta jogar a 2ª.",
       "acceptance": [
         "5 desafios jogáveis no celular em até 3 min cada",
         "Mesma semente dá o mesmo resultado para todos"

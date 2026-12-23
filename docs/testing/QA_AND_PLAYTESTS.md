@@ -84,9 +84,12 @@
 
 | Regra | Guarda | Estado |
 |---|---|---|
-| A mesma escalação dá o mesmo resultado para todos no dia | Teste de semente, no modelo de `tower.test.ts` | **Falta** (GG-PVE-001) |
-| Todo desafio publicado tem de 3 a 25% de escalações vencedoras | Filtro do gerador, testado | **Falta** (GG-PVE-001) |
-| A grade compartilhada não revela a escalação | Teste do texto gerado | **Falta** (GG-PVE-002) |
+| A mesma escalação dá o mesmo resultado para todos no dia | `src/lib/dailyRepo.test.ts` | Existe |
+| Em todo desafio publicado a ideia do dia é verdade e os times óbvios perdem, menos no primeiro | `src/lib/dailyRepo.test.ts` | Existe |
+| A grade compartilhada não revela a escalação | `src/lib/dailyRepo.test.ts` | Existe |
+| O número da tela bate com a próxima luta, em todos os times | `src/lib/dailyRepo.test.ts` | Existe |
+| A frase do resultado é verdadeira em todos os times | `src/lib/dailyRepo.test.ts` | Existe |
+| O arquivo público de desafios não tem nome, login ou foto de dev | `src/lib/dailyRepo.test.ts` | Existe |
 | Mudou o motor, o estoque é gerado de novo | Teste da versão do motor | **Falta** (GG-PVE-002) |
 
 ### Pessoas e dados
@@ -115,7 +118,7 @@ Itens de integridade sensíveis ficam no documento privado local e entram pela G
 
 **O que acrescentar, nesta ordem:**
 
-1. **Gerador e filtro do Repo do Dia** (GG-PVE-001). Para cada desafio: testar as 336 escalações, contar quantas vencem e registrar se os três maiores números perdem.
+1. **Gerador e filtro do Repo do Dia** (GG-PVE-001). **Feito:** `node --import tsx scripts/daily-repo.ts` testa todos os times de cada desafio, conta quantos vencem e confere a ideia do dia, os times óbvios e os números da tela.
 2. **Curva do jogador novo** (GG-BATTLE-001). Hoje, o melhor trio do pack inicial vence de 36 a 38%. Com as cartas de visitante, 57%. São simulações.
 3. **Efeito de cada passiva e sinergia** (GG-BATTLE-006). Mesmo time com e sem o efeito.
 4. **Estratégias comparadas** (GG-SYNERGY-001). Ao acaso, maiores números e time montado para o rival.
@@ -141,11 +144,12 @@ Todo simulador usa semente fixa, imprime a margem de erro e diz com que mistura 
 
 - [ ] Protótipo da GG-PVE-001 no ar, com 5 desafios jogáveis no celular.
 - [ ] GG-UI-001, GG-UI-002 e GG-UI-003 prontas. Sem elas, o teste só confirma defeitos conhecidos.
-- [ ] Nos 5 desafios, escolher só os maiores números perde.
-- [ ] A ordem dos desafios é a mesma para todos, e o primeiro é o mais fácil.
+- [x] Do segundo desafio em diante, os times óbvios perdem.
+- [x] A ordem dos desafios é a mesma para todos, e o primeiro é o mais fácil.
 - [ ] O ambiente é de desenvolvimento, não o site publicado. Assim o teste não entra nas métricas.
 - [ ] A reserva do pack de visitante está cheia. Com ela vazia, o pack levou 34 s no ambiente local.
 - [ ] Contas de teste criadas. O participante não digita senha nem e-mail próprio.
+- [ ] Página `/lab/daily-repo` aberta uma vez antes da sessão, e progresso apagado no rodapé dela entre um participante e outro.
 - [ ] Um ensaio completo com alguém que não conta como participante.
 
 ### Quem chamar
@@ -221,7 +225,7 @@ Quando a tela pedir conta, entregar a conta de teste.
 | Momento | Anotar |
 |---|---|
 | Primeiros 30 s | O que toca primeiro. Se entende que os devs são emprestados e que a ordem importa |
-| Escolha | Se olha o rival antes de escolher. Se pega só os maiores números |
+| Escolha | Se lê a frase do desafio. Se compara os números das fases ou toca sem olhar |
 | Entre tentativas | Se muda a escalação por um motivo ou no chute |
 | Resultado | A reação: alívio, risada, irritação, indiferença |
 | Depois do resultado | **Se busca o próximo desafio sozinha** |
@@ -299,6 +303,8 @@ Dois dias depois: voltou / não voltou / sem resposta
 Combinar estes limites **antes** da primeira sessão e não mexer depois. São uma proposta: com 5 a 8 pessoas o resultado indica direção, não prova estatística.
 
 **Medida principal:** quantas pessoas foram para o segundo desafio sem convite, na parte A.
+
+A tela mostra os números de 1 a 5 no topo e de novo no fim de cada desafio, com o título "Desafios". Não há botão de "próximo", porque seria um convite. O primeiro quadrado da grade é quase sempre verde: só o segundo e o terceiro dizem algo.
 
 | Sessões válidas | Seguir | Mudar | Abandonar |
 |---:|---:|---:|---:|
