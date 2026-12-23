@@ -2,7 +2,7 @@
  * Generates the Repo of the Day prototype challenges (GG-PVE-001), or checks the saved ones.
  *
  *   node --import tsx scripts/daily-repo.ts                                  → report on the saved file (no database)
- *   node --env-file=.env.local --import tsx scripts/daily-repo.ts --write    → draw new offers and save them
+ *   node --env-file=.env.local --import tsx scripts/daily-repo.ts --write    → look for new offers and save them
  *
  * --write reads public repository facts from GitHub and card numbers from the
  * local (dev) database. It only reads. The file gets card ids, never who the
@@ -14,24 +14,16 @@ import { createHash } from 'node:crypto';
 import { fork } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { isCombatLanguage } from '../src/lib/battleConfig';
-import { arrowsLineup, bestSolution, biggestThree, evaluate, isPuzzle, ordersOf, runLineup, solidity, type DailyRepoChallenge, type OfferedDev, type RepoFacts } from '../src/lib/dailyRepo';
-import { combatLanguages, fairestSeed, rivalFromFacts, searchOffers, unluckyLosers, type Candidate, type Target } from '../src/lib/dailyRepoGenerator';
+import { solve, type DailyRepoChallenge, type OfferedDev, type RepoFacts } from '../src/lib/dailyRepo';
+import { combatLanguages, DAYS, problemsOf, readability, rivalFromFacts, searchOffers, type Candidate } from '../src/lib/dailyRepoGenerator';
+import type { Rarity } from '../src/lib/rarity';
 import { mulberry32 } from '../src/lib/seededRng';
 
 const FILE = 'src/lib/dailyRepoChallenges.json';
 /** Offers looked at per repository. The same number and the same data give the same challenges. */
-const STEPS = Number(process.env.STEPS ?? 1500);
+const STEPS = Number(process.env.STEPS ?? 150000);
 /** Best offers each repository hands over, so the week can avoid borrowing someone twice. */
 const SHORTLIST = 12;
-
-/** The five days of the prototype. The file is sorted by the share of winning lineups. */
-const DAYS: { repo: string; slug: string; seed: number; target: Target }[] = [
-  { repo: 'BrasilAPI/BrasilAPI', slug: 'brasilapi', seed: 101, target: { share: { min: 0.15, max: 0.25 }, arrowsWin: true } },
-  { repo: 'curl/curl', slug: 'curl', seed: 202, target: { share: { min: 0.1, max: 0.18 }, arrowsWin: true, singleStatLoses: true } },
-  { repo: 'mastodon/mastodon', slug: 'mastodon', seed: 303, target: { share: { min: 0.05, max: 0.12 }, arrowsWin: false, singleStatLoses: true } },
-  { repo: 'jupyter/notebook', slug: 'jupyter', seed: 404, target: { share: { min: 0.035, max: 0.09 }, arrowsWin: false, singleStatLoses: true } },
-  { repo: 'rust-lang/rust', slug: 'rust', seed: 505, target: { share: { min: 0.03, max: 0.06 }, arrowsWin: false, singleStatLoses: true } },
-];
 
 async function github(path: string): Promise<Response> {
   const token = process.env.GITHUB_TOKEN;
@@ -59,7 +51,7 @@ async function repoFacts(repo: string): Promise<RepoFacts> {
 /** Dev was copied from production on this day (ROADMAP.md): older cards have the same id in both. */
 const DEV_COPY = new Date('2026-10-13T00:00:00Z');
 
-async function cardPool(): Promise<Record<string, OfferedDev[]>> {
+async function cardPool(): Promise<OfferedDev[]> {
   const { prisma } = await import('../src/lib/prisma');
   const cards = await prisma.card.findMany({
     where: { removedAt: null, createdAt: { lt: DEV_COPY }, rarity: { in: ['Common', 'Uncommon', 'Rare'] } },
@@ -67,84 +59,67 @@ async function cardPool(): Promise<Record<string, OfferedDev[]>> {
     orderBy: { id: 'asc' },
   });
   await prisma.$disconnect();
-  const pool: Record<string, OfferedDev[]> = { Common: [], Uncommon: [], Rare: [] };
-  for (const { id, primaryLanguage: language, rarity, atk, def, hp } of cards) {
-    if (isCombatLanguage(language)) pool[rarity].push({ cardId: id, language, rarity: rarity as OfferedDev['rarity'], atk, def, hp });
-  }
-  console.log(`Cards: ${Object.entries(pool).map(([r, l]) => `${l.length} ${r}`).join(', ')}`);
-  return pool;
+  return cards.flatMap(({ id, primaryLanguage: language, rarity, atk, def, hp }) =>
+    (isCombatLanguage(language) ? [{ cardId: id, language, rarity: rarity as Rarity, atk, def, hp }] : []));
 }
-
-const pct = (x: number) => `${(100 * x).toFixed(1)}%`;
 
 function report(challenges: DailyRepoChallenge[]) {
-  console.table(challenges.map(c => {
-    const v = evaluate(c);
-    return {
-      repo: c.repo,
-      rival: c.rival.map(p => `${p.language} ${p.atk}/${p.def}/${p.hp}`).join(' · '),
-      'lineups that win': `${v.winners.length} (${pct(v.winShare)})`,
-      'biggest 3': v.biggestWins ? 'WIN' : `lose (${pct(solidity(c, biggestThree(c)))} on other seeds)`,
-      'one stat': (['atk', 'def', 'hp'] as const).map(by => `${by} ${ordersOf(biggestThree(c, by)).filter(l => runLineup(c, l).won).length}/6`).join(' '),
-      unlucky: unluckyLosers(c),
-      arrows: `${v.arrowsWin ? 'win' : 'lose'} (${pct(solidity(c, arrowsLineup(c)))})`,
-      puzzle: isPuzzle(v),
-    };
-  }));
+  let ok = true;
+  challenges.forEach((c, i) => {
+    const solved = solve(c);
+    const problems = problemsOf(c, DAYS[i].target);
+    if (problems.length) ok = false;
+    console.log(`\n${i + 1}. ${c.repo} (${c.twist}): ${solved.filter(s => s.won).length} of ${solved.length} lineups win, costs predict ${Math.round(100 * readability(c, c.cost, solved))}%, solution ${c.solution.join('-')}${problems.length ? `  PROBLEM: ${problems.join('; ')}` : ''}`);
+    console.table(Object.fromEntries(c.offer.map((d, j) => [`${j} ${d.language}`, Object.fromEntries(c.rival.map((p, k) => [`${k + 1} ${p.language}`, c.cost[j][k]]))])));
+  });
+  return ok;
 }
 
-/** Searches the offers of one day and returns the best ones, the least lucky first. */
-function searchDay(day: (typeof DAYS)[number], facts: RepoFacts, pool: Record<string, OfferedDev[]>): Candidate[] {
-  const base = { id: '', repo: day.repo, slug: day.slug, seed: day.seed, facts, rival: rivalFromFacts(facts) };
-  const good = searchOffers(base, pool, day.target, mulberry32(day.seed * 1009), STEPS);
-  console.log(`${day.repo}: ${STEPS} offers looked at, ${good.length} good`);
-  return good.sort((a, b) => b.winnersSolidity - a.winnersSolidity).slice(0, SHORTLIST);
+type Task = { facts: RepoFacts; pool: OfferedDev[] };
+
+function searchDay(index: number, { facts, pool }: Task): Candidate[] {
+  const { repo, seed, target } = DAYS[index];
+  const found = searchOffers({ seed, rival: rivalFromFacts(facts) }, pool, target, mulberry32(seed * 1009), STEPS);
+  console.log(`${repo}: ${STEPS} offers looked at, ${found.length} good`);
+  return found.sort((a, b) => b.readability - a.readability || b.spare - a.spare).slice(0, SHORTLIST);
 }
 
 /** The search is pure CPU: one process per repository (this same script, see the end of the file). */
-function searchInChild(index: number, facts: RepoFacts, pool: Record<string, OfferedDev[]>): Promise<Candidate[]> {
+function searchInChild(index: number, task: Task): Promise<Candidate[]> {
   return new Promise((resolve, reject) => {
     const child = fork(fileURLToPath(import.meta.url), ['--day', String(index)]);
     child.on('message', found => resolve(found as Candidate[]));
     child.on('error', reject);
     child.on('exit', code => { if (code) reject(new Error(`Search of ${DAYS[index].repo} failed (${code})`)); });
-    child.send({ facts, pool });
+    child.send(task);
   });
 }
 
 async function write() {
   const [pool, facts] = await Promise.all([cardPool(), Promise.all(DAYS.map(d => repoFacts(d.repo)))]);
-  const shortlists = await Promise.all(DAYS.map((_, i) => searchInChild(i, facts[i], pool)));
+  const shortlists = await Promise.all(DAYS.map((_, i) => searchInChild(i, { facts: facts[i], pool })));
 
   const used = new Set<string>();
-  const repeats = (c: Candidate) => c.challenge.offer.filter(d => used.has(d.cardId)).length;
-  const out: DailyRepoChallenge[] = [];
-  for (const [i, list] of shortlists.entries()) {
-    if (list.length === 0) throw new Error(`No puzzle found for ${DAYS[i].repo}; look longer (STEPS=${STEPS * 2})`);
-    const [chosen] = [...list].sort((a, b) => repeats(a) - repeats(b) || b.winnersSolidity - a.winnersSolidity);
-    const challenge = fairestSeed(chosen, DAYS[i].target);
-    challenge.offer.forEach(d => used.add(d.cardId));
-    const hash = createHash('sha256').update(JSON.stringify([challenge.seed, challenge.rival, challenge.offer])).digest('hex').slice(0, 6);
-    out.push({ ...challenge, id: `${DAYS[i].slug}-${hash}`, solution: [...bestSolution(challenge)!] });
-  }
-  out.sort((a, b) => evaluate(b).winShare - evaluate(a).winShare); // easiest first
+  const repeats = (c: Candidate) => c.matchup.offer.filter(d => used.has(d.cardId)).length;
+  const out = shortlists.map((list, i): DailyRepoChallenge => {
+    const { repo, slug, target } = DAYS[i];
+    if (list.length === 0) throw new Error(`No puzzle found for ${repo}; look longer (STEPS=${STEPS * 2})`);
+    const [{ matchup, cost, winners, solution }] = [...list].sort((a, b) => repeats(a) - repeats(b));
+    matchup.offer.forEach(d => used.add(d.cardId));
+    const hash = createHash('sha256').update(JSON.stringify(matchup)).digest('hex').slice(0, 6);
+    return { id: `${slug}-${hash}`, repo, slug, twist: target.twist, facts: facts[i], ...matchup, cost, winners: winners.length, solution };
+  });
   writeFileSync(FILE, `${JSON.stringify(out, null, 2)}\n`);
   report(out);
 }
 
-function check() {
-  const saved = JSON.parse(readFileSync(FILE, 'utf8')) as DailyRepoChallenge[];
-  report(saved);
-  if (!saved.every(c => isPuzzle(evaluate(c)))) process.exitCode = 1;
-}
-
 const dayArg = process.argv.indexOf('--day');
 if (dayArg > 0) {
-  process.once('message', (input: { facts: RepoFacts; pool: Record<string, OfferedDev[]> }) => {
-    process.send!(searchDay(DAYS[Number(process.argv[dayArg + 1])], input.facts, input.pool), () => process.disconnect());
+  process.once('message', (task: Task) => {
+    process.send!(searchDay(Number(process.argv[dayArg + 1]), task), () => process.disconnect());
   });
 } else if (process.argv.includes('--write')) {
   write().catch(err => { console.error(err); process.exit(1); });
-} else {
-  check();
+} else if (!report(JSON.parse(readFileSync(FILE, 'utf8')) as DailyRepoChallenge[])) {
+  process.exitCode = 1;
 }

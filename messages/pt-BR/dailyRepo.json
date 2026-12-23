@@ -4,14 +4,42 @@
   },
   "badge": "Protótipo",
   "title": "Repo do Dia",
-  "intro": "Um projeto de verdade, em três fases. Escolha 3 devs emprestados, na ordem em que vão entrar.",
-  "carryOver": "Quem vence uma fase segue para a próxima com a vida que sobrou. Quem cai dá lugar ao próximo dev, que pega a fase como ela ficou.",
+  "intro": "Vença as três fases de um projeto de verdade com três devs emprestados.",
+  "how": {
+    "title": "Como funciona",
+    "cost": "O número é quanto da vida o dev gasta para vencer a fase. Menor é melhor.",
+    "carry": "Sobrou vida? Ele segue para a próxima fase com o que sobrou.",
+    "over": "Passou de 100%? Ele cai antes do fim, e o próximo continua de onde ele parou."
+  },
   "challenges": "Desafios",
   "challengeN": "Desafio {n}: {repo}",
   "statusSolved": "vencido",
   "statusFailed": "sem vitória",
   "statusOpen": "em aberto",
   "openRepo": "Ver no GitHub",
+  "twist": {
+    "label": "O desafio",
+    "match": {
+      "title": "Cada fase tem um especialista",
+      "text": "Procure o menor número de cada fase e coloque cada dev na sua."
+    },
+    "wall": {
+      "title": "Ninguém vence a fase 2 sozinho",
+      "text": "Todos os números dela passam de 100%. Dois devs vão ter que dividir essa fase."
+    },
+    "save": {
+      "title": "O mais barato na fase 1 é uma isca",
+      "text": "Nenhum time que começa com esse dev vence. Onde ele faz mais falta?"
+    },
+    "star": {
+      "title": "Um craque para duas fases",
+      "text": "O mesmo dev é o melhor em duas fases. Ele está em todos os times que vencem, mas nunca entra primeiro."
+    },
+    "tight": {
+      "title": "Conta apertada",
+      "text": "Só {winners} dos {total} times possíveis vencem. Aqui cada 5% conta."
+    }
+  },
   "phase": {
     "issues": {
       "name": "Issues abertas",
@@ -24,51 +52,62 @@
     "release": {
       "name": "Lançamento",
       "fact": "{count, plural, one {# contribuidor} other {# contribuidores}}"
+    },
+    "short": "Fase {n}",
+    "done": "vencida",
+    "left": "faltam {left}%"
+  },
+  "table": {
+    "caption": "Quanto da vida cada dev gasta para vencer cada fase",
+    "captionLeft": "Quanto cada dev gasta para vencer o que ainda falta",
+    "dev": "Dev",
+    "pick": "Escolher {dev}, {language}. Gasta: {costs}.",
+    "unpick": "Tirar {dev} do time",
+    "legend": {
+      "good": "folgado",
+      "ok": "no limite",
+      "bad": "não vence sozinho"
     }
   },
-  "fictional": "Linguagens e números vêm do GitHub ({date}). Nomes das fases, ataque, defesa e vida são inventados. O GitGacha não tem vínculo com o projeto.",
-  "yourTeam": "Seu time, em ordem",
-  "slotEmpty": "{n}º a entrar",
-  "slotFilled": "{n}º a entrar: {dev}. Toque para tirar.",
-  "offer": "Devs emprestados",
-  "legend": {
-    "title": "Contra as fases 1, 2 e 3:",
-    "up": "bate {mult, number}× e apanha menos",
-    "even": "sem vantagem",
-    "down": "bate {mult, number}× e quase sempre apanha mais"
-  },
-  "edgeUp": "vantagem na fase {n}",
-  "edgeEven": "normal na fase {n}",
-  "edgeDown": "desvantagem na fase {n}",
-  "atk": "Ataque",
-  "def": "Defesa",
-  "hp": "Vida",
   "devUnknown": "Dev {n}",
   "picked": "{n}º",
-  "fight": "Enfrentar o projeto",
+  "plan": {
+    "title": "Seu plano",
+    "first": "Quem entra primeiro?",
+    "next": "{dev} cai na fase {n}, e faltam {left}% dela. Quem continua?",
+    "nextWhole": "{dev} vence a fase {done} e cai. A fase {n} está inteira. Quem continua?",
+    "last": "Falta isto: {what}. Quem fecha?",
+    "ready": "{dev} precisa fechar: {what}.",
+    "sum": "A conta de {dev}: {sum} = {total}% da vida.",
+    "part": "{left}% da fase {n}",
+    "whole": "a fase {n} inteira",
+    "and": " e ",
+    "bar": "Fase {n}: {parts}",
+    "barPart": "{dev} tira {pct}%",
+    "barEmpty": "ninguém ainda",
+    "clear": "Limpar"
+  },
+  "fight": "Lutar",
   "pickMore": "{count, plural, one {Falta # dev} other {Faltam # devs}}",
-  "alreadyTried": "Você já testou essa escalação. Toque em um dos três para trocar.",
+  "alreadyTried": "Você já testou esse time. Troque alguém ou a ordem.",
   "attemptsLeft": "{count, plural, =0 {Sem tentativas} one {# tentativa} other {# tentativas}}",
   "training": "Treino livre: não conta na grade",
+  "past": {
+    "title": "Suas tentativas",
+    "open": "Ver a tentativa {n}: {cleared} de 3 fases"
+  },
   "stage": {
     "title": "Em campo",
     "skip": "Pular para o resultado",
-    "down": "Caiu",
-    "advances": "Segue em campo",
-    "strong": "{mult, number}× de dano",
-    "turns": "{count, plural, one {# turno} other {# turnos}}"
+    "hp": "{pct}%"
   },
   "result": {
     "won": "Projeto vencido!",
     "lost": "Não foi desta vez",
     "squares": "{cleared} de 3 fases vencidas",
-    "why": "O que decidiu",
     "retry": "Tentar de novo",
     "train": "Treinar à vontade",
     "back": "Voltar ao resultado",
-    "duels": "Como foi",
-    "duel": "{dev} contra {phase}",
-    "duelHp": "vida: {start} → {end}",
     "replay": "Ver a batalha completa",
     "replayClose": "Voltar ao desafio",
     "you": "Seu time",
@@ -79,29 +118,35 @@
     "copy": "Copiar grade",
     "copied": "Copiado",
     "copyPrompt": "Copie o texto:",
-    "about": "O projeto"
+    "about": "O projeto",
+    "how": "Como foi"
   },
   "cause": {
-    "winEdge": "{dev} derrubou {phases, plural, one {# fase} other {# fases}}. {devLang} bate {mult, number}× em {phaseLang}, a linguagem de “{phase}”.",
-    "winForce": "{dev} derrubou {phases, plural, one {# fase} other {# fases}} e tirou {damage, number} de vida do projeto, sem vantagem de linguagem nas fases que derrubou.",
-    "draw": "{dev} e “{phase}” caíram juntos na última fase. Empate fica com o projeto.",
-    "lossWeak": "“{phase}” parou seu time com {hpPct}% de vida. {dev} estava em desvantagem: {devLang} contra {phaseLang}.",
-    "lossNoEdge": "“{phase}” parou seu time com {hpPct}% de vida. Ninguém que a enfrentou tinha vantagem contra {phaseLang}.",
-    "lossSpent": "“{phase}” parou seu time com {hpPct}% de vida. {dev} tinha vantagem contra {phaseLang}, mas entrou nela com {arrivedPct}% da própria vida e não bastou.",
-    "lossTogether": "{dev} e “{phase}” caíram juntos, e não sobrou ninguém para enfrentar “{next}”.",
-    "lossFresh": "“{phase}” parou seu time com {hpPct}% de vida. {dev} tinha vantagem contra {phaseLang} e entrou com a vida cheia, mas caiu depois de tirar {damage, number} de vida.",
-    "lossCarried": "“{phase}” parou seu time com {hpPct}% de vida. {dev} já tinha derrubado “{beaten}” e chegou ali com {arrivedPct}% da própria vida.",
-    "lossNoCounter": "“{phase}” parou seu time com {hpPct}% de vida. Nenhum dos 8 devs emprestados tem vantagem contra {phaseLang}."
+    "win": "{dev} fechou o projeto com {hp}% de vida sobrando.",
+    "draw": "O último dev e a última fase caíram juntos. Empate fica com o projeto.",
+    "short": "Faltou {left}% da fase {n}. Para fechar, {dev} precisava de {need}% de vida e só tinha 100%.",
+    "close": "Faltou {left}% da fase {n}. A conta de {dev} dava {need}%, em cima do limite, e não fechou.",
+    "untouched": "Ninguém chegou à fase {n}. Para fechar, {dev} precisava de {need}% de vida e só tinha 100%."
   },
+  "why": {
+    "title": "De onde vêm os números?",
+    "text": "Cada número é a média de batalhas de verdade entre o dev e a fase, no mesmo motor do jogo. Pesam a linguagem, o ataque, a defesa, a vida e o poder de cada um.",
+    "strong": "forte contra {langs}",
+    "weak": "fraco contra {langs}",
+    "fictional": "Linguagens e números vêm do GitHub ({date}). Nomes das fases, ataque, defesa e vida são inventados. O GitGacha não tem vínculo com o projeto."
+  },
+  "atk": "Ataque",
+  "def": "Defesa",
+  "hp": "Vida",
   "share": {
     "title": "Repo do Dia (protótipo) · {repo}"
   },
   "reset": "Apagar meu progresso e recomeçar",
   "resetConfirm": "Apagar os resultados dos 5 desafios neste aparelho?",
   "repos": {
-    "brasilapi": {
-      "name": "BrasilAPI",
-      "story": "Reúne numa API gratuita dados públicos do Brasil que ficam espalhados, como CEP, CNPJ, bancos e feriados. É mantida pela comunidade."
+    "jekyll": {
+      "name": "Jekyll",
+      "story": "Transforma arquivos de texto em sites prontos. É feito em Ruby e está por trás do GitHub Pages, que hospeda páginas de graça."
     },
     "curl": {
       "name": "curl",
@@ -111,32 +156,13 @@
       "name": "Mastodon",
       "story": "Uma rede social sem dono único: milhares de servidores independentes conversam entre si. Qualquer pessoa pode abrir o seu."
     },
-    "jupyter": {
-      "name": "Jupyter Notebook",
-      "story": "Um caderno que mistura código, texto e gráficos na mesma página. Nasceu do IPython, e o nome lembra três linguagens: Julia, Python e R."
-    },
     "rust": {
       "name": "Rust",
       "story": "Uma linguagem que barra muitos erros de memória antes de o programa rodar. Começou como projeto pessoal de Graydon Hoare e chegou à versão 1.0 em 2015."
+    },
+    "brasilapi": {
+      "name": "BrasilAPI",
+      "story": "Reúne numa API gratuita dados públicos do Brasil que ficam espalhados, como CEP, CNPJ, bancos e feriados. É mantida pela comunidade."
     }
-  },
-  "synergy": {
-    "rival": "Bônus do projeto",
-    "team": "Bônus do seu time",
-    "mixed": "3 linguagens diferentes, +{pct}% de ataque para todos",
-    "Python": "{count} Python ou Jupyter, todos curam {pct}% do ataque por rodada",
-    "Rust": "{count} Rust, todos recebem {pct}% menos dano",
-    "JavaScript": "{count} JavaScript, os outros ganham {pct}% de chance de bater de novo",
-    "Go": "{count} Go, todos batem uma vez ao entrar"
-  },
-  "statsLegend": {
-    "atk": "ataque (ATK)",
-    "def": "defesa (DEF)",
-    "hp": "vida (HP)"
-  },
-  "phasePassives": "O que cada fase faz",
-  "past": {
-    "title": "Suas tentativas",
-    "open": "Ver a tentativa {n}: {cleared} de 3 fases"
   }
 }

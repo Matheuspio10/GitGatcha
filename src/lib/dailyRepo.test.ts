@@ -3,77 +3,113 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { MESSAGES } from '../i18n/messages';
-import { isCombatLanguage, type CombatLanguage } from './battleConfig';
 import {
-  ALL_LINEUPS, attemptSquares, biggestThree, edge, evaluate, explain, isPuzzle, isValidLineup, MAX_ATTEMPTS, OFFER_SIZE, ordersOf,
-  runLineup, shareGrid, solidity, teamSynergies, WIN_SHARE,
-  type DailyRepoChallenge,
+  allLineups, attemptSquares, costsOf, explain, forecast, isValidLineup, MAX_ATTEMPTS, needOf, planByHand, runLineup, shareGrid, solve, TWISTS,
+  type Attempt, type DailyRepoChallenge,
 } from './dailyRepo';
-import { combatLanguages, hasChoices, OFFER_MIX, PHASE_STATS, rivalFromFacts, sampleOffer, unluckyLosers } from './dailyRepoGenerator';
+import {
+  bestThree, brokenPromises, combatLanguages, DAYS, drawOffer, languagesAreDistinct, nobodyIsBestAtEverything, obviousLineup, PHASE_STATS, pointless,
+  problemsOf, readability, rivalFromFacts, TWIST_RULES,
+} from './dailyRepoGenerator';
 import { mulberry32 } from './seededRng';
 
 const FILE = fileURLToPath(new URL('./dailyRepoChallenges.json', import.meta.url));
 const challenges = JSON.parse(readFileSync(FILE, 'utf8')) as DailyRepoChallenge[];
-const verdicts = challenges.map(evaluate);
+const solved = challenges.map(solve);
+const winnersOf = (i: number) => solved[i].filter(s => s.won).map(s => s.lineup);
+const wins = (i: number, l: readonly number[]) => winnersOf(i).some(w => w.join() === l.join());
 
-test('every saved challenge is a puzzle: 3 to 25% of the 336 lineups win and the biggest cards lose in any order', () => {
+test('every saved challenge passes the generator rules for its day', () => {
   assert.equal(challenges.length, 5);
-  assert.equal(ALL_LINEUPS.length, 336);
   challenges.forEach((c, i) => {
-    const v = verdicts[i];
-    assert.ok(isPuzzle(v), c.repo);
-    assert.ok(v.winShare >= WIN_SHARE.min && v.winShare <= WIN_SHARE.max, `${c.repo}: ${v.winShare}`);
-    for (const l of ordersOf(biggestThree(c))) assert.equal(runLineup(c, l).won, false, `${c.repo} ${l}`);
+    assert.equal(c.slug, DAYS[i].slug);
+    assert.equal(c.twist, DAYS[i].target.twist);
+    assert.deepEqual(problemsOf(c, DAYS[i].target), [], c.repo);
+    assert.equal(c.winners, winnersOf(i).length, c.repo);
   });
 });
 
-test('after the first day, the three highest attacks, defenses or HPs lose too', () => {
-  for (const c of challenges.slice(1)) for (const by of ['atk', 'def', 'hp'] as const) {
-    for (const l of ordersOf(biggestThree(c, by))) assert.equal(runLineup(c, l).won, false, `${c.repo} ${by} ${l}`);
-  }
+test('the idea told to the player is a fact, checked against the real battles', () => {
+  assert.deepEqual(challenges.map(c => c.twist), [...TWISTS]);
+  challenges.forEach((c, i) => assert.ok(TWIST_RULES[c.twist](c.cost, winnersOf(i)), c.repo));
 });
 
-test('no sound plan is sunk by the official dice', () => {
-  for (const c of challenges) assert.ok(unluckyLosers(c, 10) <= 2, c.repo);
+test('the costs on the screen are enough to plan: done by hand they get at least 97% of the lineups right', () => {
+  challenges.forEach((c, i) => {
+    assert.ok(readability(c, c.cost, solved[i]) >= 0.97, c.repo);
+    assert.equal(brokenPromises(c, c.cost, solved[i]), 0, `${c.repo}: a last pick that looked safe lost, or a hopeless one won`);
+    assert.deepEqual(c.cost, c.offer.map(d => costsOf(c.rival, d)), `${c.repo}: costs out of date`);
+  });
 });
 
-test('the week starts easy: no later challenge has more winning lineups, and the arrows alone stop being enough', () => {
-  for (let i = 1; i < verdicts.length; i++) assert.ok(verdicts[i].winShare <= verdicts[i - 1].winShare, challenges[i].repo);
-  assert.deepEqual(verdicts.map(v => v.arrowsWin), [true, true, false, false, false]);
+test('there is a choice to make: nobody is the best everywhere, nobody is hopeless, and after the first day the obvious teams lose', () => {
+  challenges.forEach((c, i) => {
+    assert.ok(nobodyIsBestAtEverything(c.cost), c.repo);
+    assert.equal(pointless(c.cost).hopeless, 0, c.repo);
+    assert.ok(!c.cost.flat().includes(100), `${c.repo}: a cost of exactly 100% says nothing`);
+    assert.equal(wins(i, obviousLineup(c.cost)), i === 0, c.repo);
+    if (i > 0) assert.equal(wins(i, bestThree(c.cost)), false, c.repo);
+  });
 });
 
-test('the plan decides, not the dice: the saved solution wins with almost any seed and the biggest cards with almost none', () => {
+test('the forecast of the first two picks is what happens, whoever comes third', () => {
   for (const c of challenges) {
-    assert.ok(isValidLineup(c.solution) && runLineup(c, c.solution).won, c.repo);
-    assert.ok(solidity(c, c.solution) >= 0.9, `${c.repo} solution`);
-    assert.ok(solidity(c, biggestThree(c)) <= 0.35, `${c.repo} biggest`);
+    for (const lineup of allLineups(c.offer.length)) {
+      const real = runLineup(c, lineup).duels;
+      for (const n of [1, 2]) {
+        const picks = lineup.slice(0, n);
+        const plan = forecast(c, picks);
+        assert.deepEqual(plan.duels, real.filter(d => picks.includes(d.dev)), `${c.repo} ${lineup} (${n})`);
+        // The next one enters exactly there
+        const next = real.find(d => d.dev === lineup[n]);
+        if (next) assert.deepEqual({ phase: next.phase, left: next.phaseHp.start }, { phase: plan.phase, left: plan.left }, `${c.repo} ${lineup} (${n})`);
+      }
+      assert.ok(forecast(c, lineup.slice(0, 2)).phase < 3, `${c.repo} ${lineup}: two developers are enough, the third doesn't matter`);
+    }
   }
+});
+
+test('an empty plan is the whole project', () => {
+  assert.deepEqual(forecast(challenges[0], []), { duels: [], phase: 0, left: 100 });
+});
+
+test('adding up what is left', () => {
+  assert.equal(needOf([40, 60, 90], { phase: 0, left: 100 }), 190);
+  assert.equal(needOf([40, 60, 90], { phase: 1, left: 50 }), 120);
+  assert.equal(needOf([40, 60, 90], { phase: 2, left: 10 }), 9);
+  assert.ok(planByHand([[50, 50, 50], [200, 200, 40], [100, 100, 90]], [0, 1, 2]));
+  assert.ok(!planByHand([[50, 60, 50], [200, 200, 100], [300, 300, 310]], [0, 1, 2]));
 });
 
 test('a lineup gives the same battle to everyone, whatever names are on the cards', () => {
-  const cast = { devs: Array.from({ length: OFFER_SIZE }, (_, i) => ({ name: `Player ${i} '"<b>`, avatarUrl: null })), phases: ['Um', 'Dois', 'Três'] };
   for (const c of challenges) {
-    for (const lineup of ALL_LINEUPS.filter((_, i) => i % 17 === 0)) {
+    const cast = { devs: c.offer.map((_, i) => ({ name: `Player ${i} '"<b>`, avatarUrl: null })), phases: ['Um', 'Dois', 'Três'] };
+    for (const lineup of allLineups(c.offer.length).filter((_, i) => i % 7 === 0)) {
       const a = runLineup(c, lineup);
       assert.deepEqual(runLineup(c, lineup), a);
-      const { battle: _battle, ...named } = runLineup(c, lineup, { cast });
-      const { battle: _plain, ...plain } = a;
-      assert.deepEqual(named, plain);
+      assert.deepEqual({ ...runLineup(c, lineup, { cast }), battle: null }, { ...a, battle: null });
     }
   }
+});
+
+test('no team has a hidden synergy: every one gets the same mixed-team bonus', () => {
+  for (const c of challenges) {
+    assert.ok(languagesAreDistinct(c.offer), c.repo);
+    for (const lineup of allLineups(c.offer.length)) {
+      const mine = runLineup(c, lineup).battle.log[0].events.filter(e => e.type === 'synergy' && e.values?.side === 'Challenger');
+      assert.deepEqual(mine.map(e => e.key), ['mixedSynergy'], `${c.repo} ${lineup}`);
+    }
+  }
+  assert.equal(languagesAreDistinct([{ language: 'Python' }, { language: 'Jupyter Notebook' }]), false);
 });
 
 test('the challenge file says nothing about who the borrowed developers are', () => {
   for (const c of challenges) {
-    assert.equal(c.offer.length, OFFER_SIZE);
-    assert.equal(new Set(c.offer.map(d => d.cardId)).size, OFFER_SIZE);
-    assert.deepEqual(c.offer.map(d => d.rarity).sort(), [...OFFER_MIX].sort());
+    assert.equal(new Set(c.offer.map(d => d.cardId)).size, c.offer.length);
     for (const d of c.offer) {
       assert.deepEqual(Object.keys(d).sort(), ['atk', 'cardId', 'def', 'hp', 'language', 'rarity']);
       assert.match(d.cardId, /^[0-9a-f-]{36}$/);
-      assert.ok(isCombatLanguage(d.language));
     }
-    assert.ok(hasChoices(c.rival, c.offer), c.repo);
   }
 });
 
@@ -88,123 +124,53 @@ test('the rival comes from the repository facts and stays inside the Rare range'
   }
   // Two combat languages only: the main one comes back in the last phase
   assert.deepEqual(combatLanguages({ JavaScript: 970, SCSS: 9, Shell: 21 }), [{ name: 'JavaScript', pct: 97 }, { name: 'Shell', pct: 2.1 }]);
-  assert.deepEqual(challenges[0].rival.map(p => p.language), ['JavaScript', 'Shell', 'JavaScript']);
+  assert.deepEqual(challenges.find(c => c.slug === 'brasilapi')!.rival.map(p => p.language), ['JavaScript', 'Shell', 'JavaScript']);
 });
 
-test('duels follow the battle log and carry the remaining HP over', () => {
-  for (const c of challenges) {
-    for (const lineup of ALL_LINEUPS.filter((_, i) => i % 11 === 0)) {
-      const a = runLineup(c, lineup);
-      assert.equal(a.duels[0].dev, lineup[0]);
-      assert.equal(a.duels[0].phase, 0);
-      for (let i = 1; i < a.duels.length; i++) {
-        const [before, now] = [a.duels[i - 1], a.duels[i]];
-        assert.equal(now.devHp.start, now.dev === before.dev ? before.devHp.end : c.offer[now.dev].hp);
-        assert.equal(now.phaseHp.start, now.phase === before.phase ? before.phaseHp.end : c.rival[now.phase].hp);
-      }
-      const last = a.duels[a.duels.length - 1];
-      if (a.won) assert.equal(a.cleared, 3);
-      else assert.equal(last.devHp.end, 0);
-    }
-  }
-});
-
-test('every sentence about the result is true, and never blames the developer who carried the team', () => {
+test('every sentence about the result is true', () => {
   const seen = new Set<string>();
   for (const c of challenges) {
-    for (const lineup of ALL_LINEUPS) {
+    for (const lineup of allLineups(c.offer.length)) {
       const a = runLineup(c, lineup);
       const cause = explain(c, a);
       seen.add(cause.key);
       const at = `${c.repo} ${lineup} ${cause.key}`;
       const last = a.duels[a.duels.length - 1];
-      const downsOf = (dev: number) => a.duels.filter(d => d.dev === dev && d.phaseHp.end <= 0);
-      assert.equal(a.won, cause.key === 'winEdge' || cause.key === 'winForce', at);
-      if (cause.key === 'winEdge' || cause.key === 'winForce') {
-        const downs = downsOf(cause.dev);
-        assert.equal(downs.length, cause.phases, at);
-        assert.ok(cause.phases >= 1, at);
-        if (cause.key === 'winEdge') assert.ok(downs.some(d => d.phase === cause.against && d.devEdge === 1.5), at);
-        else {
-          assert.ok(downs.every(d => d.devEdge <= 1), at);
-          assert.equal(cause.damage, a.duels.filter(d => d.dev === cause.dev).reduce((n, d) => n + d.phaseHp.start - d.phaseHp.end, 0), at);
-        }
-        continue;
-      }
-      assert.equal(cause.phase, last.phase, at);
-      if (cause.key === 'draw' || cause.key === 'lossTogether') {
-        assert.ok(last.devHp.end <= 0 && last.phaseHp.end <= 0, at);
-        // Only the last phase can end in a draw; before it, there is still a phase nobody faced
-        if (cause.key === 'draw') assert.equal(cause.phase, 2, at);
-        else assert.ok(cause.phase < 2 && cause.next === cause.phase + 1 && a.duels.every(d => d.phase < cause.next), at);
-        continue;
-      }
-      assert.ok(last.phaseHp.end > 0 && cause.hpPct >= 1 && cause.hpPct <= 100, at);
-      const faced = a.duels.filter(d => d.phase === cause.phase);
-      const benchHasEdge = c.offer.some(d => edge(d, c.rival[cause.phase]) > 1);
-      if (cause.key === 'lossNoEdge' || cause.key === 'lossNoCounter') {
-        assert.ok(faced.every(d => d.devEdge === 1 && d.phaseEdge === 1), at);
-        assert.equal(benchHasEdge, cause.key === 'lossNoEdge', at);
-        continue;
-      }
-      const duel = faced.find(d => d.dev === cause.dev)!;
-      if (cause.key === 'lossWeak') {
-        assert.ok(duel.devEdge < 1 || duel.phaseEdge > 1, at);
-        assert.equal(downsOf(cause.dev).length, 0, at);
-      } else if (cause.key === 'lossCarried') {
-        assert.ok(downsOf(cause.dev).some(d => d.phase === cause.beaten), at);
-        assert.equal(cause.arrivedPct, Math.max(1, Math.round((100 * duel.devHp.start) / duel.devHp.max)), at);
-      } else {
-        assert.equal(duel.devEdge, 1.5, at);
-        if (cause.key === 'lossFresh') assert.ok(duel.devHp.start === duel.devHp.max && duel.devHp.end <= 0 && cause.damage === duel.phaseHp.start - duel.phaseHp.end, at);
-        else assert.ok(duel.devHp.start < duel.devHp.max && cause.arrivedPct < 100, at);
+      assert.equal(a.won, cause.key === 'win', at);
+      if (cause.key === 'win') assert.ok(cause.dev === last.dev && cause.hp === last.devHp.end && cause.hp > 0, at);
+      else if (cause.key === 'draw') assert.ok(last.phase === 2 && last.phaseHp.end === 0 && last.devHp.end === 0, at);
+      else {
+        assert.equal(cause.dev, lineup[2], at);
+        const beaten = new Set(a.duels.filter(d => d.phaseHp.end === 0).map(d => d.phase));
+        assert.ok(!beaten.has(cause.phase) && [...Array(cause.phase).keys()].every(p => beaten.has(p)), at);
+        assert.equal(cause.left, a.duels.filter(d => d.phase === cause.phase).at(-1)?.phaseHp.end ?? 100, at);
+        assert.ok(cause.key === 'short' ? cause.need > 100 : cause.need > 90 && cause.need <= 100, `${at}: ${cause.need}`);
       }
     }
   }
-  for (const key of ['winEdge', 'winForce', 'lossTogether', 'lossSpent', 'lossFresh', 'lossWeak', 'lossCarried', 'lossNoEdge', 'lossNoCounter']) assert.ok(seen.has(key), `${key} never happens`);
+  for (const key of ['win', 'short']) assert.ok(seen.has(key), `${key} never happens`);
 });
 
-test('a draw is explained as a draw and does not light the last square', () => {
-  const duel = { dev: 2, phase: 2, turns: 4, devHp: { start: 50, end: 0, max: 300 }, phaseHp: { start: 40, end: 0, max: 500 }, devEdge: 1, phaseEdge: 1 };
-  const a = { lineup: [0, 1, 2], won: false, cleared: 3, duels: [duel], battle: runLineup(challenges[0], [0, 1, 2]).battle };
-  assert.deepEqual(explain(challenges[0], a), { key: 'draw', dev: 2, phase: 2 });
-  assert.deepEqual(attemptSquares(a), [true, true, false]);
-});
-
-test('the share grid says how it went and nobody who was picked', () => {
+test('a draw does not light the last square, and the share grid says nobody who was picked', () => {
+  const draw = { won: false, cleared: 3 };
+  assert.deepEqual(attemptSquares(draw), [true, true, false]);
+  const duel = { dev: 2, phase: 2, devHp: { start: 50, end: 0 }, phaseHp: { start: 40, end: 0 } };
+  assert.deepEqual(explain(challenges[0], { ...draw, lineup: [0, 1, 2], duels: [duel] } as unknown as Attempt), { key: 'draw' });
   assert.equal(shareGrid('Repo · curl', [{ won: false, cleared: 1 }, { won: true, cleared: 3 }]), 'Repo · curl\n🟩⬛⬛\n🟩🟩🟩  2/3');
-  const lost = Array.from({ length: MAX_ATTEMPTS }, () => ({ won: false, cleared: 2 }));
-  assert.equal(shareGrid('x', lost), 'x\n🟩🟩⬛\n🟩🟩⬛\n🟩🟩⬛  X/3');
-});
-
-test('the team bonuses on the screen are the ones the engine applies', () => {
-  const [c] = challenges;
-  for (const langs of [
-    ['Python', 'Jupyter Notebook', 'C'], ['Python', 'Python', 'Jupyter Notebook'], ['Rust', 'Rust', 'Go'], ['JavaScript', 'JavaScript', 'JavaScript'],
-    ['Go', 'Go', 'CSS'], ['HTML', 'HTML', 'C'], ['C', 'C++', 'Java'],
-  ] as CombatLanguage[][]) {
-    const test: DailyRepoChallenge = { ...c, offer: c.offer.map((d, i) => (i < 3 ? { ...d, language: langs[i] } : d)) };
-    const said = runLineup(test, [0, 1, 2]).battle.log[0].events.filter(e => e.type === 'synergy' && e.values?.side === 'Challenger');
-    const shown = teamSynergies(langs);
-    assert.deepEqual(
-      shown.map(s => (s.key === 'mixed' ? `mixed ${s.pct}` : `${s.key} ${s.count}`)),
-      said.map(e => (e.key === 'mixedSynergy' ? `mixed ${e.values!.pct}` : `${e.values!.type} ${e.values!.count}`)), langs.join());
-  }
+  assert.equal(shareGrid('x', Array.from({ length: MAX_ATTEMPTS }, () => ({ won: false, cleared: 2 }))), 'x\n🟩🟩⬛\n🟩🟩⬛\n🟩🟩⬛  X/3');
 });
 
 test('saved lineups from the browser are checked before use', () => {
   for (const bad of [null, [0, 1], [0, 0, 1], [0, 1, 8], [0, 1, -1], [0, 1, 1.5], ['0', '1', '2'], [0, 1, 2, 3]]) assert.equal(isValidLineup(bad), false);
-  assert.ok(isValidLineup([7, 0, 3]));
+  assert.ok(isValidLineup([5, 0, 3], 6));
+  assert.equal(isValidLineup([5, 0, 3], 4), false);
 });
 
-test('offers keep the rarity mix, never repeat a developer and follow the seed', () => {
-  const pool = Object.fromEntries(['Common', 'Uncommon', 'Rare'].map((rarity, r) => [rarity, Array.from({ length: 6 }, (_, i) => ({
-    cardId: `${r}-${i}`, language: 'Python' as const, rarity: rarity as 'Common', atk: 50, def: 50, hp: 500,
-  }))]));
-  const offer = sampleOffer(pool, mulberry32(9));
-  assert.deepEqual(offer, sampleOffer(pool, mulberry32(9)));
-  assert.equal(new Set(offer.map(d => d.cardId)).size, OFFER_SIZE);
-  assert.deepEqual(offer.map(d => d.rarity).sort(), [...OFFER_MIX].sort());
+test('offers never repeat a language and follow the seed', () => {
+  const pool = challenges.flatMap(c => c.offer);
+  const offer = drawOffer(pool, 6, mulberry32(9));
+  assert.deepEqual(offer, drawOffer(pool, 6, mulberry32(9)));
+  assert.ok(offer.length === 6 && languagesAreDistinct(offer));
 });
 
 test('every challenge has its texts in both languages, in up to 240 characters', () => {

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
-import { OFFER_SIZE, type DailyRepoChallenge } from '@/lib/dailyRepo';
+import type { DailyRepoChallenge } from '@/lib/dailyRepo';
 import challengesJson from '@/lib/dailyRepoChallenges.json';
 import { devFaces } from '@/lib/dailyRepoDevs';
 import DailyRepoClient from './DailyRepoClient';
@@ -14,7 +14,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function DailyRepoPage() {
-  const all = await devFaces(challenges.flatMap(c => c.offer));
-  const faces = challenges.map((_, i) => all.slice(i * OFFER_SIZE, (i + 1) * OFFER_SIZE));
+  const everyone = challenges.flatMap(c => c.offer);
+  const face = new Map((await devFaces(everyone)).map((f, i) => [everyone[i].cardId, f]));
+  const faces = challenges.map(c => c.offer.map(d => face.get(d.cardId) ?? null));
   return <DailyRepoClient challenges={challenges} faces={faces} />;
 }

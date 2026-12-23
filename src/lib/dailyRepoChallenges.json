@@ -1,128 +1,124 @@
 [
   {
-    "id": "brasilapi-7cad2b",
-    "repo": "BrasilAPI/BrasilAPI",
-    "slug": "brasilapi",
-    "seed": 2101,
+    "id": "jekyll-24c361",
+    "repo": "jekyll/jekyll",
+    "slug": "jekyll",
+    "twist": "match",
     "facts": {
-      "createdAt": "2020-01-30",
-      "openIssues": 127,
-      "contributors": 118,
+      "createdAt": "2008-10-20",
+      "openIssues": 322,
+      "contributors": 1264,
       "languages": [
         {
-          "name": "JavaScript",
-          "pct": 97.4
+          "name": "Ruby",
+          "pct": 70.7
         },
         {
-          "name": "Shell",
-          "pct": 1.7
+          "name": "JavaScript",
+          "pct": 3.7
+        },
+        {
+          "name": "HTML",
+          "pct": 1.2
         }
       ],
       "checkedAt": "2026-12-23"
     },
+    "seed": 101,
     "rival": [
       {
         "key": "issues",
-        "language": "JavaScript",
-        "atk": 52,
+        "language": "Ruby",
+        "atk": 54,
         "def": 80,
         "hp": 520
       },
       {
         "key": "debt",
-        "language": "Shell",
+        "language": "JavaScript",
         "atk": 53,
         "def": 80,
-        "hp": 610
+        "hp": 820
       },
       {
         "key": "release",
-        "language": "JavaScript",
+        "language": "HTML",
         "atk": 53,
-        "def": 95,
+        "def": 135,
         "hp": 520
       }
     ],
     "offer": [
       {
-        "cardId": "103b7b4c-b132-40bf-b30d-9e5154e10f5c",
-        "language": "Jupyter Notebook",
-        "rarity": "Uncommon",
-        "atk": 54,
-        "def": 107,
-        "hp": 611
-      },
-      {
-        "cardId": "8d3061bb-ecf5-478c-8e96-49c43471aeeb",
-        "language": "Python",
+        "cardId": "5bb22305-519d-4d7c-9ee5-3d962b846583",
+        "language": "PHP",
         "rarity": "Common",
         "atk": 45,
-        "def": 37,
-        "hp": 239
+        "def": 48,
+        "hp": 827
       },
       {
-        "cardId": "039eb5ac-5c2d-4527-92ba-8152f17b54a9",
-        "language": "C",
-        "rarity": "Uncommon",
-        "atk": 58,
-        "def": 89,
-        "hp": 704
-      },
-      {
-        "cardId": "8a363ccf-d8dc-4767-b2d9-4a8bcdb6a0eb",
+        "cardId": "a43da675-689d-4478-ad71-82b6fc62e203",
         "language": "JavaScript",
         "rarity": "Common",
-        "atk": 46,
-        "def": 40,
-        "hp": 214
+        "atk": 45,
+        "def": 71,
+        "hp": 639
       },
       {
-        "cardId": "caf68c0f-8255-4898-a4eb-95802aaff55f",
-        "language": "Jupyter Notebook",
-        "rarity": "Uncommon",
-        "atk": 52,
-        "def": 67,
-        "hp": 566
-      },
-      {
-        "cardId": "a08f7cda-7d06-4167-aff1-5fef757f6c16",
+        "cardId": "03f0b7b8-fb5f-4b5d-b979-ee3f7a9e7a2c",
         "language": "HTML",
         "rarity": "Common",
         "atk": 44,
-        "def": 51,
-        "hp": 306
+        "def": 11,
+        "hp": 822
       },
       {
-        "cardId": "d64ce315-090f-4941-a365-6862cd2fed02",
-        "language": "HTML",
-        "rarity": "Rare",
-        "atk": 56,
-        "def": 52,
-        "hp": 689
-      },
-      {
-        "cardId": "ebb76e97-6896-4cfe-9cc7-58e1c1359f7f",
-        "language": "HTML",
-        "rarity": "Rare",
-        "atk": 48,
-        "def": 81,
-        "hp": 703
+        "cardId": "912f712b-388e-4ad7-9c98-173cbb2a880a",
+        "language": "Python",
+        "rarity": "Uncommon",
+        "atk": 58,
+        "def": 48,
+        "hp": 684
       }
     ],
+    "cost": [
+      [
+        160,
+        155,
+        70
+      ],
+      [
+        50,
+        160,
+        70
+      ],
+      [
+        110,
+        300,
+        155
+      ],
+      [
+        90,
+        65,
+        105
+      ]
+    ],
+    "winners": 5,
     "solution": [
-      0,
       1,
-      2
+      3,
+      0
     ]
   },
   {
-    "id": "curl-947e55",
+    "id": "curl-747375",
     "repo": "curl/curl",
     "slug": "curl",
-    "seed": 202,
+    "twist": "wall",
     "facts": {
       "createdAt": "2010-03-18",
-      "openIssues": 82,
+      "openIssues": 84,
       "contributors": 1687,
       "languages": [
         {
@@ -140,6 +136,7 @@
       ],
       "checkedAt": "2026-12-23"
     },
+    "seed": 202,
     "rival": [
       {
         "key": "issues",
@@ -165,81 +162,98 @@
     ],
     "offer": [
       {
-        "cardId": "5f180170-2f34-411b-807c-4a1779b1a98e",
-        "language": "Rust",
+        "cardId": "c29aa73d-9ac2-447a-95e2-4a5a55b7b98e",
+        "language": "CSS",
         "rarity": "Uncommon",
-        "atk": 52,
-        "def": 87,
-        "hp": 316
+        "atk": 50,
+        "def": 116,
+        "hp": 647
       },
       {
-        "cardId": "aeb71f9a-9a69-49ec-97c4-211468926e95",
-        "language": "JavaScript",
-        "rarity": "Common",
-        "atk": 49,
-        "def": 125,
-        "hp": 510
-      },
-      {
-        "cardId": "ae54417e-41ee-4147-828f-33719aee45d6",
-        "language": "TypeScript",
-        "rarity": "Common",
-        "atk": 46,
-        "def": 41,
-        "hp": 746
-      },
-      {
-        "cardId": "55b63bbf-a403-4c73-9b73-21426303ec6c",
+        "cardId": "0386ff40-c0dd-451a-b2d6-f82296eac692",
         "language": "Jupyter Notebook",
-        "rarity": "Rare",
-        "atk": 52,
-        "def": 62,
-        "hp": 640
+        "rarity": "Uncommon",
+        "atk": 49,
+        "def": 83,
+        "hp": 718
       },
       {
-        "cardId": "d7bc4a10-c800-4277-bf71-7f1ac858a9ad",
-        "language": "Python",
+        "cardId": "d64ce315-090f-4941-a365-6862cd2fed02",
+        "language": "HTML",
+        "rarity": "Rare",
+        "atk": 56,
+        "def": 52,
+        "hp": 689
+      },
+      {
+        "cardId": "ac16ffb5-a8ac-415b-ae1a-8467bdb0ef28",
+        "language": "Ruby",
         "rarity": "Common",
-        "atk": 45,
-        "def": 40,
-        "hp": 527
+        "atk": 44,
+        "def": 44,
+        "hp": 693
       },
       {
-        "cardId": "a4deb0d2-380b-45f6-a517-20046a6e3763",
-        "language": "C++",
-        "rarity": "Rare",
-        "atk": 58,
-        "def": 29,
+        "cardId": "7ee1c025-915f-4da8-9060-b6016854170b",
+        "language": "Shell",
+        "rarity": "Uncommon",
+        "atk": 44,
+        "def": 45,
         "hp": 831
       },
       {
-        "cardId": "d0ea9e49-0899-4834-8310-8053af35237b",
-        "language": "Rust",
+        "cardId": "89ad48e8-1e91-495e-afa3-056844a7faef",
+        "language": "Java",
         "rarity": "Uncommon",
-        "atk": 47,
-        "def": 108,
-        "hp": 659
-      },
-      {
-        "cardId": "06f8d5d2-0c38-4165-a885-adab085c097f",
-        "language": "C",
-        "rarity": "Uncommon",
-        "atk": 53,
-        "def": 67,
-        "hp": 828
+        "atk": 59,
+        "def": 44,
+        "hp": 766
       }
     ],
+    "cost": [
+      [
+        95,
+        145,
+        135
+      ],
+      [
+        85,
+        130,
+        60
+      ],
+      [
+        85,
+        130,
+        130
+      ],
+      [
+        105,
+        180,
+        170
+      ],
+      [
+        80,
+        255,
+        125
+      ],
+      [
+        75,
+        110,
+        235
+      ]
+    ],
+    "winners": 12,
     "solution": [
-      0,
+      2,
       5,
-      3
+      1
     ]
   },
   {
-    "id": "mastodon-df463d",
+    "id": "mastodon-6041e0",
     "repo": "mastodon/mastodon",
     "slug": "mastodon",
-    "seed": 303,
+    "twist": "save",
     "facts": {
       "createdAt": "2016-02-22",
       "openIssues": 4736,
@@ -260,6 +274,7 @@
       ],
       "checkedAt": "2026-12-23"
     },
+    "seed": 303,
     "rival": [
       {
         "key": "issues",
@@ -285,12 +300,20 @@
     ],
     "offer": [
       {
-        "cardId": "4010f9c0-4f76-4f36-875f-cf3dbf9adac5",
-        "language": "Jupyter Notebook",
-        "rarity": "Rare",
-        "atk": 53,
-        "def": 72,
-        "hp": 541
+        "cardId": "6bbb6ef3-da67-4562-b651-5b1a369f2319",
+        "language": "Java",
+        "rarity": "Uncommon",
+        "atk": 46,
+        "def": 78,
+        "hp": 487
+      },
+      {
+        "cardId": "8059a86b-e7bb-4045-b846-5af1e8ac5dc1",
+        "language": "JavaScript",
+        "rarity": "Common",
+        "atk": 51,
+        "def": 78,
+        "hp": 828
       },
       {
         "cardId": "232e1d72-4c4d-49a1-8dda-3e648b41d0ad",
@@ -301,68 +324,77 @@
         "hp": 602
       },
       {
-        "cardId": "d61e883d-308c-467b-9587-c103c3d3f94b",
-        "language": "JavaScript",
+        "cardId": "ae12fe5a-ea97-44ce-8cad-675af04f5206",
+        "language": "HTML",
         "rarity": "Common",
-        "atk": 44,
-        "def": 69,
-        "hp": 826
+        "atk": 56,
+        "def": 73,
+        "hp": 828
       },
       {
-        "cardId": "a374dce4-05a4-46c4-99e5-9ba591ac8db1",
-        "language": "TypeScript",
+        "cardId": "d8379435-5da4-4408-b413-e5be671e509f",
+        "language": "Go",
         "rarity": "Uncommon",
-        "atk": 49,
-        "def": 99,
-        "hp": 413
+        "atk": 45,
+        "def": 58,
+        "hp": 659
       },
       {
-        "cardId": "f57e90e3-5b2f-4844-b0b1-ad9a74ac7a9f",
-        "language": "TypeScript",
-        "rarity": "Common",
-        "atk": 46,
-        "def": 70,
-        "hp": 602
-      },
-      {
-        "cardId": "d2fc7537-4fb7-472e-a73a-d9b2829fdb5c",
-        "language": "JavaScript",
+        "cardId": "86d596ad-9572-4418-b07f-83c47348fd5e",
+        "language": "Jupyter Notebook",
         "rarity": "Uncommon",
-        "atk": 55,
-        "def": 75,
-        "hp": 681
-      },
-      {
-        "cardId": "11ca4e15-90de-48a5-8010-6ecaede4d189",
-        "language": "JavaScript",
-        "rarity": "Uncommon",
-        "atk": 46,
-        "def": 163,
-        "hp": 561
-      },
-      {
-        "cardId": "7a30aeef-ba6d-4451-9742-c967b81a6d73",
-        "language": "CSS",
-        "rarity": "Rare",
-        "atk": 59,
-        "def": 67,
-        "hp": 691
+        "atk": 57,
+        "def": 64,
+        "hp": 451
       }
     ],
+    "cost": [
+      [
+        115,
+        155,
+        150
+      ],
+      [
+        40,
+        175,
+        90
+      ],
+      [
+        115,
+        145,
+        145
+      ],
+      [
+        70,
+        80,
+        155
+      ],
+      [
+        120,
+        155,
+        150
+      ],
+      [
+        120,
+        155,
+        150
+      ]
+    ],
+    "winners": 8,
     "solution": [
+      3,
       2,
-      0,
-      3
+      1
     ]
   },
   {
-    "id": "rust-221c8c",
+    "id": "rust-965f3e",
     "repo": "rust-lang/rust",
     "slug": "rust",
-    "seed": 505,
+    "twist": "star",
     "facts": {
       "createdAt": "2010-06-16",
-      "openIssues": 12821,
+      "openIssues": 12823,
       "contributors": 9153,
       "languages": [
         {
@@ -380,6 +412,7 @@
       ],
       "checkedAt": "2026-12-23"
     },
+    "seed": 404,
     "rival": [
       {
         "key": "issues",
@@ -405,44 +438,44 @@
     ],
     "offer": [
       {
-        "cardId": "cecadb55-af29-44fa-85d6-f535b9c95be4",
-        "language": "Ruby",
-        "rarity": "Rare",
-        "atk": 55,
-        "def": 94,
-        "hp": 700
-      },
-      {
-        "cardId": "f13959f1-fb11-4e09-b805-f367cd2f22b8",
-        "language": "Python",
+        "cardId": "5641bb6c-a785-494d-b6e3-72fcf3b3e0e5",
+        "language": "Swift",
         "rarity": "Uncommon",
-        "atk": 49,
-        "def": 67,
-        "hp": 377
+        "atk": 50,
+        "def": 116,
+        "hp": 532
       },
       {
-        "cardId": "de12724c-a7e5-4e3f-aa0c-ad7a7d0f7a19",
-        "language": "HTML",
-        "rarity": "Common",
-        "atk": 45,
-        "def": 51,
-        "hp": 826
-      },
-      {
-        "cardId": "491aea10-5826-4238-8664-dbf75d19814c",
+        "cardId": "d2fc7537-4fb7-472e-a73a-d9b2829fdb5c",
         "language": "JavaScript",
-        "rarity": "Common",
-        "atk": 49,
-        "def": 46,
-        "hp": 589
+        "rarity": "Uncommon",
+        "atk": 55,
+        "def": 75,
+        "hp": 681
       },
       {
-        "cardId": "9c67e869-4bc6-4a15-a682-98e97a4d15da",
-        "language": "Python",
+        "cardId": "f57e90e3-5b2f-4844-b0b1-ad9a74ac7a9f",
+        "language": "TypeScript",
         "rarity": "Common",
         "atk": 46,
-        "def": 84,
-        "hp": 827
+        "def": 70,
+        "hp": 602
+      },
+      {
+        "cardId": "7a30aeef-ba6d-4451-9742-c967b81a6d73",
+        "language": "CSS",
+        "rarity": "Rare",
+        "atk": 59,
+        "def": 67,
+        "hp": 691
+      },
+      {
+        "cardId": "2a05f429-446d-4245-bda4-1b94077fd408",
+        "language": "C",
+        "rarity": "Uncommon",
+        "atk": 49,
+        "def": 93,
+        "hp": 643
       },
       {
         "cardId": "7b1aee90-8127-4933-b79b-985140f8e9b5",
@@ -451,148 +484,179 @@
         "atk": 47,
         "def": 63,
         "hp": 485
-      },
-      {
-        "cardId": "f36d52d8-fae7-4350-af23-7dca547b7535",
-        "language": "C++",
-        "rarity": "Uncommon",
-        "atk": 58,
-        "def": 64,
-        "hp": 685
-      },
-      {
-        "cardId": "e1c3e8bd-7a08-4adc-a069-27687e8a7f92",
-        "language": "CSS",
-        "rarity": "Uncommon",
-        "atk": 46,
-        "def": 46,
-        "hp": 811
       }
     ],
+    "cost": [
+      [
+        95,
+        125,
+        150
+      ],
+      [
+        85,
+        60,
+        125
+      ],
+      [
+        110,
+        150,
+        180
+      ],
+      [
+        95,
+        175,
+        150
+      ],
+      [
+        165,
+        110,
+        120
+      ],
+      [
+        150,
+        180,
+        120
+      ]
+    ],
+    "winners": 7,
     "solution": [
       0,
-      2,
-      4
+      1,
+      5
     ]
   },
   {
-    "id": "jupyter-f9490a",
-    "repo": "jupyter/notebook",
-    "slug": "jupyter",
-    "seed": 404,
+    "id": "brasilapi-782c10",
+    "repo": "BrasilAPI/BrasilAPI",
+    "slug": "brasilapi",
+    "twist": "tight",
     "facts": {
-      "createdAt": "2015-04-09",
-      "openIssues": 1894,
-      "contributors": 675,
+      "createdAt": "2020-01-30",
+      "openIssues": 127,
+      "contributors": 118,
       "languages": [
         {
-          "name": "Jupyter Notebook",
-          "pct": 66.4
-        },
-        {
-          "name": "TypeScript",
-          "pct": 25.8
-        },
-        {
           "name": "JavaScript",
-          "pct": 3
+          "pct": 97.4
+        },
+        {
+          "name": "Shell",
+          "pct": 1.7
         }
       ],
       "checkedAt": "2026-12-23"
     },
+    "seed": 505,
     "rival": [
       {
         "key": "issues",
-        "language": "Jupyter Notebook",
-        "atk": 58,
+        "language": "JavaScript",
+        "atk": 52,
         "def": 80,
         "hp": 520
       },
       {
         "key": "debt",
-        "language": "TypeScript",
+        "language": "Shell",
         "atk": 53,
         "def": 80,
-        "hp": 701
+        "hp": 610
       },
       {
         "key": "release",
         "language": "JavaScript",
         "atk": 53,
-        "def": 124,
+        "def": 95,
         "hp": 520
       }
     ],
     "offer": [
       {
-        "cardId": "87a74a52-8457-49dd-b5f5-abec4807d174",
-        "language": "HTML",
-        "rarity": "Uncommon",
-        "atk": 51,
-        "def": 97,
-        "hp": 486
-      },
-      {
-        "cardId": "221030eb-9520-4896-92e5-e2786f1e538c",
-        "language": "Python",
-        "rarity": "Common",
-        "atk": 44,
-        "def": 30,
-        "hp": 244
-      },
-      {
-        "cardId": "65b577d9-949f-439e-9433-1c2347370ced",
-        "language": "Python",
-        "rarity": "Common",
-        "atk": 46,
-        "def": 62,
-        "hp": 262
-      },
-      {
-        "cardId": "8e4765d2-25df-4aa4-911a-d7549eda4036",
-        "language": "Ruby",
-        "rarity": "Rare",
-        "atk": 53,
-        "def": 141,
-        "hp": 831
-      },
-      {
-        "cardId": "5911956b-ab08-409b-ad3e-b248986dc909",
-        "language": "JavaScript",
-        "rarity": "Rare",
-        "atk": 52,
-        "def": 76,
-        "hp": 483
-      },
-      {
-        "cardId": "06e316ec-e7e0-4fc7-a45e-d82ef5212078",
-        "language": "HTML",
-        "rarity": "Common",
-        "atk": 51,
-        "def": 110,
-        "hp": 779
-      },
-      {
-        "cardId": "5f180170-2f34-411b-807c-4a1779b1a98e",
-        "language": "Rust",
-        "rarity": "Uncommon",
-        "atk": 52,
-        "def": 87,
-        "hp": 316
-      },
-      {
-        "cardId": "175ae543-dc77-4652-adac-3c3439331b1e",
+        "cardId": "c4654f7f-2342-4011-a67b-eaa210f633d0",
         "language": "Java",
         "rarity": "Uncommon",
+        "atk": 57,
+        "def": 57,
+        "hp": 828
+      },
+      {
+        "cardId": "6c602f81-fdfb-4118-855f-9fb139e7b427",
+        "language": "TypeScript",
+        "rarity": "Common",
         "atk": 44,
-        "def": 85,
-        "hp": 155
+        "def": 17,
+        "hp": 349
+      },
+      {
+        "cardId": "445199c0-0e28-44ad-b1e9-8cff48a8bc87",
+        "language": "C",
+        "rarity": "Common",
+        "atk": 49,
+        "def": 93,
+        "hp": 365
+      },
+      {
+        "cardId": "5d1ec40e-9c3c-49e7-82aa-22856a1e8e21",
+        "language": "Jupyter Notebook",
+        "rarity": "Uncommon",
+        "atk": 46,
+        "def": 41,
+        "hp": 520
+      },
+      {
+        "cardId": "04247247-ef5d-4e73-b623-4947fab0ac3a",
+        "language": "JavaScript",
+        "rarity": "Common",
+        "atk": 46,
+        "def": 45,
+        "hp": 602
+      },
+      {
+        "cardId": "e291c691-e4d7-4490-bded-3ed114514ffd",
+        "language": "Swift",
+        "rarity": "Common",
+        "atk": 44,
+        "def": 68,
+        "hp": 604
       }
     ],
+    "cost": [
+      [
+        65,
+        170,
+        70
+      ],
+      [
+        120,
+        300,
+        130
+      ],
+      [
+        115,
+        165,
+        125
+      ],
+      [
+        135,
+        105,
+        150
+      ],
+      [
+        110,
+        160,
+        125
+      ],
+      [
+        105,
+        150,
+        115
+      ]
+    ],
+    "winners": 2,
     "solution": [
-      3,
       5,
-      2
+      3,
+      0
     ]
   }
 ]
