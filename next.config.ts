@@ -11,6 +11,8 @@ const nextConfig: NextConfig = {
     return [{ source: "/:path*", headers: securityHeaders({ dev: process.env.NODE_ENV !== "production" }) }];
   },
   poweredByHeader: false,
+  // `next dev` would add its own block to AGENTS.md on every run; that file is ours
+  agentRules: false,
 };
 
 export default withNextIntl(nextConfig);

@@ -10,7 +10,7 @@
 | Fase | Nome | Objetivo | Estado | Tarefas | Feitas |
 | --- | --- | --- | --- | ---: | ---: |
 | F0 | Auditoria | Saber o que existe, o que funciona e se alguém joga. | DONE | 1 | 1 |
-| F1 | Integridade e confiança | Nada que tenha prazo, risco de plataforma ou número enganoso continua aberto. | READY | 7 | 0 |
+| F1 | Integridade e confiança | Nada que tenha prazo, risco de plataforma ou número enganoso continua aberto. | READY | 7 | 1 |
 | F2 | Primeira sessão sem quebras | Um desconhecido vai da página inicial ao fim da primeira batalha no celular sem travar, sem perder o time e sem apanhar. | READY | 11 | 0 |
 | F3 | Porta de entrada: a sua carta | Digitar um @ e ver a própria carta em segundos, sem login, com uma história para contar. | PLANNED | 8 | 0 |
 | F4 | Repo do Dia | Um motivo de verdade para voltar amanhã: um repositório real por dia, igual para todos, vencível com time emprestado. | PLANNED | 3 | 0 |
@@ -38,7 +38,6 @@ flowchart LR
 
 | # | ID | Tarefa | Prior. | Tam. | Prazo | Depende de | Quem |
 | ---: | --- | --- | --- | --- | --- | --- | --- |
-| 1 | [GG-SEC-001](#gg-sec-001) | Atualizar as dependências principais (Next.js e autenticação) | P0 | P | Próximos 7 dias | — | agente |
 | 2 | [GG-PVE-001](#gg-pve-001) | Protótipo jogável do Repo do Dia | P1 | M | Próximos 7 dias | — | agente |
 | 3 | [GG-INFRA-001](#gg-infra-001) | Avisar se o backup falhar e testar uma restauração | P0 | P | 2027-02-21 | — | dono + agente |
 | 4 | [GG-GITHUB-001](#gg-github-001) | Trocar as missões de atividade no GitHub por missões dentro do jogo | P0 | P | Próximos 7 dias | — | agente |
@@ -143,14 +142,14 @@ flowchart LR
 
 #### GG-SEC-001
 
-**Atualizar as dependências principais (Next.js e autenticação)** · P0 · TESTING · debt · tamanho P · Próximos 7 dias · agente
+**Atualizar as dependências principais (Next.js e autenticação)** · P0 · DONE · debt · tamanho P · Próximos 7 dias · agente
 
 - **Por quê:** As versões instaladas têm avisos públicos já corrigidos em versões novas.
 - **Para o jogador:** Nenhuma mudança visível.
 - **Solução:** Next.js 16.5.3, next-auth 4.24.15, axios, zod, uuid e o adaptador do Prisma nas versões corrigidas. O lint continua na versão anterior: a nova traz regras que apontam 19 trechos antigos de tela.
 - **Arquivos:** `package.json`, `package-lock.json`
 - **Pronto quando:** npm audit --omit=dev sem item crítico ou alto aplicável; CI verde; Três formas de login conferidas.
-- **Testes:** Tipos, lint, 283 testes, build, 11 cenários de concorrência e roteiro de login, pack e batalha num servidor local. Falta entrar com GitHub e Google de verdade.
+- **Testes:** Tipos, lint, 283 testes, build, 11 cenários de concorrência e roteiro de login, pack e batalha num servidor local. Em produção desde 23/12/2026 (PR #80), com login real por GitHub e Google conferido pelo dono.
 - **Métrica:** Avisos críticos ou altos aplicáveis: 0.
 - **Risco:** Regressão em login.
 - **Depende de:** — · **Libera:** `GG-GROWTH-004`
@@ -502,15 +501,15 @@ flowchart LR
 
 #### GG-PVE-001
 
-**Protótipo jogável do Repo do Dia** · P1 · PLANNED · feature · tamanho M · Próximos 7 dias · agente · decisão D-04
+**Protótipo jogável do Repo do Dia** · P1 · PLAYTEST · feature · tamanho M · Próximos 7 dias · agente · decisão D-04
 
 - **Por quê:** É a hipótese central. Nos 205 desafios bons de 704 simulados, escalar ao acaso vence 12%, pegar os maiores números 65% e casar tipos com o rival 96%.
 - **Para o jogador:** Um quebra-cabeça de 2 minutos com um projeto de verdade.
-- **Solução:** Página atrás de uma chave, com 5 desafios fixos: 8 devs emprestados, rival de 3 fases à vista, escolher 3 em ordem, 3 tentativas, resultado explicado. Sem banco, sem recompensa.
+- **Solução:** Página fora do menu (/lab/daily-repo), com 5 desafios fixos: 8 devs emprestados, rival de 3 fases à vista, escolher 3 em ordem, 3 tentativas, resultado explicado. Sem banco, sem recompensa.
 - **Alternativa:** Protótipo em papel com cartas impressas.
-- **Arquivos:** `src/lib/battleResolver.ts`, `src/lib/balanceSim.ts`, `docs/experimental/MODES.md`
+- **Arquivos:** `src/lib/battleResolver.ts`, `src/lib/balanceSim.ts`, `src/lib/dailyRepo.ts`, `src/lib/dailyRepoGenerator.ts`, `scripts/daily-repo.ts`, `src/app/lab/daily-repo/`, `docs/experimental/MODES.md`
 - **Pronto quando:** 5 desafios jogáveis no celular em até 3 min cada; Mesma semente dá o mesmo resultado para todos.
-- **Testes:** Filtro automático: de 3 a 25% das escalações vencem e os maiores números perdem.
+- **Testes:** Filtro automático: de 3 a 25% das escalações vencem e os maiores números perdem em qualquer ordem. Falta o dono jogar e dizer se tem graça.
 - **Métrica:** Pessoas que pedem o próximo.
 - **Risco:** Ser inteligente e não ser divertido.
 - **Depende de:** — · **Libera:** `GG-QA-001`

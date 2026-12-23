@@ -1,0 +1,142 @@
+{
+  "meta": {
+    "title": "Repo do Dia (protótipo) · GitGacha"
+  },
+  "badge": "Protótipo",
+  "title": "Repo do Dia",
+  "intro": "Um projeto de verdade, em três fases. Escolha 3 devs emprestados, na ordem em que vão entrar.",
+  "carryOver": "Quem vence uma fase segue para a próxima com a vida que sobrou. Quem cai dá lugar ao próximo dev, que pega a fase como ela ficou.",
+  "challenges": "Desafios",
+  "challengeN": "Desafio {n}: {repo}",
+  "statusSolved": "vencido",
+  "statusFailed": "sem vitória",
+  "statusOpen": "em aberto",
+  "openRepo": "Ver no GitHub",
+  "phase": {
+    "issues": {
+      "name": "Issues abertas",
+      "fact": "{count, plural, one {# issue ou PR} other {# issues e PRs}}"
+    },
+    "debt": {
+      "name": "Dívida técnica",
+      "fact": "{years, plural, one {# ano no GitHub} other {# anos no GitHub}}"
+    },
+    "release": {
+      "name": "Lançamento",
+      "fact": "{count, plural, one {# contribuidor} other {# contribuidores}}"
+    }
+  },
+  "fictional": "Linguagens e números vêm do GitHub ({date}). Nomes das fases, ataque, defesa e vida são inventados. O GitGacha não tem vínculo com o projeto.",
+  "yourTeam": "Seu time, em ordem",
+  "slotEmpty": "{n}º a entrar",
+  "slotFilled": "{n}º a entrar: {dev}. Toque para tirar.",
+  "offer": "Devs emprestados",
+  "legend": {
+    "title": "Contra as fases 1, 2 e 3:",
+    "up": "bate {mult, number}× e apanha menos",
+    "even": "sem vantagem",
+    "down": "bate {mult, number}× e quase sempre apanha mais"
+  },
+  "edgeUp": "vantagem na fase {n}",
+  "edgeEven": "normal na fase {n}",
+  "edgeDown": "desvantagem na fase {n}",
+  "atk": "Ataque",
+  "def": "Defesa",
+  "hp": "Vida",
+  "devUnknown": "Dev {n}",
+  "picked": "{n}º",
+  "fight": "Enfrentar o projeto",
+  "pickMore": "{count, plural, one {Falta # dev} other {Faltam # devs}}",
+  "alreadyTried": "Você já testou essa escalação. Toque em um dos três para trocar.",
+  "attemptsLeft": "{count, plural, =0 {Sem tentativas} one {# tentativa} other {# tentativas}}",
+  "training": "Treino livre: não conta na grade",
+  "stage": {
+    "title": "Em campo",
+    "skip": "Pular para o resultado",
+    "down": "Caiu",
+    "advances": "Segue em campo",
+    "strong": "{mult, number}× de dano",
+    "turns": "{count, plural, one {# turno} other {# turnos}}"
+  },
+  "result": {
+    "won": "Projeto vencido!",
+    "lost": "Não foi desta vez",
+    "squares": "{cleared} de 3 fases vencidas",
+    "why": "O que decidiu",
+    "retry": "Tentar de novo",
+    "train": "Treinar à vontade",
+    "back": "Voltar ao resultado",
+    "duels": "Como foi",
+    "duel": "{dev} contra {phase}",
+    "duelHp": "vida: {start} → {end}",
+    "replay": "Ver a batalha completa",
+    "replayClose": "Voltar ao desafio",
+    "you": "Seu time",
+    "solution": "Ver uma escalação que vence",
+    "solutionTitle": "Uma escalação que vence",
+    "solutionTry": "Usar no treino",
+    "grid": "Seu resultado",
+    "copy": "Copiar grade",
+    "copied": "Copiado",
+    "copyPrompt": "Copie o texto:",
+    "about": "O projeto"
+  },
+  "cause": {
+    "winEdge": "{dev} derrubou {phases, plural, one {# fase} other {# fases}}. {devLang} bate {mult, number}× em {phaseLang}, a linguagem de “{phase}”.",
+    "winForce": "{dev} derrubou {phases, plural, one {# fase} other {# fases}} e tirou {damage, number} de vida do projeto, sem vantagem de linguagem nas fases que derrubou.",
+    "draw": "{dev} e “{phase}” caíram juntos na última fase. Empate fica com o projeto.",
+    "lossWeak": "“{phase}” parou seu time com {hpPct}% de vida. {dev} estava em desvantagem: {devLang} contra {phaseLang}.",
+    "lossNoEdge": "“{phase}” parou seu time com {hpPct}% de vida. Ninguém que a enfrentou tinha vantagem contra {phaseLang}.",
+    "lossSpent": "“{phase}” parou seu time com {hpPct}% de vida. {dev} tinha vantagem contra {phaseLang}, mas entrou nela com {arrivedPct}% da própria vida e não bastou.",
+    "lossTogether": "{dev} e “{phase}” caíram juntos, e não sobrou ninguém para enfrentar “{next}”.",
+    "lossFresh": "“{phase}” parou seu time com {hpPct}% de vida. {dev} tinha vantagem contra {phaseLang} e entrou com a vida cheia, mas caiu depois de tirar {damage, number} de vida.",
+    "lossCarried": "“{phase}” parou seu time com {hpPct}% de vida. {dev} já tinha derrubado “{beaten}” e chegou ali com {arrivedPct}% da própria vida.",
+    "lossNoCounter": "“{phase}” parou seu time com {hpPct}% de vida. Nenhum dos 8 devs emprestados tem vantagem contra {phaseLang}."
+  },
+  "share": {
+    "title": "Repo do Dia (protótipo) · {repo}"
+  },
+  "reset": "Apagar meu progresso e recomeçar",
+  "resetConfirm": "Apagar os resultados dos 5 desafios neste aparelho?",
+  "repos": {
+    "brasilapi": {
+      "name": "BrasilAPI",
+      "story": "Reúne numa API gratuita dados públicos do Brasil que ficam espalhados, como CEP, CNPJ, bancos e feriados. É mantida pela comunidade."
+    },
+    "curl": {
+      "name": "curl",
+      "story": "Transfere dados pela internet a partir de um comando. Lançado em 1998 por Daniel Stenberg, hoje roda dentro de carros, TVs, celulares e videogames."
+    },
+    "mastodon": {
+      "name": "Mastodon",
+      "story": "Uma rede social sem dono único: milhares de servidores independentes conversam entre si. Qualquer pessoa pode abrir o seu."
+    },
+    "jupyter": {
+      "name": "Jupyter Notebook",
+      "story": "Um caderno que mistura código, texto e gráficos na mesma página. Nasceu do IPython, e o nome lembra três linguagens: Julia, Python e R."
+    },
+    "rust": {
+      "name": "Rust",
+      "story": "Uma linguagem que barra muitos erros de memória antes de o programa rodar. Começou como projeto pessoal de Graydon Hoare e chegou à versão 1.0 em 2015."
+    }
+  },
+  "synergy": {
+    "rival": "Bônus do projeto",
+    "team": "Bônus do seu time",
+    "mixed": "3 linguagens diferentes, +{pct}% de ataque para todos",
+    "Python": "{count} Python ou Jupyter, todos curam {pct}% do ataque por rodada",
+    "Rust": "{count} Rust, todos recebem {pct}% menos dano",
+    "JavaScript": "{count} JavaScript, os outros ganham {pct}% de chance de bater de novo",
+    "Go": "{count} Go, todos batem uma vez ao entrar"
+  },
+  "statsLegend": {
+    "atk": "ataque (ATK)",
+    "def": "defesa (DEF)",
+    "hp": "vida (HP)"
+  },
+  "phasePassives": "O que cada fase faz",
+  "past": {
+    "title": "Suas tentativas",
+    "open": "Ver a tentativa {n}: {cleared} de 3 fases"
+  }
+}

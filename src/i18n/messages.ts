@@ -26,6 +26,7 @@ import en_gamePacks from '../../messages/en/gamePacks.json';
 import en_wiki from '../../messages/en/wiki.json';
 import en_apiErrors from '../../messages/en/apiErrors.json';
 import en_league from '../../messages/en/league.json';
+import en_dailyRepo from '../../messages/en/dailyRepo.json';
 import ptBR_common from '../../messages/pt-BR/common.json';
 import ptBR_nav from '../../messages/pt-BR/nav.json';
 import ptBR_store from '../../messages/pt-BR/store.json';
@@ -47,14 +48,15 @@ import ptBR_gamePacks from '../../messages/pt-BR/gamePacks.json';
 import ptBR_wiki from '../../messages/pt-BR/wiki.json';
 import ptBR_apiErrors from '../../messages/pt-BR/apiErrors.json';
 import ptBR_league from '../../messages/pt-BR/league.json';
+import ptBR_dailyRepo from '../../messages/pt-BR/dailyRepo.json';
 
-export const NAMESPACES = ['common', 'nav', 'store', 'inventory', 'collection', 'forge', 'onboarding', 'notifications', 'battle', 'teamBuilder', 'leaderboard', 'social', 'profile', 'public', 'game', 'gamePacks', 'gameAchievements', 'gameBattle', 'wiki', 'apiErrors', 'league'] as const;
+export const NAMESPACES = ['common', 'nav', 'store', 'inventory', 'collection', 'forge', 'onboarding', 'notifications', 'battle', 'teamBuilder', 'leaderboard', 'social', 'profile', 'public', 'game', 'gamePacks', 'gameAchievements', 'gameBattle', 'wiki', 'apiErrors', 'league', 'dailyRepo'] as const;
 
 /** English is the source of truth: its shape types every key (see global.d.ts). */
-const EN = { common: en_common, nav: en_nav, store: en_store, inventory: en_inventory, collection: en_collection, forge: en_forge, onboarding: en_onboarding, notifications: en_notifications, battle: en_battle, teamBuilder: en_teamBuilder, leaderboard: en_leaderboard, social: en_social, profile: en_profile, public: en_public, game: en_game, gamePacks: en_gamePacks, gameAchievements: en_gameAchievements, gameBattle: en_gameBattle, wiki: en_wiki, apiErrors: en_apiErrors, league: en_league };
+const EN = { common: en_common, nav: en_nav, store: en_store, inventory: en_inventory, collection: en_collection, forge: en_forge, onboarding: en_onboarding, notifications: en_notifications, battle: en_battle, teamBuilder: en_teamBuilder, leaderboard: en_leaderboard, social: en_social, profile: en_profile, public: en_public, game: en_game, gamePacks: en_gamePacks, gameAchievements: en_gameAchievements, gameBattle: en_gameBattle, wiki: en_wiki, apiErrors: en_apiErrors, league: en_league, dailyRepo: en_dailyRepo };
 export type Messages = typeof EN;
 
 // Portuguese must have the same keys (messages.test.ts also checks placeholders)
-const PT_BR: Messages = { common: ptBR_common, nav: ptBR_nav, store: ptBR_store, inventory: ptBR_inventory, collection: ptBR_collection, forge: ptBR_forge, onboarding: ptBR_onboarding, notifications: ptBR_notifications, battle: ptBR_battle, teamBuilder: ptBR_teamBuilder, leaderboard: ptBR_leaderboard, social: ptBR_social, profile: ptBR_profile, public: ptBR_public, game: ptBR_game, gamePacks: ptBR_gamePacks, gameAchievements: ptBR_gameAchievements, gameBattle: ptBR_gameBattle, wiki: ptBR_wiki, apiErrors: ptBR_apiErrors, league: ptBR_league };
+const PT_BR: Messages = { common: ptBR_common, nav: ptBR_nav, store: ptBR_store, inventory: ptBR_inventory, collection: ptBR_collection, forge: ptBR_forge, onboarding: ptBR_onboarding, notifications: ptBR_notifications, battle: ptBR_battle, teamBuilder: ptBR_teamBuilder, leaderboard: ptBR_leaderboard, social: ptBR_social, profile: ptBR_profile, public: ptBR_public, game: ptBR_game, gamePacks: ptBR_gamePacks, gameAchievements: ptBR_gameAchievements, gameBattle: ptBR_gameBattle, wiki: ptBR_wiki, apiErrors: ptBR_apiErrors, league: ptBR_league, dailyRepo: ptBR_dailyRepo };
 
 export const MESSAGES: Record<Locale, Messages> = { en: EN, 'pt-BR': PT_BR };

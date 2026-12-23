@@ -63,6 +63,28 @@ flowchart LR
 
 Os números são fictícios e ficam dentro da faixa Rare. O jogo diz isso na tela. Repositório com menos de três linguagens de combate repete a principal ou usa Shell.
 
+### O protótipo
+Pronto em 23/12/2026, na página `/lab/daily-repo`, fora do menu e dos buscadores. Cinco desafios fixos, do mais fácil para o mais difícil:
+
+| # | Projeto | Escalações que vencem | Seguir só as setas |
+|---:|---|---:|---|
+| 1 | BrasilAPI | 77 de 336 (22,9%) | vence |
+| 2 | curl | 34 (10,1%) | vence |
+| 3 | Mastodon | 20 (6,0%) | perde |
+| 4 | Rust | 18 (5,4%) | perde |
+| 5 | Jupyter Notebook | 12 (3,6%) | perde |
+
+O que o protótipo mudou em relação à ideia original:
+- **O filtro ficou mais duro.** Escolher os três maiores totais perde em qualquer ordem. Do segundo desafio em diante, os três maiores ataques, defesas ou vidas também perdem.
+- **A sorte pesa menos.** A solução indicada vence em pelo menos 90% de 40 outras sementes, e nenhum plano bom é derrubado pela semente oficial.
+- **A frase de causa não culpa quem carregou o time.** Ela é conferida por teste nas 336 escalações de cada desafio.
+- **O arquivo público não diz quem são os devs.** Guarda só o código interno da carta. Nome e foto vêm do banco ao abrir a página, e quem saiu do jogo não aparece.
+- **Os oito devs não são um sorteio uniforme.** São escolhidos para formar um quebra-cabeça. Os packs não mudam.
+
+Um jogador simulado que escolhe com algum critério resolve em até três tentativas 90%, 63%, 44%, 39% e 43% das vezes, na ordem da tabela. O critério é um palpite do simulador, não gente observada.
+
+Para conferir ou gerar de novo: `node --import tsx scripts/daily-repo.ts`. O `--write` só lê o banco de desenvolvimento e troca os desafios salvos.
+
 ### A simulação que sustenta a proposta
 Foram 704 desafios gerados ao acaso, com o motor atual e devs sintéticos.
 

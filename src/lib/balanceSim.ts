@@ -35,20 +35,11 @@ import { BattleCard, BattleResult, getCardType, getTypeMultiplier, resolve3v3Bat
 import { RARITY_FOLLOWER_BANDS, RARITY_ORDER, Rarity } from './rarity';
 import { computeCardStats, StatFormulaName, StatInputs } from './cardStats';
 import { maxTrainingLevel } from './training';
+import { mulberry32, type Rng } from './seededRng';
 
 // ─── RNG ──────────────────────────────────────────────────────────────────────
 
-export type Rng = () => number;
-
-/** Small, fast, seedable PRNG (mulberry32). */
-export function mulberry32(seed: number): Rng {
-  return () => {
-    seed |= 0; seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+export { mulberry32, type Rng };
 
 function gaussian(rng: Rng): number {
   const u = Math.max(rng(), 1e-12);

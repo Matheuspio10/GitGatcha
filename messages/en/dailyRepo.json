@@ -1,0 +1,142 @@
+{
+  "meta": {
+    "title": "Repo of the Day (prototype) · GitGacha"
+  },
+  "badge": "Prototype",
+  "title": "Repo of the Day",
+  "intro": "A real project, in three phases. Pick 3 borrowed devs, in the order they will enter.",
+  "carryOver": "Whoever beats a phase moves on with the HP they have left. When a dev falls, the next one takes over the phase as it stands.",
+  "challenges": "Challenges",
+  "challengeN": "Challenge {n}: {repo}",
+  "statusSolved": "beaten",
+  "statusFailed": "not beaten",
+  "statusOpen": "open",
+  "openRepo": "See it on GitHub",
+  "phase": {
+    "issues": {
+      "name": "Open issues",
+      "fact": "{count, plural, one {# issue or PR} other {# issues and PRs}}"
+    },
+    "debt": {
+      "name": "Technical debt",
+      "fact": "{years, plural, one {# year on GitHub} other {# years on GitHub}}"
+    },
+    "release": {
+      "name": "Release",
+      "fact": "{count, plural, one {# contributor} other {# contributors}}"
+    }
+  },
+  "fictional": "Languages and counts come from GitHub ({date}). Phase names, attack, defense and HP are made up. GitGacha is not affiliated with the project.",
+  "yourTeam": "Your team, in order",
+  "slotEmpty": "Enters #{n}",
+  "slotFilled": "Enters #{n}: {dev}. Tap to remove.",
+  "offer": "Borrowed devs",
+  "legend": {
+    "title": "Against phases 1, 2 and 3:",
+    "up": "hits {mult, number}× and takes less",
+    "even": "no advantage",
+    "down": "hits {mult, number}× and usually takes more"
+  },
+  "edgeUp": "advantage on phase {n}",
+  "edgeEven": "normal on phase {n}",
+  "edgeDown": "disadvantage on phase {n}",
+  "atk": "Attack",
+  "def": "Defense",
+  "hp": "HP",
+  "devUnknown": "Dev {n}",
+  "picked": "#{n}",
+  "fight": "Take on the project",
+  "pickMore": "{count, plural, one {Pick # more dev} other {Pick # more devs}}",
+  "alreadyTried": "You already tried this lineup. Tap one of the three to swap it.",
+  "attemptsLeft": "{count, plural, =0 {No attempts left} one {# attempt} other {# attempts}}",
+  "training": "Free training: it doesn't count in the grid",
+  "stage": {
+    "title": "On the field",
+    "skip": "Skip to the result",
+    "down": "Down",
+    "advances": "Stays on the field",
+    "strong": "{mult, number}× damage",
+    "turns": "{count, plural, one {# turn} other {# turns}}"
+  },
+  "result": {
+    "won": "Project beaten!",
+    "lost": "Not this time",
+    "squares": "{cleared} of 3 phases beaten",
+    "why": "What decided it",
+    "retry": "Try again",
+    "train": "Train freely",
+    "back": "Back to the result",
+    "duels": "How it went",
+    "duel": "{dev} against {phase}",
+    "duelHp": "HP: {start} → {end}",
+    "replay": "Watch the full battle",
+    "replayClose": "Back to the challenge",
+    "you": "Your team",
+    "solution": "Show a lineup that wins",
+    "solutionTitle": "A lineup that wins",
+    "solutionTry": "Use it in training",
+    "grid": "Your result",
+    "copy": "Copy grid",
+    "copied": "Copied",
+    "copyPrompt": "Copy the text:",
+    "about": "The project"
+  },
+  "cause": {
+    "winEdge": "{dev} knocked out {phases, plural, one {# phase} other {# phases}}. {devLang} hits {phaseLang}, the language of “{phase}”, for {mult, number}×.",
+    "winForce": "{dev} knocked out {phases, plural, one {# phase} other {# phases}} and took {damage, number} HP off the project, with no language advantage on the phases that fell.",
+    "draw": "{dev} and “{phase}” fell together in the last phase. A draw goes to the project.",
+    "lossWeak": "“{phase}” stopped your team with {hpPct}% HP left. {dev} was at a disadvantage: {devLang} against {phaseLang}.",
+    "lossNoEdge": "“{phase}” stopped your team with {hpPct}% HP left. Nobody who faced it had an advantage on {phaseLang}.",
+    "lossSpent": "“{phase}” stopped your team with {hpPct}% HP left. {dev} had the advantage on {phaseLang}, but started that duel with {arrivedPct}% of their own HP and it wasn't enough.",
+    "lossTogether": "{dev} and “{phase}” fell together, and nobody was left to face “{next}”.",
+    "lossFresh": "“{phase}” stopped your team with {hpPct}% HP left. {dev} had the advantage on {phaseLang} and came in at full HP, but fell after taking {damage, number} HP off it.",
+    "lossCarried": "“{phase}” stopped your team with {hpPct}% HP left. {dev} had already knocked out “{beaten}” and got there with {arrivedPct}% of their own HP.",
+    "lossNoCounter": "“{phase}” stopped your team with {hpPct}% HP left. None of the 8 borrowed devs has an advantage on {phaseLang}."
+  },
+  "share": {
+    "title": "Repo of the Day (prototype) · {repo}"
+  },
+  "reset": "Erase my progress and start over",
+  "resetConfirm": "Erase the results of the 5 challenges on this device?",
+  "repos": {
+    "brasilapi": {
+      "name": "BrasilAPI",
+      "story": "Puts scattered Brazilian public data, like postal codes, company records, banks and holidays, into one free API. Its community keeps it running."
+    },
+    "curl": {
+      "name": "curl",
+      "story": "Moves data across the internet from a single command. Released in 1998 by Daniel Stenberg, it now runs inside cars, TVs, phones and game consoles."
+    },
+    "mastodon": {
+      "name": "Mastodon",
+      "story": "A social network without a single owner: thousands of independent servers talk to each other. Anyone can run their own."
+    },
+    "jupyter": {
+      "name": "Jupyter Notebook",
+      "story": "A notebook that mixes code, text and charts on the same page. It grew out of IPython, and the name nods to three languages: Julia, Python and R."
+    },
+    "rust": {
+      "name": "Rust",
+      "story": "A language that catches many memory errors before the program runs. It started as Graydon Hoare's personal project and reached version 1.0 in 2015."
+    }
+  },
+  "synergy": {
+    "rival": "Project bonus",
+    "team": "Your team's bonus",
+    "mixed": "3 different languages, +{pct}% attack for everyone",
+    "Python": "{count} Python or Jupyter, everyone heals {pct}% of their attack each turn",
+    "Rust": "{count} Rust, everyone takes {pct}% less damage",
+    "JavaScript": "{count} JavaScript, the others get a {pct}% chance to hit again",
+    "Go": "{count} Go, everyone strikes once on entry"
+  },
+  "statsLegend": {
+    "atk": "attack (ATK)",
+    "def": "defense (DEF)",
+    "hp": "health (HP)"
+  },
+  "phasePassives": "What each phase does",
+  "past": {
+    "title": "Your attempts",
+    "open": "See attempt {n}: {cleared} of 3 phases"
+  }
+}
