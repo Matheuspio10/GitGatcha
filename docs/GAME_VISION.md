@@ -4,7 +4,7 @@
 
 ## Em uma frase
 
-**Um jogo de estratégia em que o open source de verdade é o tabuleiro:** os devs são as cartas, os repositórios são os desafios, e montar a stack certa vence números maiores.
+**Um gacha com estratégia em que o open source de verdade é o tabuleiro:** os devs são as cartas, os repositórios são os desafios, e montar a stack certa vence números maiores.
 
 ## O problema que esta visão resolve
 
@@ -16,7 +16,7 @@ Portanto, a próxima fase não é adicionar. É dar **um motivo claro para volta
 
 | Pilar | Promessa | O que muda na prática |
 |---|---|---|
-| **1. O repositório é o desafio** | Todo dia, um projeto real para vencer com cabeça, não com coleção | [Repo do Dia](experimental/MODES.md) no centro da tela inicial |
+| **1. O repositório é o desafio** | Todo dia, um projeto real para vencer com cabeça, não com coleção | [Repo do Dia](experimental/MODES.md) logo depois do pack, todos os dias |
 | **2. A carta é uma pessoa com história** | Toda carta diz por que aquela pessoa importa | Projeto em destaque, motivo da raridade, retrato do dia em que foi tirada |
 | **3. A stack vence o número** | Um time comum bem montado ganha de lendários soltos | Rival à vista, famílias de linguagens, resultado explicado |
 

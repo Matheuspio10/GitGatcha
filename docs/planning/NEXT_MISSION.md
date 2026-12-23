@@ -3,49 +3,36 @@
 > Cole o bloco abaixo numa sessão nova. Vale para qualquer agente. Reescreva este arquivo ao terminar a missão.
 
 ```text
-Você vai executar a fase F1 do Git Gacha: "Integridade e confiança".
+Você vai construir o protótipo jogável do Repo do Dia no Git Gacha: tarefa GG-PVE-001.
 
 ANTES DE COMEÇAR
-Leia, nesta ordem: AGENTS.md, docs/PROJECT_STATUS.md, docs/planning/roadmap.json (tarefas com
-phase "F1") e docs/private/SECURITY_AUDIT.md (só existe neste computador; não copie detalhes
-dele para PR, commit ou documento público). Confira se o git está limpo e se a main está
-atualizada. Rode tsc, lint e testes para ter um ponto de partida.
+Leia AGENTS.md, docs/PROJECT_STATUS.md, a tarefa GG-PVE-001 em docs/planning/roadmap.json,
+docs/experimental/MODES.md (seção 1) e docs/testing/QA_AND_PLAYTESTS.md. Confira a branch e se há
+trabalho de outra sessão na pasta. Se houver, use uma cópia isolada (git worktree).
 
 OBJETIVO
-Fechar o que tem prazo, risco de plataforma ou número enganoso, sem recurso novo.
+Responder uma pergunta: isso é divertido? O jogo continua sendo um gacha; o desafio é um modo a mais,
+que virá depois do pack (D-12).
 
-RODADAS (uma branch e uma PR em português para cada; não faça merge sem meu OK)
+O QUE ENTREGAR (uma branch, uma PR em português, merge só com meu OK)
+- Uma página fora do menu, com 5 desafios fixos de repositórios reais.
+- Rival de 3 fases à vista e 8 devs emprestados. Escolher 3, em ordem. 3 tentativas valendo e treino livre depois.
+- Resultado com uma frase de causa verificável, apresentação do projeto e grade para copiar (verde e preto).
+- Mesma escalação dá sempre o mesmo resultado para todo mundo.
+- Um script que gera e filtra desafios: de 3 a 25% das 336 escalações vencem e escolher só os
+  maiores números perde.
 
-1. GG-INFRA-001, prazo 02/01/2027. Aviso quando o backup falhar ou atrasar. Prepare o roteiro da
-   restauração numa branch descartável do Neon e me diga exatamente o que só eu posso fazer
-   (chave privada e console). Um commit na main já reinicia a contagem de inatividade.
-2. GG-SEC-001. Atualize next e next-auth para as versões corrigidas mais próximas. Gere o lock com
-   npm 10.9.2. Liste o que mudou e o que preciso conferir no login em preview.
-3. GG-GITHUB-001 (decisão D-02). Troque as missões de atividade no GitHub por missões dentro do
-   jogo. Quem já tem uma missão antiga aberta não pode perder o prêmio do dia.
-4. GG-ADMIN-001. Aviso por webhook para erro 500, etapa do cron com falha e reserva vazia. O cron
-   responde erro quando uma etapa falhar. Nenhum dado pessoal no aviso.
-5. GG-ANALYTICS-001. Tabela de eventos conforme docs/product/ANALYTICS.md, com expurgo, e um
-   script de leitura agregada. Pagamento automático não conta como atividade. É tamanho M: pode
-   virar mais de uma PR.
-6. GG-ECON-001 (decisão D-03). Prêmio de Sprint, Liga e temporada guardado por 7 dias e pago no
-   resgate. Fechamento continua idempotente. Conta que não aparece não recebe.
+LIMITES
+- Usar o motor de src/lib/battleResolver.ts sem mudar regra. Sem banco, sem prêmio, sem conta.
+- Os devs emprestados não podem incluir quem pediu para sair. Os packs não são tocados.
+- Nenhum logotipo de projeto. Textos nos dois idiomas.
 
-GG-SEC-002 também é da F1, mas fica fora desta missão: tem prazo de 30 dias e é a 14ª da fila.
+PRONTO QUANDO
+- Os 5 desafios são jogáveis em 375 px, cada um em até 3 minutos.
+- Há teste para determinismo e para o filtro. tsc, lint e testes passam.
+- Eu joguei e disse se tem graça.
 
-REGRAS
-- Só a branch dev do Neon. Produção, nem leitura, sem meu OK naquele momento.
-- Migrações aditivas. Nunca use --shadow-database-url com banco real.
-- Se uma decisão D-xx não estiver respondida, use a recomendação do roadmap.json e me avise.
-- Rode npm run test:concurrency nas rodadas 3 e 6.
-- Confira as telas em 375 e 1280 px, nos dois idiomas.
-
-AO FIM DE CADA RODADA
-Atualize roadmap.json, rode npm run roadmap, atualize docs/PROJECT_STATUS.md e o documento do
-sistema. DONE só com todos os critérios de aceitação conferidos.
-
-AO FIM DA MISSÃO
-Me diga: o que mudou, o que foi testado e como, o que não foi, o que depende de mim e qual é a
-próxima tarefa. Reescreva docs/planning/NEXT_MISSION.md para a fase F2 (primeira sessão sem
-quebras), começando por GG-UI-001, GG-UI-002 e GG-UI-003.
+AO TERMINAR
+Atualize roadmap.json, rode npm run roadmap, atualize docs/PROJECT_STATUS.md e reescreva este arquivo
+para o resto da F1, começando por GG-INFRA-001 e GG-GITHUB-001. Diga o que não foi testado.
 ```

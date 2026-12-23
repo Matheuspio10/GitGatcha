@@ -21,7 +21,8 @@
 flowchart LR
   A["Vê um link, uma grade ou um README"] --> B["Digita o usuário do GitHub"]
   B --> C["Vê a própria carta"]
-  C --> D["Joga o Repo do Dia"]
+  C --> P["Abre um pack grátis"]
+  P --> D["Joga o Repo do Dia"]
   D --> E["Compara e compartilha"]
   E --> A
   D --> F["Cria conta para guardar"]
@@ -86,7 +87,7 @@ O lançamento só começa com tudo isto pronto. A lista vem das dependências da
 | Campo | seu usuário do GitHub |
 | Botão | Ver minha carta |
 | Nota abaixo | Sem login. Ver a prévia não coloca você no jogo. |
-| Próximo passo, depois da carta | Jogar o Repo do Dia |
+| Próximo passo, depois da carta | Abrir um pack grátis |
 | Segundo passo | Entrar e guardar minha carta |
 
 ### 3.2 Mensagens quando não dá certo
