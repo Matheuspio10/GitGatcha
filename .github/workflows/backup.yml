@@ -1,9 +1,10 @@
 name: Database backup
 
 # Daily encrypted dump of the production database, kept 30 days as a workflow
-# artifact. The repository is public: the dump (e-mails, password hashes) is
-# encrypted with age BEFORE it touches the disk, and only the owner holds the
-# private key. Setup and restore: docs/backup.md
+# artifact. The repository is public, and so are these logs: the dump (e-mails,
+# password hashes) is encrypted with age BEFORE it touches the disk, only the
+# owner holds the private key, and no step may print a row of it. Setup and
+# restore: docs/backup.md
 
 on:
   schedule:
@@ -24,7 +25,12 @@ jobs:
     env:
       BACKUP_DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
       BACKUP_AGE_RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
+      PLAIN: /dev/shm/dump.sql # memory, never the disk
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
       - name: Check configuration
         run: |
           if [ -z "$BACKUP_DATABASE_URL" ] || [ -z "$BACKUP_AGE_RECIPIENT" ]; then
@@ -32,23 +38,21 @@ jobs:
             exit 1
           fi
 
-      - name: Install age
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq age
+      # The package mirror and Docker Hub have bad minutes (2026-11-11): try again before giving up
+      - name: Install age and get Postgres
+        run: |
+          retry() { for wait in 20 60 120; do "$@" && return 0; echo "Failed, trying again in ${wait}s"; sleep "$wait"; done; "$@"; }
+          install_age() { sudo apt-get update -qq && sudo apt-get install -y -qq age; }
+          retry install_age
+          retry docker pull -q postgres:18-alpine
 
       - name: Dump, compress and encrypt
         id: dump
         run: |
-          set -euo pipefail
-          # pg_dump through Neon's direct endpoint, not the pgbouncer pooler
-          export DATABASE_URL="${BACKUP_DATABASE_URL/-pooler./.}"
           file="gitgacha-$(date -u +%Y-%m-%dT%H%MZ).sql.gz.age"
-          docker run --rm -e DATABASE_URL postgres:18-alpine \
-            sh -c 'pg_dump --no-owner --no-privileges "$DATABASE_URL"' \
-            | gzip -9 \
-            | age --encrypt --recipient "$BACKUP_AGE_RECIPIENT" > "$file"
-          test -s "$file"
+          # Neon's direct endpoint, not the pgbouncer pooler
+          DATABASE_URL="${BACKUP_DATABASE_URL/-pooler./.}" bash .github/scripts/backup-dump.sh "$file"
           echo "file=$file" >> "$GITHUB_OUTPUT"
-          ls -lh "$file"
 
       - uses: actions/upload-artifact@v4
         with:
@@ -57,3 +61,34 @@ jobs:
           retention-days: 30
           if-no-files-found: error
           compression-level: 0 # already compressed and encrypted
+
+      # After the upload: a backup that fails here is still kept, but somebody has to look at it
+      - name: Load it into an empty database
+        run: bash .github/scripts/backup-check.sh
+
+      - name: Clear the memory copy
+        if: always()
+        run: rm -f "$PLAIN"
+
+  # Its own job, so it also speaks up when the one above times out or loses its machine
+  report:
+    needs: backup
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Tell the owner
+        run: bash .github/scripts/backup-report.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+          RESULT: ${{ needs.backup.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}

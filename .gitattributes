@@ -1,2 +1,4 @@
 # Prisma checksums migration files byte-for-byte: keep them LF on every OS
 prisma/migrations/** text eol=lf
+# Run on Linux: a CRLF would break them
+*.sh text eol=lf

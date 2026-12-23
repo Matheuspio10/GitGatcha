@@ -7,6 +7,7 @@ import { getFeaturedDevLogin } from '@/lib/weeklyEventService';
 import { refreshLivingCards } from '@/lib/livingCardService';
 import { LIVING_CARD_CRON_BATCH } from '@/lib/livingCards';
 import { maintainLeague } from '@/lib/leagueService';
+import { checkBackup } from '@/lib/backupHealth';
 
 /** The whole run stays under maxDuration: the league gets up to this, the sampler what is left. */
 const RUN_BUDGET_MS = 270_000;
@@ -43,6 +44,9 @@ export async function GET(req: Request) {
     }
   }
 
+  // First, so a problem in the maintenance below can't silence it (never throws)
+  const backup = await checkBackup();
+
   try {
     // Ranked seasons close here too, in case nobody played or opened the rankings
     const seasonsClosed = await closeDueSeasons().catch((err: unknown) => {
@@ -64,6 +68,7 @@ export async function GET(req: Request) {
 
     return NextResponse.json({
       success: true,
+      backup,
       seasonsClosed,
       sprintsClosed,
       livingCards: livingCards && { refreshed: livingCards.refreshed, changed: livingCards.changed.length, missing: livingCards.missing.length },

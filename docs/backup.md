@@ -6,6 +6,9 @@ O workflow [`.github/workflows/backup.yml`](../.github/workflows/backup.yml) rod
 2. Comprime o dump com gzip.
 3. Criptografa com [age](https://github.com/FiloSottile/age) **antes de gravar no disco**.
 4. Guarda o arquivo `gitgacha-<data>.sql.gz.age` como artifact do Actions por 30 dias.
+5. Carrega o mesmo dump num Postgres vazio, em memória, e confere se voltaram jogadores, cartas e histórico de BITS.
+
+O horário é só uma referência: o GitHub costuma começar de 6 a 11 horas depois e às vezes pula um dia.
 
 O repositório é público e qualquer pessoa logada no GitHub pode baixar os artifacts. Por isso o dump, que tem e-mails e hashes de senha, só é guardado criptografado. Só quem tem a chave privada consegue abrir.
 
@@ -32,6 +35,40 @@ O repositório é público e qualquer pessoa logada no GitHub pode baixar os art
      ```
    - Se o Neon não aceitar o `GRANT`, use o usuário normal da produção.
 5. Rode o workflow à mão uma vez e confira se o artifact apareceu.
+
+## Quando algo dá errado
+
+| O que aconteceu | Quem percebe | Como você fica sabendo |
+|---|---|---|
+| O backup falhou, ou foi salvo mas não carrega | O próprio workflow | Uma issue **O backup do banco falhou**, atribuída a você. O GitHub manda e-mail. Ela fecha sozinha quando voltar a funcionar |
+| O backup não rodou por mais de 48 horas | O cron diário da Vercel, que olha de fora do GitHub | Mensagem no webhook. **Sem o webhook configurado, só aparece no log da Vercel** |
+
+O segundo caso importa porque o GitHub desliga tarefas agendadas depois de 60 dias sem commits, e um workflow desligado não avisa nada.
+
+**O que fazer:** abra o link da mensagem. Se foi rede, rode de novo em Actions → Database backup → Run workflow. Se o workflow estiver desligado, a mesma página tem o botão para reativar.
+
+### Ligar o webhook (uma vez, uns 3 minutos)
+
+1. No Discord, num servidor seu: Configurações do canal → Integrações → Webhooks → Novo webhook → **Copiar URL**. Quem tem essa URL consegue escrever no canal: trate como senha.
+2. No GitHub: Settings → Secrets and variables → Actions → **Secrets** → `ALERT_WEBHOOK_URL`.
+3. Na Vercel: Settings → Environment Variables → `ALERT_WEBHOOK_URL`, só em **Production**. Vale a partir do próximo deploy.
+
+As mensagens nunca levam dado de jogador.
+
+## Provar que o backup restaura (a cada 3 meses)
+
+O teste diário não usa a chave privada, que só existe com você. Este usa, e é o único que prova o caminho inteiro:
+
+```powershell
+node scripts/restore-test.mjs --key C:\caminho\gitgacha-backup.key
+```
+
+Precisa do Docker Desktop aberto, do `age` e do `gh` conectado. O comando baixa o último backup, decifra direto para um Postgres descartável neste computador, conta o que voltou e apaga tudo. Não conecta na produção nem no Neon, e o conteúdo aberto não vai para o disco. No fim ele imprime a linha para esta tabela:
+
+| Data do teste | Backup | Tempo | Jogadores | Cartas de jogadores | Linhas de BITS | Saldos errados |
+|---|---|---:|---:|---:|---:|---:|
+
+Nenhum teste registrado ainda.
 
 ## Restaurar
 
