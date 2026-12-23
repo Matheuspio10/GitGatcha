@@ -4,10 +4,10 @@
 
 | | |
 |---|---|
-| **No ar** | git-gacha.vercel.app, na PR #80 (23/12/2026) |
+| **No ar** | git-gacha.vercel.app, na PR #81 (23/12/2026) |
 | **Fase** | F0 concluída. Em andamento: **F1**, com o protótipo do Repo do Dia adiantado (D-13) |
 | **Jogadores** | 20 contas de março. 1 conta com ação voluntária desde outubro. 0 cadastros novos |
-| **Testes** | 302 passam. Tipos e lint limpos |
+| **Testes** | 306 passam. Tipos e lint limpos |
 | **Prazo mais próximo** | **21/02/2027:** sem commits novos, o GitHub pode desativar o backup agendado |
 
 ## O que estamos tentando provar
@@ -16,11 +16,11 @@ Que alguém volta no dia seguinte por vontade própria. A aposta é o [Repo do D
 
 ## Próximas cinco tarefas
 
-1. **GG-PVE-001:** protótipo do Repo do Dia. **Segunda versão em `/lab/daily-repo`:** refeita depois que o dono jogou a primeira. Falta ele jogar esta.
-2. **GG-INFRA-001:** aviso de falha do backup e uma restauração de teste.
-3. **GG-GITHUB-001:** trocar as missões de atividade no GitHub.
-4. **GG-ADMIN-001:** aviso quando algo quebra.
-5. **GG-ANALYTICS-001:** medir quem volta.
+1. **GG-INFRA-001:** backup que avisa quando falha. **Em teste:** falta o dono ligar o webhook e restaurar um backup com a chave dele ([`backup.md`](backup.md)).
+2. **GG-GITHUB-001:** trocar as missões de atividade no GitHub.
+3. **GG-ADMIN-001:** aviso quando algo quebra. O envio já existe (`src/lib/alertService.ts`).
+4. **GG-ANALYTICS-001:** medir quem volta.
+5. **GG-ECON-001:** conta sem visita não recebe BITS.
 
 Lista completa no [Master Roadmap](GIT_GACHA_MASTER_ROADMAP.md).
 
@@ -44,7 +44,7 @@ As decisões D-01 a D-13 estão na tabela do [Master Roadmap](GIT_GACHA_MASTER_R
 
 | Data | O quê |
 |---|---|
-| 23/12/2026 | Protótipo do Repo do Dia, fora do menu |
+| 23/12/2026 | PR #81: Repo do Dia em `/lab/daily-repo`, fora do menu. O dono recusou a primeira versão e aprovou a segunda |
 | 23/12/2026 | PR #80: atualização de segurança das dependências. Login real por GitHub e Google conferido pelo dono |
 | 23/12/2026 | PR #79: auditoria completa, nova documentação e plano em dados |
 | 02/11/2026 | PR #78: página para devs saírem do jogo |

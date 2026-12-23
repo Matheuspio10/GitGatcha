@@ -13,7 +13,7 @@
 | F1 | Integridade e confiança | Nada que tenha prazo, risco de plataforma ou número enganoso continua aberto. | READY | 7 | 1 |
 | F2 | Primeira sessão sem quebras | Um desconhecido vai da página inicial ao fim da primeira batalha no celular sem travar, sem perder o time e sem apanhar. | READY | 11 | 0 |
 | F3 | Porta de entrada: a sua carta | Digitar um @ e ver a própria carta em segundos, sem login, com uma história para contar. | PLANNED | 8 | 0 |
-| F4 | Repo do Dia | Um motivo de verdade para voltar amanhã: um repositório real por dia, igual para todos, vencível com time emprestado. | PLANNED | 3 | 0 |
+| F4 | Repo do Dia | Um motivo de verdade para voltar amanhã: um repositório real por dia, igual para todos, vencível com time emprestado. | PLANNED | 3 | 1 |
 | F5 | Teste com pessoas e decisão | Descobrir se alguém volta antes de construir mais. | PLANNED | 2 | 0 |
 | F6 | Batalha com decisão | Levar para as batalhas permanentes o que o Repo do Dia provar: rival visível, sinergias de stack, resultado explicado. | PLANNED | 6 | 0 |
 | F7 | Cartas com história | A carta guarda quando foi tirada e quem a pessoa era naquele dia. | PLANNED | 4 | 0 |
@@ -38,7 +38,6 @@ flowchart LR
 
 | # | ID | Tarefa | Prior. | Tam. | Prazo | Depende de | Quem |
 | ---: | --- | --- | --- | --- | --- | --- | --- |
-| 2 | [GG-PVE-001](#gg-pve-001) | Protótipo jogável do Repo do Dia | P1 | M | Próximos 7 dias | — | agente |
 | 3 | [GG-INFRA-001](#gg-infra-001) | Avisar se o backup falhar e testar uma restauração | P0 | P | 2027-02-21 | — | dono + agente |
 | 4 | [GG-GITHUB-001](#gg-github-001) | Trocar as missões de atividade no GitHub por missões dentro do jogo | P0 | P | Próximos 7 dias | — | agente |
 | 5 | [GG-ADMIN-001](#gg-admin-001) | Ser avisado quando algo quebra | P1 | P | Próximos 7 dias | — | agente |
@@ -127,15 +126,15 @@ flowchart LR
 
 #### GG-INFRA-001
 
-**Avisar se o backup falhar e testar uma restauração** · P0 · READY · ops · tamanho P · até 2027-02-21 · dono + agente
+**Avisar se o backup falhar e testar uma restauração** · P0 · TESTING · ops · tamanho P · até 2027-02-21 · dono + agente
 
 - **Por quê:** O GitHub desativa tarefas agendadas de repositório público após 60 dias sem atividade. O merge de 23/12/2026 reiniciou a contagem. O backup nunca foi restaurado de verdade.
 - **Para o jogador:** Coleções protegidas.
-- **Solução:** Um commit na main reinicia a contagem. Além disso, avisar por webhook quando o backup falhar ou não rodar, e restaurar um arquivo numa branch descartável do Neon seguindo docs/backup.md.
+- **Solução:** Um commit na main reinicia a contagem. Além disso, abrir uma issue para o dono quando o backup falhar ou não carregar, avisar por webhook quando não rodar por 48 horas, e restaurar um arquivo num Postgres descartável no computador do dono, com a chave dele.
 - **Alternativa:** Mover o agendamento para o cron da Vercel, que não tem essa regra.
-- **Arquivos:** `.github/workflows/backup.yml`, `docs/backup.md`
+- **Arquivos:** `.github/workflows/backup.yml`, `.github/scripts/`, `scripts/restore-test.mjs`, `src/lib/backupHealth.ts`, `src/lib/alertService.ts`, `docs/backup.md`
 - **Pronto quando:** Execução agendada continua verde; Uma restauração completa registrada em docs/backup.md com data e contagens; Falha de backup gera aviso ao dono.
-- **Testes:** Restauração cronometrada, com contagem de linhas de User, UserCard e BitsTransaction.
+- **Testes:** O workflow Backup test roda os scripts com banco e chave falsos. Falta o dono rodar scripts/restore-test.mjs com a chave privada e ligar o webhook.
 - **Métrica:** Dias desde o último backup válido (meta: até 1).
 - **Risco:** Perder a coleção de todos numa falha do banco.
 - **Depende de:** — · **Libera:** —
@@ -501,7 +500,7 @@ flowchart LR
 
 #### GG-PVE-001
 
-**Protótipo jogável do Repo do Dia** · P1 · PLAYTEST · feature · tamanho M · Próximos 7 dias · agente · decisão D-04
+**Protótipo jogável do Repo do Dia** · P1 · DONE · feature · tamanho M · Próximos 7 dias · agente · decisão D-04
 
 - **Por quê:** É a hipótese central. Nos 205 desafios bons de 704 simulados, escalar ao acaso vence 12%, pegar os maiores números 65% e casar tipos com o rival 96%.
 - **Para o jogador:** Um quebra-cabeça de 2 minutos com um projeto de verdade.
@@ -509,7 +508,7 @@ flowchart LR
 - **Alternativa:** Protótipo em papel com cartas impressas.
 - **Arquivos:** `src/lib/battleResolver.ts`, `src/lib/balanceSim.ts`, `src/lib/dailyRepo.ts`, `src/lib/dailyRepoGenerator.ts`, `scripts/daily-repo.ts`, `src/app/lab/daily-repo/`, `docs/experimental/MODES.md`
 - **Pronto quando:** 5 desafios jogáveis no celular em até 3 min cada; Mesma semente dá o mesmo resultado para todos.
-- **Testes:** Todos os times de cada desafio: o número da tela bate com a luta, a ideia do desafio é verdade e os times óbvios perdem. O dono jogou a 1ª versão em 23/12/2026 ("parece só escolher 3 e torcer") e ela foi refeita. Falta jogar a 2ª.
+- **Testes:** Todos os times de cada desafio: o número da tela bate com a luta, a ideia do desafio é verdade e os times óbvios perdem. O dono jogou a 1ª versão em 23/12/2026 ("parece só escolher 3 e torcer") e ela foi refeita. A 2ª foi aprovada por ele e publicada no mesmo dia (PR #81).
 - **Métrica:** Pessoas que pedem o próximo.
 - **Risco:** Ser inteligente e não ser divertido.
 - **Depende de:** — · **Libera:** `GG-QA-001`

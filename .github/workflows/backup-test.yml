@@ -1,0 +1,41 @@
+name: Backup test
+
+# Runs the real backup scripts against a made-up database with a throwaway key,
+# whenever they change. No secret and no real data in here.
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/backup*.yml'
+      - '.github/scripts/**'
+      - 'scripts/restore-test.mjs'
+      - 'prisma/migrations/**'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      source:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_PASSWORD: made-up
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:made-up@127.0.0.1:5432/postgres
+      PLAIN: /dev/shm/dump.sql
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq age
+      - run: npx prisma migrate deploy
+      - run: node .github/scripts/backup-test-seed.mjs
+      - run: bash .github/scripts/backup-test.sh
