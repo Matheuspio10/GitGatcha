@@ -4,7 +4,7 @@ Jogo de cartas colecionáveis (gacha) em que cada carta é um **desenvolvedor re
 
 Jogadores abrem boosters temáticos, montam times de 3, batalham (PvE e desafios entre amigos), forjam cartas com fragmentos e sobem de nível. Quem conecta o GitHub ganha a **própria carta na edição Signature**.
 
-Roadmap e análise de melhorias: [ROADMAP.md](ROADMAP.md).
+Estado do projeto: [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md). Plano: [Master Roadmap](docs/GIT_GACHA_MASTER_ROADMAP.md). Toda a documentação: [docs/README.md](docs/README.md). Histórico, ambiente e regras de ouro: [ROADMAP.md](ROADMAP.md).
 
 ## Stack
 
@@ -37,6 +37,7 @@ Variáveis de ambiente (`.env.local`; veja `.env.example`):
 |---|---|
 | `npm run dev` | Servidor de desenvolvimento |
 | `npm test` | Testes (`node --test` + `tsx`) — puros, sem banco nem rede |
+| `npm run roadmap` | Valida `docs/planning/roadmap.json` e gera o Master Roadmap (`-- --check` só confere) |
 | `npm run build` | Build local (não mexe no banco) |
 | `npm run db:migrate` | Aplica as migrações pendentes no banco do `DATABASE_URL` |
 | `node --env-file=.env.prod --import tsx scripts/recalculate-cards.ts` | Recalcula as cartas com dados atuais do GitHub (dry run; `--apply` grava; `--only=a,b` só algumas) |

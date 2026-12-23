@@ -10,6 +10,7 @@
     "lint": "eslint",
     "test": "node --import tsx --test \"src/**/*.test.ts\"",
     "test:concurrency": "node --env-file=.env.local --import tsx scripts/concurrency-test.ts",
+    "roadmap": "node scripts/roadmap.mjs",
     "db:migrate": "prisma migrate deploy",
     "postinstall": "prisma generate"
   },
