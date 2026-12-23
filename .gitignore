@@ -49,3 +49,6 @@ prisma/*.db-journal
 *.log
 tsconfig.tsbuildinfo
 temp_ffmpeg/
+
+# sensitive working documents (security review, legal risks): stay on this computer
+/docs/private/

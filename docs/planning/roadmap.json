@@ -1,0 +1,2035 @@
+{
+  "$comment": "Fonte única do planejamento. Edite este arquivo e rode: npm run roadmap. O Markdown é gerado; não edite à mão.",
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "sizes": {
+    "P": "1 rodada (1 PR)",
+    "M": "2 a 4 rodadas",
+    "G": "5 ou mais rodadas"
+  },
+  "priorities": {
+    "P0": "Crítica",
+    "P1": "Essencial",
+    "P2": "Alto impacto",
+    "P3": "Complementar",
+    "P4": "Experimental",
+    "ICEBOX": "Ideia preservada"
+  },
+  "horizons": {
+    "feito": "Concluído",
+    "7d": "Próximos 7 dias",
+    "30d": "Próximos 30 dias",
+    "90d": "Próximos 90 dias",
+    "6m": "Próximos 6 meses",
+    "12m": "Próximos 12 meses",
+    "longo": "Longo prazo"
+  },
+  "phases": [
+    {
+      "id": "F0",
+      "name": "Auditoria",
+      "goal": "Saber o que existe, o que funciona e se alguém joga.",
+      "why": "Base para todas as decisões seguintes.",
+      "status": "DONE"
+    },
+    {
+      "id": "F1",
+      "name": "Integridade e confiança",
+      "goal": "Nada que tenha prazo, risco de plataforma ou número enganoso continua aberto.",
+      "why": "Nada disso aparece na tela, mas qualquer um destes itens pode parar o jogo ou esconder que ele parou.",
+      "status": "READY"
+    },
+    {
+      "id": "F2",
+      "name": "Primeira sessão sem quebras",
+      "goal": "Um desconhecido vai da página inicial ao fim da primeira batalha no celular sem travar, sem perder o time e sem apanhar.",
+      "why": "Trazer gente antes disto desperdiça a única primeira impressão.",
+      "status": "READY"
+    },
+    {
+      "id": "F3",
+      "name": "Porta de entrada: a sua carta",
+      "goal": "Digitar um @ e ver a própria carta em segundos, sem login, com uma história para contar.",
+      "why": "É como os projetos parecidos cresceram. A carta é a porta; o jogo é o produto.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F4",
+      "name": "Repo do Dia",
+      "goal": "Um motivo de verdade para voltar amanhã: um repositório real por dia, igual para todos, vencível com time emprestado.",
+      "why": "É a hipótese central. Usa o motor que já existe e funciona com um jogador online.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F5",
+      "name": "Teste com pessoas e decisão",
+      "goal": "Descobrir se alguém volta antes de construir mais.",
+      "why": "Portão do projeto: passa, itera ou para.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F6",
+      "name": "Batalha com decisão",
+      "goal": "Levar para as batalhas permanentes o que o Repo do Dia provar: rival visível, sinergias de stack, resultado explicado.",
+      "why": "Na simulação, conhecer o rival vale de +13 a +27 pontos de vitória para quem decide bem.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F7",
+      "name": "Cartas com história",
+      "goal": "A carta guarda quando foi tirada e quem a pessoa era naquele dia.",
+      "why": "É o valor de coleção que nenhum jogo de personagens fictícios consegue copiar.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F8",
+      "name": "Consolidação e versão 1.0",
+      "goal": "Produto coerente, acessível, testado e operável por uma pessoa.",
+      "why": "Só depois do portão. Antes disso seria polir algo que ninguém usa.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "F9",
+      "name": "Hackathon",
+      "goal": "Partida longa sem coleção: o Repo do Dia vira uma sequência de fases com escolhas.",
+      "why": "Expansão natural do modo diário, com as mesmas peças.",
+      "status": "RESEARCH"
+    },
+    {
+      "id": "F10",
+      "name": "Comunidade e operação contínua",
+      "goal": "Calendário leve, social e apoio financeiro.",
+      "why": "Só faz sentido com população.",
+      "status": "IDEA"
+    },
+    {
+      "id": "F11",
+      "name": "Expansões e gaveta",
+      "goal": "Ideias boas demais para jogar fora e caras demais para agora.",
+      "why": "Preservadas, sem compromisso.",
+      "status": "IDEA"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "GG-CORE-000",
+      "phase": "F0",
+      "priority": "P0",
+      "status": "DONE",
+      "type": "research",
+      "size": "G",
+      "horizon": "feito",
+      "order": null,
+      "title": "Auditoria estratégica, técnica e matemática",
+      "owner": "agente",
+      "deps": [],
+      "files": [
+        "docs/"
+      ],
+      "cost": "R$ 0",
+      "risk": "",
+      "metric": "",
+      "why": "Decidir com evidência.",
+      "player": "Nenhuma mudança visível.",
+      "solution": "Ver docs/RELATORIO_EXECUTIVO.md.",
+      "tests": "Achados P0 a P2 rechecados por verificadores independentes.",
+      "acceptance": [
+        "Relatório, documentos e roadmap.json publicados na pasta docs"
+      ]
+    },
+    {
+      "id": "GG-INFRA-001",
+      "phase": "F1",
+      "priority": "P0",
+      "status": "READY",
+      "type": "ops",
+      "size": "P",
+      "horizon": "7d",
+      "order": 1,
+      "title": "Garantir o backup depois de 02/01/2027 e testar uma restauração",
+      "owner": "dono + agente",
+      "deps": [],
+      "files": [
+        ".github/workflows/backup.yml",
+        "docs/backup.md"
+      ],
+      "cost": "R$ 0",
+      "risk": "Perder a coleção de todos numa falha do banco.",
+      "metric": "Dias desde o último backup válido (meta: até 1).",
+      "deadline": "2027-01-02",
+      "why": "O GitHub desativa tarefas agendadas de repositório público após 60 dias sem atividade. O último commit é de 02/11/2026. O backup nunca foi restaurado de verdade.",
+      "player": "Coleções protegidas.",
+      "solution": "Um commit na main reinicia a contagem. Além disso, avisar por webhook quando o backup falhar ou não rodar, e restaurar um arquivo numa branch descartável do Neon seguindo docs/backup.md.",
+      "alternatives": "Mover o agendamento para o cron da Vercel, que não tem essa regra.",
+      "tests": "Restauração cronometrada, com contagem de linhas de User, UserCard e BitsTransaction.",
+      "acceptance": [
+        "Execução agendada verde depois de 03/01/2027",
+        "Uma restauração completa registrada em docs/backup.md com data e contagens",
+        "Falha de backup gera aviso ao dono"
+      ]
+    },
+    {
+      "id": "GG-SEC-001",
+      "phase": "F1",
+      "priority": "P0",
+      "status": "READY",
+      "type": "debt",
+      "size": "P",
+      "horizon": "7d",
+      "order": 2,
+      "title": "Atualizar as dependências principais (Next.js e autenticação)",
+      "owner": "agente",
+      "deps": [],
+      "files": [
+        "package.json",
+        "package-lock.json"
+      ],
+      "cost": "R$ 0",
+      "risk": "Regressão em login.",
+      "metric": "Avisos críticos ou altos aplicáveis: 0.",
+      "why": "As versões instaladas têm avisos públicos já corrigidos em versões novas.",
+      "player": "Nenhuma mudança visível.",
+      "solution": "Subir para a versão corrigida mais próxima, gerar o lock com npm 10 (lição do ROADMAP) e conferir os três logins num preview.",
+      "tests": "CI verde e login por e-mail, GitHub e Google num preview.",
+      "acceptance": [
+        "npm audit --omit=dev sem item crítico ou alto aplicável",
+        "CI verde",
+        "Três formas de login conferidas"
+      ]
+    },
+    {
+      "id": "GG-GITHUB-001",
+      "phase": "F1",
+      "priority": "P0",
+      "status": "READY",
+      "type": "feature",
+      "size": "P",
+      "horizon": "7d",
+      "order": 3,
+      "title": "Trocar as missões de atividade no GitHub por missões dentro do jogo",
+      "owner": "agente",
+      "deps": [],
+      "files": [
+        "src/lib/missionUtils.ts",
+        "src/lib/economyService.ts",
+        "src/app/store/MissionsPanel.tsx"
+      ],
+      "cost": "R$ 0",
+      "risk": "Perda de acesso à plataforma.",
+      "metric": "Recompensas por atividade externa: 0.",
+      "why": "O jogo depende da API e do login do GitHub. Prêmio por atividade lá não combina com o espírito da plataforma e pode incomodar mantenedores.",
+      "player": "Missões que se cumprem jogando, como visitar o projeto de uma carta nova.",
+      "solution": "Substituir DEV_MISSION_POOL por tarefas que não criam conteúdo no GitHub: abrir a história de uma carta, montar time de 3 linguagens, escalar a Liga.",
+      "alternatives": "Remover sem substituir.",
+      "tests": "missionUtils.test.ts atualizado.",
+      "acceptance": [
+        "Nenhuma recompensa depende de commit, PR, issue, revisão, comentário ou estrela",
+        "Wiki e textos atualizados nos dois idiomas"
+      ],
+      "decision": "D-02"
+    },
+    {
+      "id": "GG-ADMIN-001",
+      "phase": "F1",
+      "priority": "P1",
+      "status": "READY",
+      "type": "ops",
+      "size": "P",
+      "horizon": "7d",
+      "order": 4,
+      "title": "Ser avisado quando algo quebra",
+      "owner": "agente",
+      "deps": [],
+      "files": [
+        "src/app/api/cron/rebuild-fallback-pool/route.ts",
+        "src/lib/apiResponse.ts"
+      ],
+      "cost": "R$ 0",
+      "risk": "Excesso de avisos.",
+      "metric": "Tempo até saber de uma falha.",
+      "why": "Hoje, se os packs pararem de abrir à noite, ninguém fica sabendo; o cron responde sucesso mesmo com falha parcial.",
+      "player": "Problemas resolvidos em horas, não em semanas.",
+      "solution": "Um webhook (Discord) para erro 500, falha de etapa do cron, reserva vazia e backup atrasado, com limite de repetição.",
+      "alternatives": "Sentry no plano grátis (precisa de conta do dono).",
+      "tests": "Forçar uma falha em dev e receber o aviso.",
+      "acceptance": [
+        "Falha de qualquer etapa do cron gera aviso e resposta de erro",
+        "Erro 500 em abertura de pack gera um aviso com a rota, sem dado pessoal"
+      ]
+    },
+    {
+      "id": "GG-ANALYTICS-001",
+      "phase": "F1",
+      "priority": "P1",
+      "status": "READY",
+      "type": "feature",
+      "size": "M",
+      "horizon": "7d",
+      "order": 5,
+      "title": "Medir pessoas, não pagamentos automáticos",
+      "owner": "agente",
+      "deps": [],
+      "files": [
+        "prisma/schema.prisma",
+        "docs/product/ANALYTICS.md"
+      ],
+      "cost": "R$ 0",
+      "risk": "Coletar mais do que precisa.",
+      "metric": "Eventos com pergunta definida: 100%.",
+      "why": "O ROADMAP contava 11 a 13 jogadores ativos por semana. Eram contas paradas recebendo prêmio de Sprint. A atividade real desde outubro é de 1 pessoa.",
+      "player": "Nenhuma mudança visível.",
+      "solution": "Tabela ProductEvent sem IP nem texto livre, com expurgo. Começar com session_start, landing_view, own_card_preview, signup_completed, battle_finished, daily_finished e share_clicked. Um script de leitura com o painel semanal.",
+      "alternatives": "PostHog ou Umami no plano grátis.",
+      "tests": "Teste de que só ações da pessoa contam como atividade.",
+      "acceptance": [
+        "D1, D7 e funil saem de um comando só, em números agregados",
+        "Pagamento automático não conta como atividade",
+        "Política de privacidade cita a coleta"
+      ]
+    },
+    {
+      "id": "GG-ECON-001",
+      "phase": "F1",
+      "priority": "P1",
+      "status": "READY",
+      "type": "feature",
+      "size": "P",
+      "horizon": "7d",
+      "order": 6,
+      "title": "Parar de pagar quem não joga",
+      "owner": "agente",
+      "deps": [],
+      "files": [
+        "src/lib/sprintService.ts",
+        "src/lib/leagueService.ts",
+        "src/lib/seasonService.ts"
+      ],
+      "cost": "R$ 0",
+      "risk": "Perder o efeito de surpresa.",
+      "metric": "BITS pagos a contas sem visita: 0.",
+      "why": "Desde 13/10 os Sprints pagaram 68.050 BITS em 654 prêmios a 13 contas, quase todas paradas. É nove vezes o saldo inicial de todos os jogadores.",
+      "player": "O prêmio vira motivo de volta: \"você tem 2 prêmios guardados, resgate\".",
+      "solution": "O prêmio fica guardado por 7 dias e só entra no saldo quando a pessoa abre o jogo e resgata. Escalação da Liga repete no máximo 2 rodadas sem visita. Vale também para o que a defesa automática ganha.",
+      "alternatives": "Exigir uma batalha na semana para pontuar.",
+      "tests": "Fechamento idempotente, resgate único e expiração.",
+      "acceptance": [
+        "Conta sem visita não recebe BITS",
+        "Resgate paga uma vez",
+        "Mensagem de retorno mostra o que ficou guardado"
+      ],
+      "decision": "D-03"
+    },
+    {
+      "id": "GG-SEC-002",
+      "phase": "F1",
+      "priority": "P1",
+      "status": "READY",
+      "type": "debt",
+      "size": "M",
+      "horizon": "30d",
+      "order": 14,
+      "title": "Conta: recuperação de acesso, exclusão e política de privacidade",
+      "owner": "agente",
+      "deps": [],
+      "files": [
+        "src/app/login/page.tsx",
+        "src/lib/auth.ts"
+      ],
+      "cost": "R$ 0",
+      "risk": "Perder quem não quer usar GitHub nem Google.",
+      "metric": "Pedidos de acesso perdido.",
+      "why": "Quem esquece a senha perde a coleção. Também não há como apagar a própria conta nem uma página que explique o uso dos dados.",
+      "player": "Confiança para criar conta.",
+      "solution": "Pausar cadastro novo por e-mail e senha (GitHub e Google continuam) até existir recuperação. Criar exclusão de conta, privacidade, termos e um canal de contato, com link em cada carta.",
+      "alternatives": "Link mágico por e-mail (Resend no plano grátis).",
+      "tests": "Excluir conta de teste e conferir que nada pessoal sobra.",
+      "acceptance": [
+        "Ninguém novo entra por um caminho sem recuperação",
+        "Conta pode ser apagada pela própria pessoa",
+        "Privacidade e termos nos dois idiomas, com contato"
+      ],
+      "decision": "D-09"
+    },
+    {
+      "id": "GG-UI-001",
+      "phase": "F2",
+      "priority": "P1",
+      "status": "READY",
+      "type": "bug",
+      "size": "P",
+      "horizon": "7d",
+      "order": 7,
+      "title": "Replay utilizável no celular",
+      "owner": "agente",
+      "deps": [],
+      "files": [
+        "src/components/BattleReplay.tsx"
+      ],
+      "cost": "R$ 0",
+      "risk": "",
+      "metric": "Batalhas terminadas no celular.",
+      "why": "Em 375 px, pausar, velocidade e pular ficam fora da tela. O log aberto cobre 280 dos 375 px.",
+      "player": "Dá para ver a luta e pular quando quiser.",
+      "solution": "Barra em duas linhas ou com os controles fixos à direita, log fechado por padrão no celular e \"Pular\" sempre visível.",
+      "tests": "Conferir em 320, 375 e 430 px.",
+      "acceptance": [
+        "Pausar, velocidade e pular tocáveis em 320 px",
+        "As duas cartas em luta visíveis sem fechar nada"
+      ]
+    },
+    {
+      "id": "GG-UI-002",
+      "phase": "F2",
+      "priority": "P1",
+      "status": "READY",
+      "type": "bug",
+      "size": "P",
+      "horizon": "7d",
+      "order": 8,
+      "title": "Primeiros passos não podem cobrir o pack",
+      "owner": "agente",
+      "deps": [],
+      "files": [
+        "src/components/OnboardingChecklist.tsx",
+        "src/components/BoosterReveal.tsx",
+        "src/lib/onboarding.ts"
+      ],
+      "cost": "R$ 0",
+      "risk": "",
+      "metric": "Pack inicial aberto por conta nova.",
+      "why": "Na primeira abertura, a lista fica por cima do pack e os botões ficam atrás da barra de abas.",
+      "player": "O melhor momento do jogo fica inteiro na tela.",
+      "solution": "Esconder a lista durante abertura e batalha. Corrigir o passo \"Abra seu pack inicial\", que fica resgatável antes de abrir porque conta as cartas de visitante.",
+      "tests": "onboarding.test.ts com cartas de visitante; conferir em 375 px.",
+      "acceptance": [
+        "Nenhum elemento sobre o pack em 375 px",
+        "\"Revelar todas\" visível sem rolar",
+        "Passo 1 só completa ao abrir o pack inicial"
+      ]
+    },
+    {
+      "id": "GG-UI-003",
+      "phase": "F2",
+      "priority": "P1",
+      "status": "READY",
+      "type": "bug",
+      "size": "P",
+      "horizon": "7d",
+      "order": 9,
+      "title": "Manter o time e a ordem",
+      "owner": "agente",
+      "deps": [],
+      "files": [
+        "src/components/TeamBuilderUI.tsx",
+        "src/app/battle/BattleClient.tsx",
+        "src/app/api/team/route.ts",
+        "prisma/schema.prisma"
+      ],
+      "cost": "R$ 0",
+      "risk": "",
+      "metric": "Segunda batalha na mesma sessão.",
+      "why": "\"Lutar de novo\" volta com o time vazio, trocar de liga apaga o time salvo e a ordem escolhida nunca é guardada.",
+      "player": "O time que montei continua lá.",
+      "solution": "Guardar a posição (activeSlot), recarregar cartas depois da batalha e não salvar time vazio por troca de liga. Torre e desafios não sobrescrevem o time de defesa.",
+      "tests": "Fluxo lutar, voltar, lutar de novo; troca de liga; ordem da defesa no Ranked.",
+      "acceptance": [
+        "Mesmo time e ordem depois da batalha",
+        "Olhar outra liga não altera o time salvo",
+        "Defesa do Ranked usa a ordem do dono"
+      ]
+    },
+    {
+      "id": "GG-BATTLE-001",
+      "phase": "F2",
+      "priority": "P1",
+      "status": "READY",
+      "type": "feature",
+      "size": "P",
+      "horizon": "7d",
+      "order": 10,
+      "title": "Primeiras batalhas vencíveis",
+      "owner": "agente",
+      "deps": [],
+      "files": [
+        "src/lib/battleService.ts",
+        "src/lib/opponentPicker.ts"
+      ],
+      "cost": "R$ 0",
+      "risk": "",
+      "metric": "Vitória na primeira batalha.",
+      "why": "O rival sai do banco inteiro, onde 54% das cartas são Epic ou Legendary. O trio do pack inicial vence cerca de 36% da primeira luta e 9% da terceira.",
+      "player": "A primeira luta ensina em vez de humilhar.",
+      "solution": "Sortear vários times e escolher um com força relativa à do jogador: meta de 65% de vitória nas 3 primeiras lutas e 50 a 55% depois.",
+      "tests": "Teste estatístico no simulador, com o mix real da tabela Card.",
+      "acceptance": [
+        "Pack inicial vence de 60 a 70% nas 3 primeiras",
+        "Coleção de 30 cartas fica entre 50 e 65% na Open"
+      ]
+    },
+    {
+      "id": "GG-BATTLE-002",
+      "phase": "F2",
+      "priority": "P1",
+      "status": "READY",
+      "type": "feature",
+      "size": "P",
+      "horizon": "7d",
+      "order": 11,
+      "title": "Stamina que não pune quem quer jogar mais",
+      "owner": "agente",
+      "deps": [],
+      "files": [
+        "src/lib/battleResolver.ts",
+        "src/lib/staminaUtils.ts",
+        "messages/pt-BR/battle.json",
+        "src/app/api/collection/recover/route.ts"
+      ],
+      "cost": "R$ 0",
+      "risk": "",
+      "metric": "Batalhas por sessão.",
+      "why": "A segunda luta seguida já cai de 50% para 31% de vitória, e a tela diz que a penalidade só começa abaixo de 60.",
+      "player": "Posso jogar 3 ou 4 lutas seguidas sem castigo escondido.",
+      "solution": "Sem penalidade até 40 de stamina. Abaixo disso a carta avisa antes da luta. Texto e selo iguais à regra. No mesmo passo, limitar a recuperação paga a 3 cartas por dia.",
+      "alternatives": "Remover a stamina e limitar só a recompensa.",
+      "tests": "staminaUtils.test.ts e simulador.",
+      "acceptance": [
+        "3 lutas seguidas com força cheia",
+        "Texto, selo e motor usam a mesma constante",
+        "Recuperação paga tem limite diário e não cobra de carta cheia"
+      ]
+    },
+    {
+      "id": "GG-GROWTH-001",
+      "phase": "F2",
+      "priority": "P1",
+      "status": "READY",
+      "type": "bug",
+      "size": "P",
+      "horizon": "7d",
+      "order": 12,
+      "title": "O convite sobrevive ao cadastro",
+      "owner": "agente",
+      "deps": [],
+      "files": [
+        "src/app/challenge/[id]/page.tsx",
+        "src/components/SetupProfileModal.tsx",
+        "src/app/api/battle/challenge/[id]/route.ts"
+      ],
+      "cost": "R$ 0",
+      "risk": "",
+      "metric": "Desafios por link aceitos.",
+      "why": "Desafio por link e convite de liga terminam na Loja, e a vitória de quem aceitou não conta na missão.",
+      "player": "Cliquei no desafio do meu amigo e caí no desafio.",
+      "solution": "Levar o destino pelo login e pela escolha do apelido. Quem não tem 3 cartas recebe um time emprestado para responder.",
+      "tests": "Fluxo deslogado, conta nova e conta existente.",
+      "acceptance": [
+        "Conta nova criada por um desafio termina no desafio",
+        "Quem criou é avisado do resultado",
+        "Vitória conta na missão"
+      ]
+    },
+    {
+      "id": "GG-UI-004",
+      "phase": "F2",
+      "priority": "P1",
+      "status": "READY",
+      "type": "feature",
+      "size": "P",
+      "horizon": "7d",
+      "order": 13,
+      "title": "Página inicial que mostra o jogo, com prévia de link",
+      "owner": "agente",
+      "deps": [],
+      "files": [
+        "src/app/page.tsx",
+        "src/app/layout.tsx"
+      ],
+      "cost": "R$ 0",
+      "risk": "",
+      "metric": "Visita que vira primeira carta.",
+      "why": "A página tem logo e três botões, com \"Entrar\" em destaque. Promete \"batalhas de repositório\", que não existem. O link principal não tem imagem de prévia.",
+      "player": "Entendo em 5 segundos e tenho o que clicar.",
+      "solution": "Uma carta real em destaque, frase correta, ação principal para quem ainda não tem conta, openGraph padrão, robots.txt e sitemap.",
+      "tests": "Conferir as tags no HTML e a prévia num validador.",
+      "acceptance": [
+        "Primeira ação não é \"Entrar\"",
+        "Prévia com imagem em /, /try e /challenge",
+        "Nenhuma promessa de recurso inexistente"
+      ]
+    },
+    {
+      "id": "GG-PACK-001",
+      "phase": "F2",
+      "priority": "P1",
+      "status": "READY",
+      "type": "bug",
+      "size": "P",
+      "horizon": "30d",
+      "order": 15,
+      "title": "Packs e Forja que cumprem o que anunciam",
+      "owner": "agente",
+      "deps": [],
+      "files": [
+        "src/lib/packDefinitions.ts",
+        "messages/*/gamePacks.json",
+        "src/app/inventory/InventoryClient.tsx",
+        "src/app/api/forge/invoke/route.ts"
+      ],
+      "cost": "R$ 0",
+      "risk": "",
+      "metric": "Divergências texto x regra: 0.",
+      "why": "O pack inicial anuncia \">100 seguidores\" sem filtrar, \"Heróis\" e \"Maintainers\" são o mesmo pack, o selo \"≥1 Rare\" não muda nada e a sigla CA traz a Califórnia para o pack do Canadá. A Forja pode cobrar uma raridade e entregar outra.",
+      "player": "Confio no que está escrito.",
+      "solution": "Gerar o texto do filtro a partir do pool, separar ou fundir os packs iguais, tirar o selo sem efeito, limpar as siglas ambíguas e mostrar 100% quando a garantia estiver pendente. Na Forja, usar a raridade gravada na busca, no preço e na revelação.",
+      "tests": "Teste que compara o texto com o filtro aplicado.",
+      "acceptance": [
+        "Texto do filtro gerado do pool",
+        "Sem dois packs com o mesmo pool e preço",
+        "Chance mostrada inclui a garantia pendente",
+        "Preço, revelação e carta da Forja com a mesma raridade"
+      ]
+    },
+    {
+      "id": "GG-UI-005",
+      "phase": "F2",
+      "priority": "P2",
+      "status": "READY",
+      "type": "feature",
+      "size": "M",
+      "horizon": "30d",
+      "order": 16,
+      "title": "Cortar o excesso do primeiro dia",
+      "owner": "agente",
+      "deps": [],
+      "files": [
+        "src/components/WelcomeModal.tsx",
+        "src/components/Navbar.tsx",
+        "src/app/battle/BattleClient.tsx"
+      ],
+      "cost": "R$ 0",
+      "risk": "",
+      "metric": "Primeira batalha em 24 h.",
+      "why": "São 9 páginas, 11 medidores, 6 ligas e um modal com 10 formas de ganhar antes da primeira carta.",
+      "player": "Uma coisa por vez.",
+      "solution": "Boas-vindas só com o pack. \"Abrir agora\" abre mesmo. Sem confirmação para abrir e lutar. Forja, Ranked e Torre aparecem conforme a pessoa joga. Liga Dev, ligas privadas, trocas, presentes e Sprints ficam fora do menu até haver gente; quem já usa continua com acesso. Sair com \"Comprar BITS, em breve\" e com o \"+50 XP\" mostrado ao visitante, e trocar \"Adicionar à coleção\" por \"Continuar\".",
+      "tests": "Conta nova do zero à primeira batalha em até 10 toques.",
+      "acceptance": [
+        "Até 10 toques da conta criada ao fim da primeira batalha",
+        "Até 5 itens no menu do dia 1"
+      ],
+      "decision": "D-05"
+    },
+    {
+      "id": "GG-UI-006",
+      "phase": "F2",
+      "priority": "P2",
+      "status": "READY",
+      "type": "bug",
+      "size": "P",
+      "horizon": "30d",
+      "order": 17,
+      "title": "Não estragar a surpresa",
+      "owner": "agente",
+      "deps": [],
+      "files": [
+        "src/components/BattleReplay.tsx",
+        "src/app/inventory/InventoryClient.tsx",
+        "src/components/LevelUpModal.tsx"
+      ],
+      "cost": "R$ 0",
+      "risk": "",
+      "metric": "Relatos em playtest.",
+      "why": "O saldo do topo sobe no turno 3 e entrega a vitória. Conquista e nível aparecem antes de virar a carta. No replay, a vida cai antes do golpe.",
+      "player": "O suspense volta a funcionar.",
+      "solution": "Segurar saldo, conquistas e nível até o fim da revelação ou do replay. Vida e placar mudam no impacto.",
+      "tests": "Conferir no navegador com reprodução lenta.",
+      "acceptance": [
+        "Nada na tela revela o resultado antes do fim",
+        "Vida muda junto com o golpe"
+      ]
+    },
+    {
+      "id": "GG-BATTLE-003",
+      "phase": "F2",
+      "priority": "P2",
+      "status": "READY",
+      "type": "feature",
+      "size": "P",
+      "horizon": "30d",
+      "order": 18,
+      "title": "Replay de 30 a 40 segundos",
+      "owner": "agente",
+      "deps": [],
+      "files": [
+        "src/components/BattleReplay.tsx"
+      ],
+      "cost": "R$ 0",
+      "risk": "",
+      "metric": "Replays pulados.",
+      "why": "Em velocidade normal a mediana é de 2 min 52 s, sem nenhuma decisão. O botão \"2×\" acelera cerca de 9 vezes.",
+      "player": "Vejo os momentos que importam e sigo.",
+      "solution": "Padrão novo que resume os golpes repetidos e segura nos momentos-chave. Rótulos honestos e escolha guardada.",
+      "tests": "Medir com 600 batalhas simuladas.",
+      "acceptance": [
+        "Mediana de 30 a 40 s no padrão",
+        "Velocidade lembrada entre batalhas"
+      ]
+    },
+    {
+      "id": "GG-CARD-001",
+      "phase": "F3",
+      "priority": "P1",
+      "status": "READY",
+      "type": "debt",
+      "size": "P",
+      "horizon": "30d",
+      "order": 19,
+      "title": "Identidade estável: id numérico do GitHub",
+      "owner": "agente",
+      "deps": [],
+      "files": [
+        "prisma/schema.prisma",
+        "src/lib/boosterService.ts",
+        "src/lib/livingCardService.ts",
+        "src/lib/devRemoval.ts"
+      ],
+      "cost": "R$ 0",
+      "risk": "Migração aditiva; tratar duplicatas antes da restrição única.",
+      "metric": "Cartas sem id.",
+      "why": "A carta é ligada ao login. Quem troca de nome vira outra carta, e quem assume um login antigo assume a carta de outra pessoa.",
+      "player": "A carta é sempre da mesma pessoa.",
+      "solution": "Coluna Card.githubId única, preenchida pelo id do avatar e conferida na API. Buscar por id e depois por login.",
+      "tests": "Renomeação, login reaproveitado e carta anonimizada.",
+      "acceptance": [
+        "Mesmo login com outro id não altera a carta",
+        "Mesmo id com login novo atualiza a carta existente",
+        "100% das cartas com avatar numérico preenchidas"
+      ]
+    },
+    {
+      "id": "GG-CARD-002",
+      "phase": "F3",
+      "priority": "P1",
+      "status": "PLANNED",
+      "type": "feature",
+      "size": "M",
+      "horizon": "30d",
+      "order": 20,
+      "title": "Guardar retratos das cartas (CardSnapshot)",
+      "owner": "agente",
+      "deps": [
+        "GG-CARD-001"
+      ],
+      "files": [
+        "prisma/schema.prisma",
+        "src/lib/boosterService.ts",
+        "src/lib/livingCardService.ts",
+        "src/lib/devRemovalService.ts"
+      ],
+      "cost": "R$ 0",
+      "risk": "Crescimento do banco: cerca de 0,3 KB por retrato.",
+      "metric": "Cartas com retrato.",
+      "why": "Cada semana sem retrato é história perdida para sempre. A ideia de \"eu tinha esta carta antes de ela ficar famosa\" depende disso.",
+      "player": "Nada muda agora; a coleção ganha passado.",
+      "solution": "Tabela CardSnapshot gravada antes de cada mudança e UserCard.snapshotId com o retrato do dia da obtenção. Remoção de dev também anonimiza retratos. Dado mais velho não sobrescreve dado mais novo.",
+      "tests": "Pack, carta viva, Signature e remoção.",
+      "acceptance": [
+        "Toda carta nova guarda o retrato da obtenção",
+        "Remoção limpa os retratos",
+        "Uma linha da reserva antiga não desfaz atualização nova"
+      ]
+    },
+    {
+      "id": "GG-GROWTH-002",
+      "phase": "F3",
+      "priority": "P1",
+      "status": "PLANNED",
+      "type": "feature",
+      "size": "M",
+      "horizon": "30d",
+      "order": 22,
+      "title": "Ver a própria carta sem login",
+      "owner": "agente",
+      "deps": [
+        "GG-UI-004",
+        "GG-INFRA-003"
+      ],
+      "files": [
+        "src/app/page.tsx",
+        "src/app/card/[login]/page.tsx",
+        "src/app/api/card-image/[login]/route.tsx",
+        "src/lib/shareCard.tsx"
+      ],
+      "cost": "R$ 0",
+      "risk": "Cota do GitHub: 2 a 4 chamadas por @ novo.",
+      "metric": "Prévia que vira jogo ou conta.",
+      "why": "Hoje /card/<login> dá 404 para quase todo dev e chegar à própria carta leva 10 passos. Projetos parecidos cresceram com 1 passo.",
+      "player": "Digito meu @ e me vejo como carta em segundos.",
+      "solution": "Campo de @ na página inicial. Login desconhecido gera uma prévia, com cache de 24 h, limite por IP e teto próprio. Não cria linha em Card e não entra no sorteio. Próximo passo na mesma tela: jogar o Repo do Dia com a própria carta.",
+      "alternatives": "Só gerar a imagem.",
+      "tests": "Login novo, inexistente, removido, organização; segunda consulta sem chamar o GitHub.",
+      "acceptance": [
+        "Carta em até 3 s com o GitHub normal",
+        "Nenhuma linha criada em Card",
+        "Dev removido mostra mensagem e nenhum dado",
+        "Sorteio continua uniforme (testes de qui-quadrado passam)"
+      ]
+    },
+    {
+      "id": "GG-CARD-003",
+      "phase": "F3",
+      "priority": "P1",
+      "status": "PLANNED",
+      "type": "feature",
+      "size": "M",
+      "horizon": "30d",
+      "order": 23,
+      "title": "A carta conta por que a pessoa importa",
+      "owner": "agente",
+      "deps": [],
+      "files": [
+        "src/components/Card.tsx",
+        "src/lib/cardVisuals.ts",
+        "src/lib/githubService.ts"
+      ],
+      "cost": "R$ 0",
+      "risk": "",
+      "metric": "Cliques no projeto.",
+      "why": "No teste, o pack inicial trouxe o cocriador do Ember.js e a carta dizia \"Master of the C++ shadows\".",
+      "player": "Descubro um projeto que não conhecia.",
+      "solution": "Mostrar o projeto principal, com descrição e estrelas, o motivo da raridade em uma linha e o link. Remover a frase genérica em inglês. Dados já vêm da mesma chamada de repositórios.",
+      "tests": "Dev sem repositório com estrelas, bio vazia e idiomas.",
+      "acceptance": [
+        "Toda carta mostra projeto em destaque ou uma frase honesta sobre o perfil",
+        "Motivo da raridade visível no toque",
+        "Nenhum texto depreciativo sobre pessoa real"
+      ]
+    },
+    {
+      "id": "GG-INFRA-002",
+      "phase": "F3",
+      "priority": "P1",
+      "status": "PLANNED",
+      "type": "debt",
+      "size": "M",
+      "horizon": "30d",
+      "order": 24,
+      "title": "Aguentar um pico sem culpar o visitante",
+      "owner": "agente",
+      "deps": [],
+      "files": [
+        "src/app/api/guest-pack/route.ts",
+        "src/lib/rateLimit.ts",
+        "src/lib/boosterReserve.ts",
+        "src/lib/fallbackPoolService.ts"
+      ],
+      "cost": "R$ 0",
+      "risk": "",
+      "metric": "Visitantes sem resposta útil: 0.",
+      "why": "Só 120 visitantes por hora abrem o pack grátis. O seguinte lê \"muitas tentativas\" e ainda perde a cota do IP. A reserva cobre cerca de 3 packs.",
+      "player": "Sempre há algo para fazer, mesmo no pico.",
+      "solution": "Conferir o teto global antes do IP e só gastar a tentativa quando entregar. Reserva de 1.500 a 2.000 sorteios para os packs de entrada, enchida aos poucos. No teto, oferecer o Repo do Dia. O cron espera a cota voltar em vez de parar e respeita a lista de devs removidos.",
+      "tests": "Teto cheio, falha de sorteio, reserva vazia.",
+      "acceptance": [
+        "Recusa global não gasta a cota da pessoa",
+        "300 packs de visitante seguidos sem chamar o GitHub",
+        "Nenhum pack temático entrega carta fora do tema sem avisar"
+      ]
+    },
+    {
+      "id": "GG-INFRA-003",
+      "phase": "F3",
+      "priority": "P1",
+      "status": "PLANNED",
+      "type": "debt",
+      "size": "P",
+      "horizon": "30d",
+      "order": 21,
+      "title": "Cache nas páginas públicas e menos consultas de fundo",
+      "owner": "agente",
+      "deps": [],
+      "files": [
+        "src/app/card/[login]/",
+        "src/components/NotificationBell.tsx",
+        "src/lib/battleService.ts",
+        "src/app/api/battle/history/route.ts"
+      ],
+      "cost": "R$ 0",
+      "risk": "",
+      "metric": "Invocações por jogador por dia (hoje cerca de 238).",
+      "why": "Página e imagem de carta são geradas do zero a cada visita, em 3 a 4 s. O sino consulta o servidor a cada 10 s, mesmo com a aba oculta, e mantém o banco ligado.",
+      "player": "Páginas rápidas.",
+      "solution": "Cache de borda em carta, imagem e replay, com invalidação na remoção. Sino a cada 60 s e parado com a aba oculta. Histórico sem o log completo.",
+      "tests": "Cabeçalhos e contagem de requisições em 10 min.",
+      "acceptance": [
+        "Segunda visita à carta vem da borda",
+        "Aba oculta não gera requisição",
+        "Histórico abaixo de 50 KB"
+      ]
+    },
+    {
+      "id": "GG-GROWTH-003",
+      "phase": "F3",
+      "priority": "P2",
+      "status": "PLANNED",
+      "type": "feature",
+      "size": "P",
+      "horizon": "30d",
+      "order": 25,
+      "title": "Compartilhar no momento certo e saber quem trouxe",
+      "owner": "agente",
+      "deps": [
+        "GG-ANALYTICS-001"
+      ],
+      "files": [
+        "src/components/BoosterReveal.tsx",
+        "src/components/ShareButtons.tsx",
+        "src/components/ReferralCapture.tsx"
+      ],
+      "cost": "R$ 0",
+      "risk": "",
+      "metric": "Visitas por link compartilhado.",
+      "why": "A revelação do pack não tem botão de compartilhar, e carta, perfil, replay e README não dizem quem trouxe a visita.",
+      "player": "Tirei uma Legendary e mostro na hora.",
+      "solution": "Botão no resumo do pack e indicador nos links públicos. O bônus de BITS por copiar o código do README sai.",
+      "tests": "Atribuição em navegação no cliente.",
+      "acceptance": [
+        "Links públicos carregam o indicador",
+        "Compartilhar disponível em revelação, batalha e Repo do Dia"
+      ]
+    },
+    {
+      "id": "GG-CORE-001",
+      "phase": "F3",
+      "priority": "P1",
+      "status": "BLOCKED",
+      "type": "decision",
+      "size": "P",
+      "horizon": "30d",
+      "order": 26,
+      "title": "Decidir o nome público antes de divulgar",
+      "owner": "dono",
+      "deps": [],
+      "files": [],
+      "cost": "R$ 40 a R$ 90 por ano de domínio",
+      "risk": "Ter de trocar no pior momento.",
+      "metric": "—",
+      "why": "As regras de marca do ecossistema restringem o uso de \"Git\" dentro de nomes compostos. Trocar com 20 contas custa pouco; depois de um pico, custa muito.",
+      "player": "Um nome que pode crescer.",
+      "solution": "Pedir permissão por escrito ou escolher outro nome, conferindo domínio, @ nas redes e INPI.",
+      "alternatives": "Manter e assumir o risco, com um nome reserva pronto.",
+      "tests": "—",
+      "acceptance": [
+        "Decisão registrada em docs/decisions",
+        "Domínio e @ reservados se houver troca"
+      ],
+      "decision": "D-01"
+    },
+    {
+      "id": "GG-PVE-001",
+      "phase": "F4",
+      "priority": "P1",
+      "status": "PLANNED",
+      "type": "feature",
+      "size": "M",
+      "horizon": "30d",
+      "order": 27,
+      "title": "Protótipo jogável do Repo do Dia",
+      "owner": "agente",
+      "deps": [],
+      "files": [
+        "src/lib/battleResolver.ts",
+        "src/lib/balanceSim.ts",
+        "docs/experimental/MODES.md"
+      ],
+      "cost": "R$ 0",
+      "risk": "Ser inteligente e não ser divertido.",
+      "metric": "Pessoas que pedem o próximo.",
+      "why": "É a hipótese central. Nos 205 desafios bons de 704 simulados, escalar ao acaso vence 12%, pegar os maiores números 65% e casar tipos com o rival 96%.",
+      "player": "Um quebra-cabeça de 2 minutos com um projeto de verdade.",
+      "solution": "Página atrás de uma chave, com 5 desafios fixos: 8 devs emprestados, rival de 3 fases à vista, escolher 3 em ordem, 3 tentativas, resultado explicado. Sem banco, sem recompensa.",
+      "alternatives": "Protótipo em papel com cartas impressas.",
+      "tests": "Filtro automático: de 3 a 25% das escalações vencem e os maiores números perdem.",
+      "acceptance": [
+        "5 desafios jogáveis no celular em até 3 min cada",
+        "Mesma semente dá o mesmo resultado para todos"
+      ],
+      "decision": "D-04"
+    },
+    {
+      "id": "GG-QA-001",
+      "phase": "F5",
+      "priority": "P1",
+      "status": "PLANNED",
+      "type": "research",
+      "size": "P",
+      "horizon": "30d",
+      "order": 28,
+      "title": "Playtest com 5 a 8 pessoas",
+      "owner": "dono",
+      "deps": [
+        "GG-PVE-001",
+        "GG-UI-001",
+        "GG-UI-002",
+        "GG-UI-003"
+      ],
+      "files": [
+        "docs/testing/QA_AND_PLAYTESTS.md"
+      ],
+      "cost": "R$ 0",
+      "risk": "",
+      "metric": "Quantos pedem para jogar de novo sem convite.",
+      "why": "Nenhuma pessoa de fora foi observada jogando. Todo o resto é suposição.",
+      "player": "—",
+      "solution": "Sessões de 20 a 30 min, em silêncio, com o roteiro pronto. Metade devs, metade não.",
+      "tests": "—",
+      "acceptance": [
+        "Pelo menos 5 sessões com anotações",
+        "Lista de travas ordenada por frequência",
+        "Decisão de seguir, mudar ou abandonar o Repo do Dia"
+      ]
+    },
+    {
+      "id": "GG-PVE-002",
+      "phase": "F4",
+      "priority": "P1",
+      "status": "PLANNED",
+      "type": "feature",
+      "size": "G",
+      "horizon": "90d",
+      "order": 29,
+      "title": "Repo do Dia, versão 1",
+      "owner": "agente",
+      "deps": [
+        "GG-QA-001",
+        "GG-GROWTH-002",
+        "GG-ANALYTICS-001"
+      ],
+      "files": [
+        "src/app/",
+        "prisma/schema.prisma",
+        "src/lib/tower.ts"
+      ],
+      "cost": "R$ 0",
+      "risk": "Acabar o repertório de repositórios.",
+      "metric": "D1 de quem termina o primeiro desafio.",
+      "why": "Motivo diário de volta que não depende de coleção nem de população.",
+      "player": "Todo dia um projeto novo, minha sequência e uma grade para comparar com os amigos.",
+      "solution": "Gerador e filtro no cron, com 14 dias de estoque. Lista curada de repositórios com licença e texto curto. Resultado em grade sem entregar a solução. A própria carta entra só no treino livre, no lugar de um dos oito. Jogável sem login.",
+      "tests": "Determinismo, virada do dia, estoque, justiça sem coleção.",
+      "acceptance": [
+        "Novo desafio todo dia sem ação manual por 14 dias",
+        "Jogável sem conta",
+        "Resultado compartilhável sem revelar a solução"
+      ],
+      "decision": "D-04"
+    },
+    {
+      "id": "GG-BATTLE-004",
+      "phase": "F4",
+      "priority": "P2",
+      "status": "PLANNED",
+      "type": "feature",
+      "size": "M",
+      "horizon": "90d",
+      "order": 31,
+      "title": "Explicar por que venci ou perdi",
+      "owner": "agente",
+      "deps": [],
+      "files": [
+        "src/lib/battleResolver.ts",
+        "src/components/BattleReplay.tsx"
+      ],
+      "cost": "R$ 0",
+      "risk": "",
+      "metric": "Nova tentativa depois da derrota.",
+      "why": "O resultado mostra dano e \"Passivas: 0\", mesmo quando a passiva funcionou. Não cita vantagem de tipo, sinergia nem cansaço.",
+      "player": "Perdi porque o Python deles pegou meu JavaScript; trocando a ordem eu venceria.",
+      "solution": "Uma frase de causa, a carta decisiva e, quando simulado, uma troca que mudaria o resultado.",
+      "tests": "Batalhas montadas com causa conhecida.",
+      "acceptance": [
+        "Toda derrota cita uma causa verificável",
+        "Passivas de todas as linguagens contadas"
+      ]
+    },
+    {
+      "id": "GG-GROWTH-004",
+      "phase": "F5",
+      "priority": "P1",
+      "status": "PLANNED",
+      "type": "ops",
+      "size": "M",
+      "horizon": "90d",
+      "order": 30,
+      "title": "Soft launch no Brasil e portão de decisão",
+      "owner": "dono + agente",
+      "deps": [
+        "GG-PVE-002",
+        "GG-CORE-001",
+        "GG-INFRA-002",
+        "GG-SEC-001",
+        "GG-SEC-002",
+        "GG-GITHUB-001"
+      ],
+      "files": [
+        "docs/product/GROWTH.md"
+      ],
+      "cost": "cerca de R$ 160 a R$ 240 por mês no período",
+      "risk": "Queimar a novidade cedo demais.",
+      "metric": "D1 ≥ 20% e D7 ≥ 6% entre quem terminou o primeiro desafio.",
+      "why": "Medir com 100 a 300 pessoas antes de investir mais.",
+      "player": "—",
+      "solution": "TabNews, X e comunidades brasileiras, com a carta própria e o Repo do Dia. Planos pagos e alertas ligados antes.",
+      "tests": "Lista de verificação de lançamento.",
+      "acceptance": [
+        "100 ou mais pessoas terminaram um desafio",
+        "D1 e D7 calculados com intervalo",
+        "Decisão registrada: seguir, iterar ou parar"
+      ],
+      "decision": "D-06"
+    },
+    {
+      "id": "GG-BATTLE-005",
+      "phase": "F6",
+      "priority": "P2",
+      "status": "PLANNED",
+      "type": "feature",
+      "size": "M",
+      "horizon": "90d",
+      "order": 32,
+      "title": "Rival à vista nas batalhas",
+      "owner": "agente",
+      "deps": [
+        "GG-UI-003",
+        "GG-GROWTH-004"
+      ],
+      "files": [
+        "src/lib/battleService.ts",
+        "src/components/TeamBuilderUI.tsx"
+      ],
+      "cost": "R$ 0",
+      "risk": "",
+      "metric": "Trocas de time antes da luta.",
+      "why": "A vantagem de tipo no slot certo vale +20 pontos, mas hoje o rival é secreto e a ordem às cegas não vale nada.",
+      "player": "Escolho contra quem e como lutar.",
+      "solution": "Oferecer 3 rivais com tipos e ordem visíveis na Open e no Ranked.",
+      "tests": "Simulador: ganho de decisão entre 10 e 15 pontos sem estratégia única.",
+      "acceptance": [
+        "Escolher bem vale pelo menos +10 pontos sobre escolher ao acaso",
+        "Nenhuma linguagem acima de 58% ou abaixo de 42%"
+      ],
+      "decision": "D-07"
+    },
+    {
+      "id": "GG-SYNERGY-001",
+      "phase": "F6",
+      "priority": "P2",
+      "status": "PLANNED",
+      "type": "feature",
+      "size": "M",
+      "horizon": "90d",
+      "order": 33,
+      "title": "Build Your Stack: sinergias por família",
+      "owner": "agente",
+      "deps": [
+        "GG-BATTLE-005"
+      ],
+      "files": [
+        "src/lib/battleConfig.ts",
+        "src/lib/battleResolver.ts"
+      ],
+      "cost": "R$ 0",
+      "risk": "",
+      "metric": "Diversidade de times.",
+      "why": "Hoje 13 de 18 linguagens não têm sinergia de par. Famílias com +8% e +16% dobraram o ganho de quem monta bem na simulação.",
+      "player": "Time de sistemas, web ou dados com identidade própria.",
+      "solution": "Seis famílias, com bônus de 2 e 3 cartas, e o misto como alternativa. Mostrar o que falta para completar.",
+      "tests": "balanceSim com metas por família.",
+      "acceptance": [
+        "Cada família entre 45 e 55% no espelho",
+        "Montador sugere a carta que completa a stack"
+      ]
+    },
+    {
+      "id": "GG-BATTLE-006",
+      "phase": "F6",
+      "priority": "P2",
+      "status": "READY",
+      "type": "bug",
+      "size": "P",
+      "horizon": "30d",
+      "order": null,
+      "title": "Consertar passivas e sinergias que não fazem nada",
+      "owner": "agente",
+      "deps": [],
+      "files": [
+        "src/lib/battleConfig.ts",
+        "src/lib/battleResolver.ts",
+        "messages/*/gameBattle.json"
+      ],
+      "cost": "R$ 0",
+      "risk": "",
+      "metric": "Passivas nulas: 0.",
+      "why": "Trio JavaScript, trio Go e a passiva de Kotlin têm efeito zero. O texto curto do Double Callback promete o triplo do real.",
+      "player": "O que a carta diz é o que acontece.",
+      "solution": "Dar efeito aos trios, refazer Kotlin e trocar o texto para \"chance de causar 50% a mais de dano no turno\".",
+      "tests": "Teste de impacto por troca de linguagem: toda passiva acima de +2 pontos.",
+      "acceptance": [
+        "Nenhuma passiva ou sinergia com efeito medido igual a zero",
+        "Texto e motor equivalentes"
+      ]
+    },
+    {
+      "id": "GG-BATTLE-007",
+      "phase": "F6",
+      "priority": "P2",
+      "status": "PLANNED",
+      "type": "feature",
+      "size": "P",
+      "horizon": "90d",
+      "order": null,
+      "title": "Progresso sem vantagem de veterano no Ranked",
+      "owner": "agente",
+      "deps": [],
+      "files": [
+        "src/lib/battleConfig.ts",
+        "src/lib/battleService.ts"
+      ],
+      "cost": "R$ 0",
+      "risk": "",
+      "metric": "Vitória de veterano contra novato com cartas iguais.",
+      "why": "Com cartas iguais, lealdade máxima vence 87% e, com treino, 95%.",
+      "player": "No Ranked, quem monta melhor vence.",
+      "solution": "Lealdade vira cosmética no Ranked e o treino conta até o nível 2. Fora dele, teto de +5% para a lealdade.",
+      "tests": "balanceSim com meta para lealdade.",
+      "acceptance": [
+        "Vantagem máxima de progresso no Ranked até 60% no espelho"
+      ],
+      "decision": "D-08"
+    },
+    {
+      "id": "GG-ECON-002",
+      "phase": "F6",
+      "priority": "P2",
+      "status": "READY",
+      "type": "feature",
+      "size": "P",
+      "horizon": "30d",
+      "order": null,
+      "title": "Calendário de login que perdoa",
+      "owner": "agente",
+      "deps": [],
+      "files": [
+        "src/lib/loginCalendar.ts",
+        "src/lib/economyService.ts"
+      ],
+      "cost": "R$ 0",
+      "risk": "",
+      "metric": "Resgates por semana de quem visita todo dia.",
+      "why": "Quem entra uma vez por dia com horário variável resgata cerca de 4 vezes por semana, não 7, e perde a sequência quase 3 vezes por mês.",
+      "player": "Voltei um pouco mais cedo e funcionou.",
+      "solution": "Resgate após 16 h, janela de 60 h e sequência que pausa em vez de zerar.",
+      "alternatives": "Dia no fuso do jogador. Trocar para dia UTC piora para quem joga à noite no Brasil.",
+      "tests": "loginCalendar.test.ts com horários variáveis.",
+      "acceptance": [
+        "Uma visita por dia com variação de 1 h resgata 7 vezes por semana"
+      ]
+    },
+    {
+      "id": "GG-ECON-003",
+      "phase": "F6",
+      "priority": "P2",
+      "status": "PLANNED",
+      "type": "feature",
+      "size": "P",
+      "horizon": "90d",
+      "order": null,
+      "title": "Ligas com propósito",
+      "owner": "agente",
+      "deps": [
+        "GG-BATTLE-005"
+      ],
+      "files": [
+        "src/lib/battleConfig.ts"
+      ],
+      "cost": "R$ 0",
+      "risk": "",
+      "metric": "BITS por hora por liga.",
+      "why": "Diversity paga mais que o dobro da Open com a mesma dificuldade, e a liga Legendary dá prejuízo a quem acabou de completar o trio.",
+      "player": "Escolher a liga vira escolha.",
+      "solution": "Reduzir para 3 ligas com propósito claro (Common, Open e Ranked) e recalibrar os prêmios.",
+      "tests": "Simulação de economia por perfil.",
+      "acceptance": [
+        "Nenhum ciclo com lucro sem limite",
+        "Cada liga é a melhor opção para algum tipo de time"
+      ]
+    },
+    {
+      "id": "GG-CARD-004",
+      "phase": "F7",
+      "priority": "P2",
+      "status": "PLANNED",
+      "type": "feature",
+      "size": "G",
+      "horizon": "6m",
+      "order": null,
+      "title": "Edições e legado",
+      "owner": "agente",
+      "deps": [
+        "GG-CARD-002",
+        "GG-GROWTH-004"
+      ],
+      "files": [
+        "prisma/schema.prisma",
+        "src/lib/cardTransfer.ts"
+      ],
+      "cost": "R$ 0",
+      "risk": "Mexe na regra de uma carta por dev.",
+      "metric": "Cartas marcadas como favoritas.",
+      "why": "Ter alguém antes da fama é um valor que só este jogo pode oferecer.",
+      "player": "Minha Genesis de 2027 mostra os 47 seguidores daquele dia.",
+      "solution": "Edição por temporada a partir dos retratos, selo \"antes de\" quando a pessoa muda de faixa e status de batalha sempre atuais. Uma cópia por edição.",
+      "tests": "Troca, presente, forja e remoção com edições.",
+      "acceptance": [
+        "Edição antiga nunca perde valor nem aparência",
+        "Status competitivos iguais entre edições"
+      ]
+    },
+    {
+      "id": "GG-COLLECTION-001",
+      "phase": "F7",
+      "priority": "P2",
+      "status": "PLANNED",
+      "type": "feature",
+      "size": "M",
+      "horizon": "6m",
+      "order": null,
+      "title": "GitDex com conjuntos que terminam",
+      "owner": "agente",
+      "deps": [
+        "GG-CARD-003",
+        "GG-PVE-002"
+      ],
+      "files": [
+        "src/app/collection/CollectionClient.tsx",
+        "src/lib/collections.ts"
+      ],
+      "cost": "R$ 0",
+      "risk": "",
+      "metric": "Visitas à coleção por semana.",
+      "why": "O universo é infinito e a tela de cartas abre com estatísticas e uma tabela.",
+      "player": "Vejo minha coleção como álbum e sei o que falta.",
+      "solution": "Abrir em grade de cartas, com álbuns de 8 a 12 projetos ligados aos Repos do Dia vencidos, busca por projeto e página pública.",
+      "tests": "Coleção de 500 cartas no celular.",
+      "acceptance": [
+        "Primeira tela mostra cartas",
+        "Pelo menos 6 álbuns finitos completáveis sem sorte"
+      ]
+    },
+    {
+      "id": "GG-PACK-002",
+      "phase": "F7",
+      "priority": "P2",
+      "status": "PLANNED",
+      "type": "feature",
+      "size": "M",
+      "horizon": "6m",
+      "order": null,
+      "title": "Abrir vários packs sem cansar",
+      "owner": "agente",
+      "deps": [
+        "GG-INFRA-002"
+      ],
+      "files": [
+        "src/app/inventory/InventoryClient.tsx",
+        "src/components/HackingMiniGame.tsx"
+      ],
+      "cost": "R$ 0",
+      "risk": "",
+      "metric": "Toques por pack.",
+      "why": "Cada pack custa de 5 a 7 cliques e o minigame aparece sempre.",
+      "player": "Abro 5 de uma vez e paro só no que importa.",
+      "solution": "Abertura de até 5, minigame opcional e desligado depois da primeira vez.",
+      "tests": "Concorrência e devolução parcial.",
+      "acceptance": [
+        "5 packs em até 6 toques",
+        "Falha em um não perde os outros"
+      ]
+    },
+    {
+      "id": "GG-CARD-005",
+      "phase": "F7",
+      "priority": "P3",
+      "status": "RESEARCH",
+      "type": "feature",
+      "size": "M",
+      "horizon": "12m",
+      "order": null,
+      "title": "Reivindicar e personalizar a própria carta",
+      "owner": "agente",
+      "deps": [
+        "GG-CARD-001"
+      ],
+      "files": [
+        "src/lib/githubLink.ts"
+      ],
+      "cost": "R$ 0",
+      "risk": "",
+      "metric": "Cartas reivindicadas.",
+      "why": "Transforma o dev retratado em dono e divulgador.",
+      "player": "Escolho a frase, o projeto em destaque e a moldura.",
+      "solution": "Reivindicação por login do GitHub, com frase, projeto e links próprios. Sem vantagem em batalha.",
+      "tests": "Posse pelo id numérico.",
+      "acceptance": [
+        "Só o dono do id edita",
+        "Nenhum efeito em status"
+      ]
+    },
+    {
+      "id": "GG-QA-002",
+      "phase": "F8",
+      "priority": "P2",
+      "status": "PLANNED",
+      "type": "debt",
+      "size": "M",
+      "horizon": "90d",
+      "order": null,
+      "title": "Testes de ponta a ponta e de banco no CI",
+      "owner": "agente",
+      "deps": [],
+      "files": [
+        ".github/workflows/ci.yml",
+        "scripts/concurrency-test.ts"
+      ],
+      "cost": "R$ 0",
+      "risk": "",
+      "metric": "Regressões que chegam à main.",
+      "why": "São 283 testes de regras puras e nenhum de tela, rota ou banco. As quebras desta auditoria estavam todas na tela.",
+      "player": "Menos regressões.",
+      "solution": "Playwright em 375 e 1280 px para visitante, conta nova, pack, batalha e desafio. Postgres descartável no CI para concorrência. Separar testes rápidos e lentos.",
+      "tests": "—",
+      "acceptance": [
+        "5 fluxos cobertos em duas larguras",
+        "Concorrência roda em toda PR",
+        "Testes rápidos em até 60 s"
+      ]
+    },
+    {
+      "id": "GG-ART-001",
+      "phase": "F8",
+      "priority": "P2",
+      "status": "PLANNED",
+      "type": "feature",
+      "size": "G",
+      "horizon": "6m",
+      "order": null,
+      "title": "Levar a identidade da carta para o jogo inteiro",
+      "owner": "agente",
+      "deps": [],
+      "files": [
+        "src/app/globals.css",
+        "src/components/"
+      ],
+      "cost": "R$ 0",
+      "risk": "",
+      "metric": "Teste de 5 segundos: \"é um jogo\".",
+      "why": "A carta é ótima; as páginas parecem painel de SaaS, com 6 gradientes e emojis como arte.",
+      "player": "Sinto que abri um jogo.",
+      "solution": "Direção \"Mesa de Commits\": fundo de grafo, painéis chanfrados, uma cor de ação e a mesma carta na batalha.",
+      "tests": "Conferência visual em celular e desktop.",
+      "acceptance": [
+        "Uma só ação primária por tela",
+        "Batalha usa a carta do jogo",
+        "Sem emoji como arte em telas principais"
+      ]
+    },
+    {
+      "id": "GG-AUDIO-001",
+      "phase": "F8",
+      "priority": "P3",
+      "status": "PLANNED",
+      "type": "feature",
+      "size": "P",
+      "horizon": "6m",
+      "order": null,
+      "title": "Ligar os sons que já existem",
+      "owner": "agente",
+      "deps": [],
+      "files": [
+        "src/lib/audioManager.ts",
+        "public/"
+      ],
+      "cost": "R$ 0",
+      "risk": "",
+      "metric": "—",
+      "why": "17 dos 24 sons estão no projeto e nunca tocam. Não há música.",
+      "player": "Comprar, subir de nível e vencer têm som.",
+      "solution": "Ligar os úteis, apagar o resto e criar um tema curto de batalha.",
+      "tests": "Mudo e volume respeitados.",
+      "acceptance": [
+        "Nenhum arquivo de som sem uso",
+        "Som em compra, nível e vitória"
+      ]
+    },
+    {
+      "id": "GG-UI-007",
+      "phase": "F8",
+      "priority": "P2",
+      "status": "PLANNED",
+      "type": "debt",
+      "size": "M",
+      "horizon": "6m",
+      "order": null,
+      "title": "Acessibilidade em batalha, revelação e login",
+      "owner": "agente",
+      "deps": [],
+      "files": [
+        "src/components/BattleReplay.tsx",
+        "src/components/BoosterReveal.tsx",
+        "src/app/login/page.tsx"
+      ],
+      "cost": "R$ 0",
+      "risk": "",
+      "metric": "Falhas AA nos fluxos principais: 0.",
+      "why": "A batalha é muda para leitor de tela, o login não tem rótulos e o minigame ignora \"reduzir movimento\".",
+      "player": "Mais gente consegue jogar.",
+      "solution": "Diálogo com foco, anúncios de turno, rótulos e raridade por forma também na batalha.",
+      "tests": "Teclado, leitor de tela e movimento reduzido.",
+      "acceptance": [
+        "Fluxo principal completo só com teclado",
+        "Resultado da batalha anunciado"
+      ]
+    },
+    {
+      "id": "GG-SEC-003",
+      "phase": "F8",
+      "priority": "P2",
+      "status": "PLANNED",
+      "type": "debt",
+      "size": "M",
+      "horizon": "90d",
+      "order": null,
+      "title": "Pendências de integridade e limites por jogador",
+      "owner": "agente",
+      "deps": [],
+      "files": [
+        "docs/private/SECURITY_AUDIT.md (local, fora do git)"
+      ],
+      "cost": "R$ 0",
+      "risk": "",
+      "metric": "Itens P2 abertos.",
+      "why": "A revisão defensiva deixou itens P2 em fluxos de batalha, desafio, abertura e conta.",
+      "player": "Regras iguais para todos.",
+      "solution": "Seguir a ordem do documento privado. Não descrever detalhes em lugar público antes de corrigir.",
+      "tests": "Novos cenários em concurrency-test.ts.",
+      "acceptance": [
+        "Itens P2 do documento privado fechados ou aceitos por escrito"
+      ]
+    },
+    {
+      "id": "GG-CORE-002",
+      "phase": "F8",
+      "priority": "P3",
+      "status": "PLANNED",
+      "type": "debt",
+      "size": "G",
+      "horizon": "6m",
+      "order": null,
+      "title": "Módulos e colunas JSON",
+      "owner": "agente",
+      "deps": [],
+      "files": [
+        "src/lib/boosterService.ts",
+        "src/lib/economyService.ts",
+        "prisma/schema.prisma"
+      ],
+      "cost": "R$ 0",
+      "risk": "",
+      "metric": "Comandos por pack.",
+      "why": "Abrir um pack executa de 144 a 169 comandos em 19 a 24 transações, e parte dos dados do jogador é JSON que só cresce.",
+      "player": "Abertura mais rápida.",
+      "solution": "Monólito modular por oportunidade. Missões em lote, histórico de fragmentos em tabela e log de batalha compacto.",
+      "tests": "Contagem de comandos por ação no CI.",
+      "acceptance": [
+        "Abrir pack com até 40 comandos",
+        "Nenhuma coluna JSON sem teto"
+      ]
+    },
+    {
+      "id": "GG-ADMIN-002",
+      "phase": "F8",
+      "priority": "P3",
+      "status": "PLANNED",
+      "type": "feature",
+      "size": "M",
+      "horizon": "6m",
+      "order": null,
+      "title": "Central de Desenvolvimento",
+      "owner": "agente",
+      "deps": [],
+      "files": [
+        "docs/architecture/DEV_CENTER.md",
+        "docs/planning/roadmap.json"
+      ],
+      "cost": "R$ 0",
+      "risk": "",
+      "metric": "—",
+      "why": "Ver prioridades, dependências e números num lugar só.",
+      "player": "—",
+      "solution": "Página local que lê e grava roadmap.json, fora do deploy público.",
+      "tests": "Validação do JSON.",
+      "acceptance": [
+        "Editar na tela altera o arquivo",
+        "Não existe no site publicado"
+      ]
+    },
+    {
+      "id": "GG-ADMIN-003",
+      "phase": "F8",
+      "priority": "P3",
+      "status": "PLANNED",
+      "type": "feature",
+      "size": "M",
+      "horizon": "6m",
+      "order": null,
+      "title": "Configuração por dados e chaves de emergência",
+      "owner": "agente",
+      "deps": [],
+      "files": [
+        "src/lib/"
+      ],
+      "cost": "R$ 0",
+      "risk": "",
+      "metric": "—",
+      "why": "Ajustar preço ou desligar uma função exige deploy.",
+      "player": "Ajustes mais rápidos.",
+      "solution": "Tabela GameConfig validada, com a constante atual como padrão. Primeiras chaves: visitante, sorteio ao vivo, imagem dinâmica e Repo do Dia.",
+      "tests": "Valor inválido cai no padrão.",
+      "acceptance": [
+        "Desligar uma função sem deploy",
+        "Histórico de quem mudou o quê"
+      ]
+    },
+    {
+      "id": "GG-RUN-001",
+      "phase": "F9",
+      "priority": "P2",
+      "status": "RESEARCH",
+      "type": "feature",
+      "size": "G",
+      "horizon": "6m",
+      "order": null,
+      "title": "Modo Hackathon",
+      "owner": "agente",
+      "deps": [
+        "GG-GROWTH-004",
+        "GG-SYNERGY-001"
+      ],
+      "files": [
+        "docs/experimental/MODES.md"
+      ],
+      "cost": "R$ 0",
+      "risk": "",
+      "metric": "Partidas por jogador por semana.",
+      "why": "Partida de 8 a 12 min que não depende da coleção.",
+      "player": "Escolho devs, enfrento 5 repositórios e, a cada vitória, decido entre ferramenta, dev novo ou refatorar.",
+      "solution": "Encadear desafios do Repo do Dia com escolha de devs, 12 ferramentas e dívida técnica entre fases.",
+      "tests": "Simulador de partidas: 20 a 35% de vitória para quem joga bem.",
+      "acceptance": [
+        "3 estilos de time vencedores diferentes",
+        "Partida em até 12 min no celular"
+      ]
+    },
+    {
+      "id": "GG-EVENT-001",
+      "phase": "F10",
+      "priority": "P3",
+      "status": "IDEA",
+      "type": "feature",
+      "size": "P",
+      "horizon": "12m",
+      "order": null,
+      "title": "Calendário que se monta sozinho",
+      "owner": "agente",
+      "deps": [
+        "GG-PVE-002"
+      ],
+      "files": [],
+      "cost": "R$ 0",
+      "risk": "",
+      "metric": "",
+      "why": "Uma pessoa não sustenta eventos manuais.",
+      "player": "Semana do Rust, da infraestrutura, dos clássicos.",
+      "solution": "Temas da semana escolhem os Repos do Dia, o pack e a Torre a partir de um arquivo.",
+      "tests": "—",
+      "acceptance": [
+        "8 semanas configuradas num arquivo só"
+      ]
+    },
+    {
+      "id": "GG-SOCIAL-001",
+      "phase": "F10",
+      "priority": "P3",
+      "status": "IDEA",
+      "type": "feature",
+      "size": "M",
+      "horizon": "12m",
+      "order": null,
+      "title": "Reabrir Liga Dev e ligas privadas",
+      "owner": "agente",
+      "deps": [
+        "GG-GROWTH-004"
+      ],
+      "files": [],
+      "cost": "R$ 0",
+      "risk": "",
+      "metric": "",
+      "why": "É o espaço mais vazio do mercado, mas teve zero escalações pagas.",
+      "player": "Liga da minha empresa ou comunidade.",
+      "solution": "Só reabrir com pelo menos 50 ativos por semana. Rodada mais curta e retorno diário.",
+      "tests": "—",
+      "acceptance": [
+        "10 grupos com 3 ou mais pessoas ativas"
+      ]
+    },
+    {
+      "id": "GG-PVP-001",
+      "phase": "F10",
+      "priority": "P3",
+      "status": "IDEA",
+      "type": "feature",
+      "size": "M",
+      "horizon": "12m",
+      "order": null,
+      "title": "Ranked por draft",
+      "owner": "agente",
+      "deps": [
+        "GG-RUN-001"
+      ],
+      "files": [],
+      "cost": "R$ 0",
+      "risk": "",
+      "metric": "",
+      "why": "Habilidade sem vantagem de coleção.",
+      "player": "Todos escolhem do mesmo conjunto.",
+      "solution": "Times gravados de outras pessoas no mesmo draft, com times gerados quando faltar gente.",
+      "tests": "—",
+      "acceptance": [
+        "Funciona com 5 jogadores na semana"
+      ]
+    },
+    {
+      "id": "GG-GROWTH-005",
+      "phase": "F10",
+      "priority": "P2",
+      "status": "IDEA",
+      "type": "feature",
+      "size": "M",
+      "horizon": "12m",
+      "order": null,
+      "title": "Retrospectiva 2027",
+      "owner": "agente",
+      "deps": [
+        "GG-CARD-002"
+      ],
+      "files": [],
+      "cost": "R$ 0",
+      "risk": "",
+      "metric": "",
+      "why": "A janela de 2026 já fechou. Dezembro é o pico anual desse tipo de conteúdo.",
+      "player": "Meu ano em cartas.",
+      "solution": "Preparar até 01/12/2027, a partir dos retratos de carta.",
+      "tests": "—",
+      "acceptance": [
+        "No ar no começo de dezembro de 2027"
+      ],
+      "deadline": "2027-12-01"
+    },
+    {
+      "id": "GG-MON-001",
+      "phase": "F10",
+      "priority": "P3",
+      "status": "RESEARCH",
+      "type": "research",
+      "size": "P",
+      "horizon": "12m",
+      "order": null,
+      "title": "Apoio voluntário e apoiador cosmético",
+      "owner": "dono",
+      "deps": [
+        "GG-GROWTH-004"
+      ],
+      "files": [],
+      "cost": "R$ 0",
+      "risk": "",
+      "metric": "",
+      "why": "Cobrir a hospedagem sem vender sorte nem pessoas.",
+      "player": "Moldura e tema para o meu álbum.",
+      "solution": "Nunca vender packs, BITS, garantia ou itens com nome e rosto de devs. Só depois do portão e de parecer jurídico.",
+      "tests": "—",
+      "acceptance": [
+        "Parecer jurídico registrado",
+        "Plano pago de hospedagem antes do primeiro real"
+      ],
+      "decision": "D-10"
+    },
+    {
+      "id": "GG-LAB-001",
+      "phase": "F11",
+      "priority": "ICEBOX",
+      "status": "IDEA",
+      "type": "idea",
+      "size": "G",
+      "horizon": "longo",
+      "order": null,
+      "title": "Modo Startup (empresa offline)",
+      "owner": "agente",
+      "deps": [],
+      "files": [],
+      "cost": "R$ 0",
+      "risk": "",
+      "metric": "",
+      "why": "Tarefa de espera sem decisão. Consome meses e concorre com o ciclo principal. Rever depois de 1.000 ativos por semana.",
+      "player": "—",
+      "solution": "Preservada, sem compromisso.",
+      "tests": "—",
+      "acceptance": [
+        "Só sai da gaveta com evidência de uso"
+      ]
+    },
+    {
+      "id": "GG-LAB-002",
+      "phase": "F11",
+      "priority": "ICEBOX",
+      "status": "IDEA",
+      "type": "idea",
+      "size": "G",
+      "horizon": "longo",
+      "order": null,
+      "title": "Ship It como jogo próprio",
+      "owner": "agente",
+      "deps": [],
+      "files": [],
+      "cost": "R$ 0",
+      "risk": "",
+      "metric": "",
+      "why": "Boa ideia, outro jogo. As melhores partes (prazo, dívida, escopo) entram no Hackathon.",
+      "player": "—",
+      "solution": "Preservada, sem compromisso.",
+      "tests": "—",
+      "acceptance": [
+        "Só sai da gaveta com evidência de uso"
+      ]
+    },
+    {
+      "id": "GG-LAB-003",
+      "phase": "F11",
+      "priority": "ICEBOX",
+      "status": "IDEA",
+      "type": "idea",
+      "size": "G",
+      "horizon": "longo",
+      "order": null,
+      "title": "Mercado e leilão",
+      "owner": "agente",
+      "deps": [],
+      "files": [],
+      "cost": "R$ 0",
+      "risk": "",
+      "metric": "",
+      "why": "Exige população, moderação e combate a fraude. Trocas entre amigos já existem e têm zero uso.",
+      "player": "—",
+      "solution": "Preservada, sem compromisso.",
+      "tests": "—",
+      "acceptance": [
+        "Só sai da gaveta com evidência de uso"
+      ]
+    },
+    {
+      "id": "GG-LAB-004",
+      "phase": "F11",
+      "priority": "ICEBOX",
+      "status": "IDEA",
+      "type": "idea",
+      "size": "G",
+      "horizon": "longo",
+      "order": null,
+      "title": "Guildas e raids",
+      "owner": "agente",
+      "deps": [],
+      "files": [],
+      "cost": "R$ 0",
+      "risk": "",
+      "metric": "",
+      "why": "Precisa de grupos ativos. Um placar comunitário do Repo do Dia testa a vontade antes.",
+      "player": "—",
+      "solution": "Preservada, sem compromisso.",
+      "tests": "—",
+      "acceptance": [
+        "Só sai da gaveta com evidência de uso"
+      ]
+    },
+    {
+      "id": "GG-LAB-005",
+      "phase": "F11",
+      "priority": "ICEBOX",
+      "status": "IDEA",
+      "type": "idea",
+      "size": "G",
+      "horizon": "longo",
+      "order": null,
+      "title": "Cartas vivas com eventos reais",
+      "owner": "agente",
+      "deps": [],
+      "files": [],
+      "cost": "R$ 0",
+      "risk": "",
+      "metric": "",
+      "why": "Selo quando um projeto lança versão ou faz aniversário. Só cosmético, depois das edições.",
+      "player": "—",
+      "solution": "Preservada, sem compromisso.",
+      "tests": "—",
+      "acceptance": [
+        "Só sai da gaveta com evidência de uso"
+      ]
+    },
+    {
+      "id": "GG-LAB-006",
+      "phase": "F11",
+      "priority": "ICEBOX",
+      "status": "IDEA",
+      "type": "idea",
+      "size": "G",
+      "horizon": "longo",
+      "order": null,
+      "title": "Postura com dívida técnica antes da luta",
+      "owner": "agente",
+      "deps": [],
+      "files": [],
+      "cost": "R$ 0",
+      "risk": "",
+      "metric": "",
+      "why": "Testada em simulação: uma postura domina ou a escolha não muda nada. A dívida entra no Hackathon, entre fases.",
+      "player": "—",
+      "solution": "Preservada, sem compromisso.",
+      "tests": "—",
+      "acceptance": [
+        "Só sai da gaveta com evidência de uso"
+      ]
+    },
+    {
+      "id": "GG-LAB-007",
+      "phase": "F11",
+      "priority": "ICEBOX",
+      "status": "IDEA",
+      "type": "idea",
+      "size": "G",
+      "horizon": "longo",
+      "order": null,
+      "title": "Aplicativo nas lojas",
+      "owner": "agente",
+      "deps": [],
+      "files": [],
+      "cost": "R$ 0",
+      "risk": "",
+      "metric": "",
+      "why": "A versão instalável da web basta e evita regras de loja.",
+      "player": "—",
+      "solution": "Preservada, sem compromisso.",
+      "tests": "—",
+      "acceptance": [
+        "Só sai da gaveta com evidência de uso"
+      ]
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D-01",
+      "topic": "Nome público",
+      "options": "Manter com risco, pedir permissão ou trocar antes de divulgar",
+      "recommendation": "Escolher um nome novo antes do soft launch",
+      "status": "PENDENTE",
+      "answer": null
+    },
+    {
+      "id": "D-02",
+      "topic": "Missões por atividade no GitHub",
+      "options": "Remover, trocar ou manter",
+      "recommendation": "Trocar por missões dentro do jogo",
+      "status": "PENDENTE",
+      "answer": null
+    },
+    {
+      "id": "D-03",
+      "topic": "Prêmio automático de Sprint, Liga e temporada",
+      "options": "Automático ou por resgate",
+      "recommendation": "Guardar 7 dias e pagar no resgate",
+      "status": "PENDENTE",
+      "answer": null
+    },
+    {
+      "id": "D-04",
+      "topic": "Mecânica central",
+      "options": "Repo do Dia, Hackathon, Liga Dev ou coleção",
+      "recommendation": "Repo do Dia, com o Hackathon como expansão",
+      "status": "APROVADA",
+      "answer": "Repo do Dia (dono, 23/12/2026)"
+    },
+    {
+      "id": "D-05",
+      "topic": "Sistemas sem uso",
+      "options": "Remover, esconder por progresso ou manter",
+      "recommendation": "Esconder sem apagar dados: Forja, Ranked e Torre por progresso; Liga Dev, trocas, presentes e Sprints até haver população",
+      "status": "PENDENTE",
+      "answer": null
+    },
+    {
+      "id": "D-06",
+      "topic": "Portão do soft launch",
+      "options": "Qual resultado manda seguir, iterar ou parar",
+      "recommendation": "Seguir com D1 ≥ 20% e D7 ≥ 6%; iterar uma vez se D1 ficar entre 10 e 20% ou se D7 ficar abaixo de 6%; com D1 abaixo de 10%, parar de adicionar recursos",
+      "status": "PENDENTE",
+      "answer": null
+    },
+    {
+      "id": "D-07",
+      "topic": "Mostrar o time do rival",
+      "options": "Mostrar tudo, só linguagens ou manter secreto",
+      "recommendation": "Mostrar linguagens, raridade e ordem",
+      "status": "PENDENTE",
+      "answer": null
+    },
+    {
+      "id": "D-08",
+      "topic": "Lealdade e treino no Ranked",
+      "options": "Manter, reduzir ou desligar",
+      "recommendation": "Lealdade desligada no Ranked, treino contando até o nível 2 e lealdade limitada a +5% fora dele",
+      "status": "PENDENTE",
+      "answer": null
+    },
+    {
+      "id": "D-09",
+      "topic": "Cadastro por e-mail e senha",
+      "options": "Criar recuperação ou pausar cadastro novo",
+      "recommendation": "Pausar cadastro novo e manter quem já usa",
+      "status": "PENDENTE",
+      "answer": null
+    },
+    {
+      "id": "D-10",
+      "topic": "Limites da monetização",
+      "options": "O que nunca será vendido",
+      "recommendation": "Nunca vender packs, BITS, sorte ou itens com devs",
+      "status": "PENDENTE",
+      "answer": null
+    },
+    {
+      "id": "D-11",
+      "topic": "Repositório público",
+      "options": "Continuar público, sem licença, ou fechar",
+      "recommendation": "Continuar público com licença escolhida e documentos sensíveis fora do git",
+      "status": "PENDENTE",
+      "answer": null
+    }
+  ]
+}
