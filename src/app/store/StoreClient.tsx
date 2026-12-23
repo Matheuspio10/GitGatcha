@@ -317,16 +317,12 @@ export default function StoreClient({
   missionsResetInMs,
   weeklyResetInMs,
   canRerollMission,
-  githubConnected,
-  profileHref,
   leagueInvite,
 }: { 
   userCurrency: number;
   initialMissions: MissionInfo[];
   weeklyResetInMs: number;
   canRerollMission: boolean;
-  githubConnected: boolean;
-  profileHref: string;
   /** The Dev League card for players with no lineup (null: nothing to show) */
   leagueInvite?: { roundId: string; startsAt: string; players: number } | null;
   /**
@@ -766,9 +762,7 @@ export default function StoreClient({
         <MissionsPanel
           missions={initialMissions}
           canReroll={canRerollMission}
-          githubConnected={githubConnected}
           weeklyResetInMs={weeklyResetInMs}
-          profileHref={profileHref}
         />
       </section>
     </div>

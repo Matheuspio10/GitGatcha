@@ -200,7 +200,7 @@ model UserMission {
   missionId String
   progress  Int      @default(0)
   completed Boolean  @default(false)
-  // "daily" (3 a day), "weekly" (2 a week) or "dev" (1 a day of real GitHub activity)
+  // "daily" (3 a day), "weekly" (2 a week) or "dev" (1 team mission a day)
   period    String   @default("daily")
   createdAt DateTime @default(now())
 

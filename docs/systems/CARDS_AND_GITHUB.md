@@ -77,7 +77,6 @@ As chamadas ficam em `src/lib/githubService.ts`. As consultas GraphQL são monta
 | `GET /users/{login}` | Perfil da carta | geral |
 | `GET /users/{login}/repos` | Estrelas, forks e linguagens, em até 3 páginas de 100 | geral |
 | `GET /user` | Confirmar quem é o dono do token | geral, token do jogador |
-| `GET /users/{login}/events/public` | Missão de dev, que sai com [GG-GITHUB-001](../GIT_GACHA_MASTER_ROADMAP.md#gg-github-001) | geral, token do jogador |
 | GraphQL, membros de organização | Pool do pack Big Tech | GraphQL |
 | GraphQL, contribuições | Preço e pontos da Liga Dev, 10 devs por consulta | GraphQL |
 

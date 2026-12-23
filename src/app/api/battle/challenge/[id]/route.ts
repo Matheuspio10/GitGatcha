@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { resolveFriendBattle } from '@/lib/battleService';
-import { advanceMissionProgress } from '@/lib/economyService';
+import { advanceMissionsSafe } from '@/lib/economyService';
+import { battleEvents } from '@/lib/missionUtils';
 import { syncAchievementsSafe } from '@/lib/achievementService';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
@@ -107,16 +108,9 @@ export async function POST(
       throw err;
     }
 
-    // Advance missions for winner (the battle is already resolved: never fail the response here)
-    try {
-      if (result.winnerSide === 'CHALLENGER') {
-        await advanceMissionProgress(battle.challengerId, 'WIN_BATTLE');
-      } else if (result.winnerSide === 'DEFENDER' && battle.defenderId) {
-        await advanceMissionProgress(battle.defenderId, 'WIN_BATTLE');
-      }
-    } catch (err) {
-      console.error('Mission progress error:', err);
-    }
+    // Both fought. The defender is whoever is answering: an open challenge had none when it was loaded
+    await advanceMissionsSafe(battle.challengerId, battleEvents(result.challengerTeam, result.winnerSide === 'CHALLENGER'));
+    await advanceMissionsSafe(userId, battleEvents(dTeamCards, result.winnerSide === 'DEFENDER'));
 
     // Both players may reach achievement tiers; the defender (this request) gets the toasts,
     // the challenger's are paid now and shown on their profile. Never throws.

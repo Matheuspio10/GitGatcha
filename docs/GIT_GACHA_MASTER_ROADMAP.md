@@ -75,7 +75,7 @@ flowchart LR
 | ID | Assunto | Opções | Recomendação | Estado | Resposta |
 | --- | --- | --- | --- | --- | --- |
 | D-01 | Nome público | Manter com risco, pedir permissão ou trocar antes de divulgar | Escolher um nome novo antes do soft launch | PENDENTE | — |
-| D-02 | Missões por atividade no GitHub | Remover, trocar ou manter | Trocar por missões dentro do jogo | PENDENTE | — |
+| D-02 | Missões por atividade no GitHub | Remover, trocar ou manter | Trocar por missões dentro do jogo | APROVADA | Trocar por missões dentro do jogo (23/12/2026) |
 | D-03 | Prêmio automático de Sprint, Liga e temporada | Automático ou por resgate | Guardar 7 dias e pagar no resgate | PENDENTE | — |
 | D-04 | Mecânica central | Repo do Dia, Hackathon, Liga Dev ou coleção | Repo do Dia, com o Hackathon como expansão | APROVADA | Repo do Dia (dono, 23/12/2026) |
 | D-05 | Sistemas sem uso | Remover, esconder por progresso ou manter | Esconder sem apagar dados: Forja, Ranked e Torre por progresso; Liga Dev, trocas, presentes e Sprints até haver população | PENDENTE | — |
@@ -155,15 +155,15 @@ flowchart LR
 
 #### GG-GITHUB-001
 
-**Trocar as missões de atividade no GitHub por missões dentro do jogo** · P0 · READY · feature · tamanho P · Próximos 7 dias · agente · decisão D-02
+**Trocar as missões de atividade no GitHub por missões dentro do jogo** · P0 · TESTING · feature · tamanho P · Próximos 7 dias · agente · decisão D-02
 
 - **Por quê:** O jogo depende da API e do login do GitHub. Prêmio por atividade lá não combina com o espírito da plataforma e pode incomodar mantenedores.
 - **Para o jogador:** Missões que se cumprem jogando, como visitar o projeto de uma carta nova.
-- **Solução:** Substituir DEV_MISSION_POOL por tarefas que não criam conteúdo no GitHub: abrir a história de uma carta, montar time de 3 linguagens, escalar a Liga.
+- **Solução:** Uma missão de time por dia, para todos e sem depender de vencer: lutar 3 batalhas, lutar com 3 linguagens, encarar a Torre ou levar um dev de uma linguagem que a pessoa tem. Ficaram fora a história da carta (a tela não existe) e a Liga (o calendário tornaria a missão impossível em alguns dias).
 - **Alternativa:** Remover sem substituir.
 - **Arquivos:** `src/lib/missionUtils.ts`, `src/lib/economyService.ts`, `src/app/store/MissionsPanel.tsx`
 - **Pronto quando:** Nenhuma recompensa depende de commit, PR, issue, revisão, comentário ou estrela; Wiki e textos atualizados nos dois idiomas.
-- **Testes:** missionUtils.test.ts atualizado.
+- **Testes:** missionUtils.test.ts e dois cenários novos em concurrency-test.ts: paga uma vez só com batalhas ao mesmo tempo, troca a missão antiga aberta e preserva a que já foi paga. Falta uma decisão do dono sobre a Liga Dev, anotada na auditoria privada.
 - **Métrica:** Recompensas por atividade externa: 0.
 - **Risco:** Perda de acesso à plataforma.
 - **Depende de:** — · **Libera:** `GG-GROWTH-004`
@@ -304,11 +304,11 @@ flowchart LR
 
 **O convite sobrevive ao cadastro** · P1 · READY · bug · tamanho P · Próximos 7 dias · agente
 
-- **Por quê:** Desafio por link e convite de liga terminam na Loja, e a vitória de quem aceitou não conta na missão.
+- **Por quê:** Desafio por link e convite de liga terminam na Loja e quem criou não fica sabendo do resultado.
 - **Para o jogador:** Cliquei no desafio do meu amigo e caí no desafio.
 - **Solução:** Levar o destino pelo login e pela escolha do apelido. Quem não tem 3 cartas recebe um time emprestado para responder.
 - **Arquivos:** `src/app/challenge/[id]/page.tsx`, `src/components/SetupProfileModal.tsx`, `src/app/api/battle/challenge/[id]/route.ts`
-- **Pronto quando:** Conta nova criada por um desafio termina no desafio; Quem criou é avisado do resultado; Vitória conta na missão.
+- **Pronto quando:** Conta nova criada por um desafio termina no desafio; Quem criou é avisado do resultado.
 - **Testes:** Fluxo deslogado, conta nova e conta existente.
 - **Métrica:** Desafios por link aceitos.
 - **Depende de:** — · **Libera:** —

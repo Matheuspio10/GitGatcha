@@ -112,6 +112,11 @@ export function lineupError(
   return null;
 }
 
+/** The lineups that may be repeated next round: a player who connected GitHub since can't keep fielding themself (L6). */
+export function withoutOwnCard<T extends { userId: string; cardIds: string[] }>(lineups: readonly T[], own: readonly { userId: string; cardId: string }[]): T[] {
+  return lineups.filter(l => !own.some(o => o.userId === l.userId && l.cardIds.includes(o.cardId)));
+}
+
 export function lineupCost(cardIds: string[], prices: ReadonlyMap<string, number>): number {
   return cardIds.reduce((sum, id) => sum + (prices.get(id) ?? 0), 0);
 }

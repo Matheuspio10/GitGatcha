@@ -113,7 +113,7 @@ Valores e regras no ar, confirmados pelo dono. Mudar qualquer um continua sendo 
 | #40 | Pesos do Ranking Colecionador | Common 1 · Uncommon 2 · Rare 5 · Epic 12 · Legendary 30 | `COLLECTOR_POINTS` (`collectorScore.ts`) |
 | #41 | Troca de fragmento coringa | 3 fragmentos → 1 coringa | `WILDCARD_EXCHANGE_RATE` (`fragments.ts`) |
 | #41 | Repetida que rola Shiny | A carta vira Shiny (outra opção: dar algo extra) | `addCardToUser` (`boosterService.ts`) |
-| #42 | Missões semanais / de dev | 800–1000 / 150–200 BITS | `WEEKLY_MISSION_POOL`, `DEV_MISSION_POOL` (`missionUtils.ts`) |
+| #42 | Missões semanais / de time | 800–1000 / 150–200 BITS | `WEEKLY_MISSION_POOL`, `TEAM_MISSION_POOL` (`missionUtils.ts`) |
 | #42 | Troca de missão diária | 1 por dia | `rerollDailyMission` (`economyService.ts`) |
 | #42 | Botão de resgatar missões | Não feito: missões pagam sozinhas ao completar | — |
 | #44 | Faixas dos elos | Silver 1050 · Gold 1150 · Platinum 1300 · Diamond 1450 | `RANK_TIERS` (`ranks.ts`) |

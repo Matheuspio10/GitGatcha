@@ -131,7 +131,7 @@ A ordem de entrega importa: a fase F2 melhora o caminho atual sem esperar decis�
 
 ## 4. Um sistema por vez
 
-Hoje quase tudo está aberto no minuto zero. Só presentes, trocas, Só Legendary e a missão de dev têm bloqueio. A proposta é **esconder sem apagar dados** (D-05), em dois grupos: uns aparecem por progresso; Liga Dev, ligas privadas, trocas, presentes e Sprints ficam fora do menu até haver população.
+Hoje quase tudo está aberto no minuto zero. Só presentes, trocas e Só Legendary têm bloqueio. A proposta é **esconder sem apagar dados** (D-05), em dois grupos: uns aparecem por progresso; Liga Dev, ligas privadas, trocas, presentes e Sprints ficam fora do menu até haver população.
 
 | Sistema | Quando aparece | Observação |
 |---|---|---|

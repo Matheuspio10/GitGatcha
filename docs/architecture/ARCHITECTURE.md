@@ -122,7 +122,7 @@ Comandos SQL contados com um cliente Prisma simulado, incluindo abertura e fecha
 
 | Ação | Comandos SQL | Transações | Observação |
 |---|---:|---:|---|
-| **Abrir um pack** | **144 a 169** | **19 a 24** | 68 comandos são só das missões |
+| **Abrir um pack** | **144 a 169** | **19 a 24** | 68 comandos eram só das missões. Desde 23/12/2026 elas avançam num lote só. Medir de novo |
 | Batalha Ranked | 68 | 7 | O log inteiro volta do banco sem precisar |
 | Batalha contra o computador | 45 | 5 | Idem |
 | Estado da Liga Dev | 18 | 0 | Devolve o mercado inteiro: 192 KB com 740 cartas |
@@ -132,7 +132,7 @@ Comandos SQL contados com um cliente Prisma simulado, incluindo abertura e fecha
 | Imagem da carta para redes sociais | 4 | 0 | De 0,3 a 0,6 s de CPU medidos em máquina local, sem cache |
 | Aba Histórico | cerca de 8 | 0 | Até 0,9 MB: vem o log de 20 batalhas |
 
-**Meta da GG-CORE-002:** abrir um pack com até 40 comandos. O caminho mais curto é avançar as missões em um lote só.
+**Meta da GG-CORE-002:** abrir um pack com até 40 comandos. O primeiro passo, avançar as missões em um lote só, está feito. Falta medir de novo.
 
 ### Consultas de fundo
 

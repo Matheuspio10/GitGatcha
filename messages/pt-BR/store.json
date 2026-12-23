@@ -90,18 +90,11 @@
     "todaySwap": "Hoje · você pode trocar uma missão",
     "thisWeek": "Esta semana",
     "newOnesIn": "· novas em {time}",
-    "dev": "Missão dev",
     "swapTitle": "Trocar esta missão (uma vez por dia)",
     "swapLabel": "Trocar esta missão",
-    "checking": "Verificando…",
-    "checkGithub": "Verificar GitHub",
-    "devHelp": "Faça na sua conta real do GitHub (só atividade pública conta) e depois toque em Verificar GitHub. Renova à meia-noite UTC.",
-    "devEmpty": "Sua missão dev aparece aqui.",
-    "connect": "Conecte sua conta do GitHub para ganhar uma missão dev diária (dar push num commit, abrir um PR, revisar…) que paga BITS. <link>Conecte no seu perfil</link>.",
     "newMission": "Nova missão: {description}",
-    "githubReward": "+{reward} BITS pela sua atividade no GitHub!",
-    "notYet": "Ainda não apareceu no GitHub. Só atividade pública conta e pode levar alguns minutos para aparecer.",
-    "notYetLogin": "Ainda não apareceu no GitHub para @{login}. Só atividade pública conta e pode levar alguns minutos para aparecer.",
-    "error": "Algo deu errado"
+    "error": "Algo deu errado",
+    "team": "Missão de time",
+    "teamHelp": "Uma por dia, para cumprir lutando. Vale em qualquer liga, na Torre e em desafios, ganhando ou perdendo. Renova à meia-noite UTC."
   }
 }

@@ -4,7 +4,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { withUserLock, asArray } from '@/lib/userLock';
 import { openBoosterPack, refillBoosterReserve, EmptyPackError } from '@/lib/boosterService';
-import { advanceMissionProgress } from '@/lib/economyService';
+import { advanceMissionsSafe } from '@/lib/economyService';
 import { grantXP, InventoryItem, XP_AMOUNTS } from '@/lib/xpService';
 import { syncAchievementsSafe } from '@/lib/achievementService';
 import { apiError, readBody } from '@/lib/apiResponse';
@@ -63,16 +63,13 @@ export async function POST(req: Request) {
     // Grant XP for opening a booster
     const xpResult = await grantXP(userId, XP_AMOUNTS.OPEN_BOOSTER);
 
-    // Missions are awaited: on serverless, work left running after the response can be killed
-    try {
-      await advanceMissionProgress(userId, 'OPEN_BOOSTER');
-      for (const c of newCards) {
-        await advanceMissionProgress(userId, 'COLLECT_RARITY', c.rarity);
-        await advanceMissionProgress(userId, 'COLLECT_LANGUAGE', c.primaryLanguage || 'Unknown');
-      }
-    } catch (err) {
-      console.error('Mission progress error:', err);
-    }
+    await advanceMissionsSafe(userId, [
+      { type: 'OPEN_BOOSTER' },
+      ...newCards.flatMap(c => [
+        { type: 'COLLECT_RARITY', value: c.rarity } as const,
+        { type: 'COLLECT_LANGUAGE', value: c.primaryLanguage || 'Unknown' } as const,
+      ]),
+    ]);
 
     // New cards (and the XP) can reach achievement tiers; pays them once, never throws
     const achievementsUnlocked = await syncAchievementsSafe(userId);

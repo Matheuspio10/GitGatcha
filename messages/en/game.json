@@ -17,7 +17,11 @@
       "PullRequestEvent_opened": "Open a pull request today",
       "IssuesEvent_opened": "Open an issue today",
       "PullRequestReviewEvent": "Review a pull request today",
-      "IssueCommentEvent": "Comment on an issue or pull request today"
+      "IssueCommentEvent": "Comment on an issue or pull request today",
+      "FIGHT": "{count, plural, one {Fight a battle, win or lose} other {Fight # battles, win or lose}}",
+      "FIGHT_MIXED": "{count, plural, one {Fight with 3 different languages in your team} other {Fight # times with 3 different languages in your team}}",
+      "FIGHT_TOWER": "{count, plural, one {Take on a Tower floor, win or lose} other {Take on the Tower # times, win or lose}}",
+      "FIGHT_LANGUAGE": "{count, plural, one {{language, select, HTML {Bring an HTML dev to a battle} other {Bring a {language} dev to a battle}}} other {{language, select, HTML {Bring an HTML dev to # battles} other {Bring a {language} dev to # battles}}}}"
     }
   },
   "onboardingSteps": {
@@ -49,7 +53,7 @@
     },
     "missions": {
       "title": "Missions",
-      "text": "{daily} new missions every day (swap one if you don't like it), {weekly} bigger ones every week, and a dev mission for real GitHub activity once you connect GitHub."
+      "text": "{daily} new missions every day (swap one if you don't like it), {weekly} bigger ones every week, and a team mission every day that counts even when you lose."
     },
     "battles": {
       "title": "Battles",

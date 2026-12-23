@@ -129,11 +129,7 @@
     "notFound": "Mission not found",
     "alreadyDone": "This mission is already done",
     "noSwapOption": "No other mission to swap to",
-    "swapFailed": "Could not swap the mission",
-    "connectGitHub": "Connect your GitHub account to get dev missions",
-    "githubReconnect": "GitHub no longer accepts your connection. Reconnect it in your profile.",
-    "githubBusy": "GitHub is busy right now. Try again in a minute.",
-    "checkFailed": "Could not check GitHub"
+    "swapFailed": "Could not swap the mission"
   },
   "rewards": {
     "claimFailed": "Failed to claim rewards"

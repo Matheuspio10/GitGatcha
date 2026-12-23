@@ -21,6 +21,7 @@ import {
   roundIdOf,
   roundStartOf,
   scoreActivity,
+  withoutOwnCard,
 } from './league';
 
 const idle = { commits: 0, pullRequests: 0, reviews: 0, issues: 0, activeDays: 0 };
@@ -123,4 +124,10 @@ test('league tables: by this round or overall, ties share the place, no lineup g
   assert.deepStrictEqual(overall.map(r => [r.userId, r.position]), [['b', 1], ['a', 2], ['c', 2], ['d', 4]]);
   const round = rankGroup(rows, 'round');
   assert.deepStrictEqual(round.map(r => [r.userId, r.position]), [['c', 1], ['a', 2], ['d', 3], ['b', 4]]);
+});
+
+test('a repeated lineup leaves out who fields their own card, and only them', () => {
+  const lineups = [{ userId: 'a', cardIds: ['x', 'y'] }, { userId: 'b', cardIds: ['x', 'z'] }, { userId: 'c', cardIds: ['z'] }];
+  assert.deepStrictEqual(withoutOwnCard(lineups, [{ userId: 'a', cardId: 'x' }, { userId: 'b', cardId: 'q' }]).map(l => l.userId), ['b', 'c']);
+  assert.deepStrictEqual(withoutOwnCard(lineups, []), lineups);
 });

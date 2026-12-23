@@ -90,18 +90,11 @@
     "todaySwap": "Today · you can swap one mission",
     "thisWeek": "This week",
     "newOnesIn": "· new ones in {time}",
-    "dev": "Dev mission",
     "swapTitle": "Swap this mission (once a day)",
     "swapLabel": "Swap this mission",
-    "checking": "Checking…",
-    "checkGithub": "Check GitHub",
-    "devHelp": "Do it on your real GitHub account (public activity only), then press Check GitHub. Resets at midnight UTC.",
-    "devEmpty": "Your dev mission shows up here.",
-    "connect": "Connect your GitHub account to get a daily dev mission (push a commit, open a PR, review…) that pays BITS. <link>Connect it in your profile</link>.",
     "newMission": "New mission: {description}",
-    "githubReward": "+{reward} BITS for your GitHub activity!",
-    "notYet": "Not on GitHub yet. Only public activity counts and it can take a few minutes to show up.",
-    "notYetLogin": "Not on GitHub yet for @{login}. Only public activity counts and it can take a few minutes to show up.",
-    "error": "Something went wrong"
+    "error": "Something went wrong",
+    "team": "Team mission",
+    "teamHelp": "One a day, done by battling. Any league, the Tower and challenges count, win or lose. Resets at midnight UTC."
   }
 }
