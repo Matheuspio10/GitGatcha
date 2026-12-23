@@ -11,6 +11,8 @@ const KEY = 'gitgacha:daily-repo-lab';
 const EMPTY: Progress = {};
 const listeners = new Set<() => void>();
 let current: Progress | null = null;
+/** False once the browser refuses to save: from then on the memory is the only copy. */
+let stored = true;
 
 /** Null when the storage is blocked or damaged: the game goes on without saving. */
 function readStorage(): Progress | null {
@@ -24,17 +26,17 @@ function readStorage(): Progress | null {
   }
 }
 
-const read = (): Progress => (current ??= readStorage() ?? {});
+export const currentProgress = (): Progress => (current ??= readStorage() ?? {});
 
 function write(next: Progress) {
   current = next;
-  try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* storage blocked */ }
+  try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { stored = false; }
   listeners.forEach(l => l());
 }
 
 export function saveAttempt(id: string, lineup: number[]) {
-  current = readStorage() ?? current; // another tab may have played since
-  const all = read();
+  if (stored) current = readStorage() ?? current; // another tab may have played since
+  const all = currentProgress();
   write({ ...all, [id]: [...(all[id] ?? []), lineup].slice(0, MAX_ATTEMPTS) });
 }
 export const clearProgress = () => write({});
@@ -43,5 +45,5 @@ const subscribe = (l: () => void) => { listeners.add(l); return () => { listener
 
 /** Empty on the server render, the saved attempts once hydrated. */
 export function useProgress(): Progress {
-  return useSyncExternalStore(subscribe, read, () => EMPTY);
+  return useSyncExternalStore(subscribe, currentProgress, () => EMPTY);
 }

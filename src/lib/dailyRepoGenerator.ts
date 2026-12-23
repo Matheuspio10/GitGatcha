@@ -132,9 +132,11 @@ export function guesses(challenge: Matchup & Pick<DailyRepoChallenge, 'cost'>, t
 export const readability = (list: ReturnType<typeof guesses>): number => list.filter(g => g.guess.wins === g.won).length / list.length;
 
 /** Teams that looked safe (or hopeless) by this many points of HP and did the opposite: they would feel like cheating. */
-export const SURPRISE_MARGIN = { 1: 12, 2: 5 } as const;
+export const SURPRISE_MARGIN = { 1: 6, 2: 5 } as const;
+/** A winning team the numbers rule out is worse: a good player would never try it. */
+const HIDDEN_WIN_MARGIN = 3;
 export const surprises = (list: ReturnType<typeof guesses>, twist: TwistKey) =>
-  list.filter(g => g.guess.wins !== g.won && g.guess.margin > SURPRISE_MARGIN[LOOK_AHEAD[twist]]);
+  list.filter(g => g.guess.wins !== g.won && g.guess.margin > (g.won ? HIDDEN_WIN_MARGIN : SURPRISE_MARGIN[LOOK_AHEAD[twist]]));
 
 const MIN_READABILITY = 0.95;
 /** HP (%) the best solution keeps at the end, at least. */
@@ -203,6 +205,8 @@ export function drawOffer(pool: readonly OfferedDev[], size: number, rng: Rng): 
   return offer;
 }
 
+/** Good offers to choose from; the search stops there. */
+const ENOUGH = 40;
 /** Swaps without improvement before the search starts over from a new offer. */
 const PATIENCE = 80;
 
@@ -218,7 +222,7 @@ export function searchOffers(base: Omit<Matchup, 'offer'>, pool: readonly Offere
   let current = drawOffer(steady, target.offerSize, rng);
   let penalty = Infinity;
   let stuck = 0;
-  for (let i = 0; i < steps; i++) {
+  for (let i = 0; i < steps && found.length < ENOUGH; i++) {
     const slot = Math.floor(rng() * target.offerSize);
     const swapped = current.map((d, j) => (j === slot ? steady[Math.floor(rng() * steady.length)] : d));
     if (!languagesAreDistinct(swapped)) continue;
@@ -254,7 +258,7 @@ export function problemsOf(c: DailyRepoChallenge, target: Target): string[] {
 export const DAYS: { repo: string; slug: string; seed: number; target: Target }[] = [
   { repo: 'jekyll/jekyll', slug: 'jekyll', seed: 101, target: { twist: 'match', offerSize: 4, winners: { min: 1, max: 6 }, obviousWins: true } },
   { repo: 'curl/curl', slug: 'curl', seed: 202, target: { twist: 'wall', offerSize: 6, winners: { min: 6, max: 24 }, obviousWins: false } },
-  { repo: 'mastodon/mastodon', slug: 'mastodon', seed: 303, target: { twist: 'save', offerSize: 6, winners: { min: 4, max: 16 }, obviousWins: false } },
-  { repo: 'BrasilAPI/BrasilAPI', slug: 'brasilapi', seed: 404, target: { twist: 'star', offerSize: 6, winners: { min: 4, max: 12 }, obviousWins: false } },
-  { repo: 'rust-lang/rust', slug: 'rust', seed: 505, target: { twist: 'finale', offerSize: 6, winners: { min: 2, max: 10 }, obviousWins: false } },
+  { repo: 'moby/moby', slug: 'moby', seed: 303, target: { twist: 'save', offerSize: 6, winners: { min: 4, max: 16 }, obviousWins: false } },
+  { repo: 'rust-lang/rust', slug: 'rust', seed: 404, target: { twist: 'finale', offerSize: 6, winners: { min: 2, max: 8 }, obviousWins: false } },
+  { repo: 'BrasilAPI/BrasilAPI', slug: 'brasilapi', seed: 505, target: { twist: 'star', offerSize: 6, winners: { min: 3, max: 8 }, obviousWins: false } },
 ];

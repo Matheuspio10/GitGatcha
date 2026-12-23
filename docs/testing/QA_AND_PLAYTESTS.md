@@ -85,9 +85,10 @@
 | Regra | Guarda | Estado |
 |---|---|---|
 | A mesma escalação dá o mesmo resultado para todos no dia | `src/lib/dailyRepo.test.ts` | Existe |
-| Todo desafio publicado tem de 3 a 25% de escalações vencedoras | `src/lib/dailyRepo.test.ts` | Existe |
+| Em todo desafio publicado a ideia do dia é verdade e os times óbvios perdem, menos no primeiro | `src/lib/dailyRepo.test.ts` | Existe |
 | A grade compartilhada não revela a escalação | `src/lib/dailyRepo.test.ts` | Existe |
-| A frase de causa é verdadeira nas 336 escalações de cada desafio | `src/lib/dailyRepo.test.ts` | Existe |
+| O número da tela bate com a próxima luta, em todos os times | `src/lib/dailyRepo.test.ts` | Existe |
+| A frase do resultado é verdadeira em todos os times | `src/lib/dailyRepo.test.ts` | Existe |
 | O arquivo público de desafios não tem nome, login ou foto de dev | `src/lib/dailyRepo.test.ts` | Existe |
 | Mudou o motor, o estoque é gerado de novo | Teste da versão do motor | **Falta** (GG-PVE-002) |
 
@@ -117,7 +118,7 @@ Itens de integridade sensíveis ficam no documento privado local e entram pela G
 
 **O que acrescentar, nesta ordem:**
 
-1. **Gerador e filtro do Repo do Dia** (GG-PVE-001). **Feito:** `node --import tsx scripts/daily-repo.ts` testa as 336 escalações de cada desafio, conta quantas vencem e confere se os três maiores números perdem.
+1. **Gerador e filtro do Repo do Dia** (GG-PVE-001). **Feito:** `node --import tsx scripts/daily-repo.ts` testa todos os times de cada desafio, conta quantos vencem e confere a ideia do dia, os times óbvios e os números da tela.
 2. **Curva do jogador novo** (GG-BATTLE-001). Hoje, o melhor trio do pack inicial vence de 36 a 38%. Com as cartas de visitante, 57%. São simulações.
 3. **Efeito de cada passiva e sinergia** (GG-BATTLE-006). Mesmo time com e sem o efeito.
 4. **Estratégias comparadas** (GG-SYNERGY-001). Ao acaso, maiores números e time montado para o rival.
@@ -143,7 +144,7 @@ Todo simulador usa semente fixa, imprime a margem de erro e diz com que mistura 
 
 - [ ] Protótipo da GG-PVE-001 no ar, com 5 desafios jogáveis no celular.
 - [ ] GG-UI-001, GG-UI-002 e GG-UI-003 prontas. Sem elas, o teste só confirma defeitos conhecidos.
-- [x] Nos 5 desafios, escolher só os maiores números perde, em qualquer ordem.
+- [x] Do segundo desafio em diante, os times óbvios perdem.
 - [x] A ordem dos desafios é a mesma para todos, e o primeiro é o mais fácil.
 - [ ] O ambiente é de desenvolvimento, não o site publicado. Assim o teste não entra nas métricas.
 - [ ] A reserva do pack de visitante está cheia. Com ela vazia, o pack levou 34 s no ambiente local.
@@ -224,7 +225,7 @@ Quando a tela pedir conta, entregar a conta de teste.
 | Momento | Anotar |
 |---|---|
 | Primeiros 30 s | O que toca primeiro. Se entende que os devs são emprestados e que a ordem importa |
-| Escolha | Se olha o rival antes de escolher. Se pega só os maiores números |
+| Escolha | Se lê a frase do desafio. Se compara os números das fases ou toca sem olhar |
 | Entre tentativas | Se muda a escalação por um motivo ou no chute |
 | Resultado | A reação: alívio, risada, irritação, indiferença |
 | Depois do resultado | **Se busca o próximo desafio sozinha** |

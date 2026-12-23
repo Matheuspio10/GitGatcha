@@ -7,7 +7,7 @@
 | **No ar** | git-gacha.vercel.app, na PR #80 (23/12/2026) |
 | **Fase** | F0 concluída. Em andamento: **F1**, com o protótipo do Repo do Dia adiantado (D-13) |
 | **Jogadores** | 20 contas de março. 1 conta com ação voluntária desde outubro. 0 cadastros novos |
-| **Testes** | 299 passam. Tipos e lint limpos |
+| **Testes** | 302 passam. Tipos e lint limpos |
 | **Prazo mais próximo** | **21/02/2027:** sem commits novos, o GitHub pode desativar o backup agendado |
 
 ## O que estamos tentando provar
@@ -16,7 +16,7 @@ Que alguém volta no dia seguinte por vontade própria. A aposta é o [Repo do D
 
 ## Próximas cinco tarefas
 
-1. **GG-PVE-001:** protótipo do Repo do Dia. **Pronto em `/lab/daily-repo`:** falta o dono jogar e dizer se tem graça.
+1. **GG-PVE-001:** protótipo do Repo do Dia. **Segunda versão em `/lab/daily-repo`:** refeita depois que o dono jogou a primeira. Falta ele jogar esta.
 2. **GG-INFRA-001:** aviso de falha do backup e uma restauração de teste.
 3. **GG-GITHUB-001:** trocar as missões de atividade no GitHub.
 4. **GG-ADMIN-001:** aviso quando algo quebra.

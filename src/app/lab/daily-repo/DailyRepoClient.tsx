@@ -12,7 +12,7 @@ import {
   type Attempt, type DailyRepoChallenge, type Standing,
 } from '@/lib/dailyRepo';
 import type { DevFace } from '@/lib/dailyRepoDevs';
-import { anonymousAvatar, CostTable, PhaseBars, Stage, WhoDidWhat, WhyNumbers, type ShownDev } from './parts';
+import { anonymousAvatar, costLabel, CostTable, PhaseBars, Stage, WhoDidWhat, WhyNumbers, type ShownDev } from './parts';
 import { clearProgress, saveAttempt, useProgress } from './progress';
 
 const BattleReplay = dynamic(() => import('@/components/BattleReplay').then(m => m.BattleReplay), { ssr: false });
@@ -65,7 +65,7 @@ function HowItWorks({ open }: { open: boolean }) {
     <details key={String(open)} open={open} className="my-4 rounded-xl border border-slate-800 bg-slate-900/60 px-3">
       <summary className="min-h-11 cursor-pointer py-3 text-sm font-bold text-white">{t('title')}</summary>
       <ul className="space-y-1.5 pb-3 text-[14px] leading-snug text-slate-200">
-        {(['cost', 'carry', 'over', 'last'] as const).map(k => (
+        {(['cost', 'carry', 'over', 'about', 'last'] as const).map(k => (
           <li key={k} className="flex gap-2"><span aria-hidden className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-commit" />{t(k)}</li>
         ))}
       </ul>
@@ -328,8 +328,9 @@ function PlanLine({ challenge, devs, picks, known, plan }: {
 }) {
   const t = useTranslations('dailyRepo.plan');
   const name = (place: number) => devs[picks[place]].name;
-  const what = PHASES.map((_, i) => i).filter(i => i >= plan.phase)
-    .map(i => (i === plan.phase && plan.left < 100 ? t('part', { left: plan.left, n: i + 1 }) : t('whole', { n: i + 1 }))).join(t('and'));
+  const still = PHASES.map((_, i) => i).filter(i => i >= plan.phase)
+    .map(i => (i === plan.phase && plan.left < 100 ? t('part', { left: plan.left, n: i + 1 }) : t('whole', { n: i + 1 })));
+  const what = [still.slice(0, -1).join(', '), still[still.length - 1]].filter(Boolean).join(t('and'));
 
   let line: string;
   if (picks.length === 0) line = t('first');
@@ -342,7 +343,7 @@ function PlanLine({ challenge, devs, picks, known, plan }: {
   else {
     const bill = costNow(challenge, known, picks[2]).filter((c): c is number => c !== null);
     const total = billOf(bill);
-    line = total > 100 ? t('sumOver', { dev: name(2), total })
+    line = total > 100 ? t('sumOver', { dev: name(2), total: costLabel(total) })
       : bill.length > 1 ? t('sum', { dev: name(2), sum: bill.join(' + '), total }) : t('sumOne', { dev: name(2), total });
   }
   return <p className={clsx('text-[14px] leading-snug text-slate-100', picks.length === 0 ? 'text-center font-bold lg:mt-2 lg:text-left' : 'mt-2 min-h-10')} aria-live="polite">{line}</p>;
@@ -357,7 +358,7 @@ function ResultHead({ attempt, challenge, devs }: { attempt: Attempt; challenge:
   const cause = explain(challenge, attempt);
   const why = cause.key === 'win' ? t(cause.hp >= challenge.best ? 'cause.best' : 'cause.win', { dev: devs[cause.dev].name, hp: cause.hp, best: challenge.best })
     : cause.key === 'draw' ? t('cause.draw')
-      : t(cause.key === 'short' && cause.left === 100 ? 'cause.untouched' : `cause.${cause.key}`, { dev: devs[cause.dev].name, n: cause.phase + 1, left: cause.left, need: cause.need });
+      : t(cause.key === 'short' && cause.left === 100 ? 'cause.untouched' : `cause.${cause.key}`, { dev: devs[cause.dev].name, n: cause.phase + 1, left: cause.left, need: costLabel(cause.need) });
 
   return (
     <section className={clsx('rounded-2xl border p-5 text-center', attempt.won ? 'border-commit/60 bg-commit/10' : 'border-slate-700 bg-slate-900/80')}>

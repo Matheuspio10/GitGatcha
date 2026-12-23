@@ -8,7 +8,7 @@ Você vai fechar a base da fase F1 no Git Gacha, começando por GG-INFRA-001 e d
 ANTES DE COMEÇAR
 Leia AGENTS.md, docs/PROJECT_STATUS.md e as duas tarefas em docs/planning/roadmap.json. Confira a branch
 e se há trabalho de outra sessão na pasta. Se houver, use uma cópia isolada (git worktree).
-Pergunte ao dono se ele já jogou o protótipo em /lab/daily-repo e o que achou. A resposta entra em
+Pergunte ao dono se ele já jogou a segunda versão do protótipo em /lab/daily-repo e o que achou. A resposta entra em
 GG-PVE-001: com graça, a tarefa vira DONE; sem graça, uma rodada de ajuste vem antes desta missão.
 
 OBJETIVO

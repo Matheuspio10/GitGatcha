@@ -10,6 +10,7 @@
     "cost": "The number is how much of their HP a dev spends to beat the phase. Lower is better.",
     "carry": "HP left? They move on to the next phase with what remains.",
     "over": "Over 100%? They fall before the end, and the next one continues from there.",
+    "about": "When a dev takes over half a phase, or gets there tired, the cost can vary a little.",
     "last": "In the first two challenges the page shows almost the whole plan. After that, only the start."
   },
   "challenges": "Challenges",
@@ -30,9 +31,9 @@
       "hint": "whoever starts phase 2 doesn't have to finish it. Leaving little for the next one is enough."
     },
     "save": {
-      "title": "Mind the bait",
-      "text": "One dev beats phase 1 for much less than the rest. Opening with them looks obvious. Is it?",
-      "hint": "no team that opens with them wins. They are needed more later."
+      "title": "The cheapest start",
+      "text": "One dev spends the least on phase 1. Is it worth opening with them?",
+      "hint": "no team that opens with them wins. See where else they are good."
     },
     "star": {
       "title": "One star, two phases",
@@ -76,14 +77,11 @@
     "place": "Number {n} in the team."
   },
   "devUnknown": "Dev {n}",
-  "picked": "#{n}",
   "plan": {
-    "title": "Your plan",
     "first": "Who goes first?",
     "next": "{dev} falls on phase {n}, with {left}% of it left. Who takes over?",
     "nextWhole": "{dev} beats phase {done} and falls. Phase {n} is untouched. Who takes over?",
     "last": "Still up: {what}. Who finishes it?",
-    "ready": "{dev} has to finish: {what}.",
     "part": "{left}% of phase {n}",
     "whole": "all of phase {n}",
     "and": " and ",
@@ -93,10 +91,9 @@
     "clear": "Clear",
     "sum": "{dev} finishes spending {total}% of their HP ({sum}).",
     "sumOne": "{dev} finishes spending {total}% of their HP.",
-    "sumOver": "{dev} would need {total}% of their HP to finish, and only has 100%.",
+    "sumOver": "{dev} would need {total} of their HP to finish, and only has 100%.",
     "yours": "{dev} faces {what}. From here on, the maths is yours. Who finishes?",
     "yoursReady": "{a} and then {b} face {what}. Does it add up?",
-    "took": "{n}. {dev}: {parts}",
     "tookPart": "{pct}% of phase {n}",
     "tookNothing": "didn't get to fight"
   },
@@ -136,9 +133,9 @@
   "cause": {
     "win": "{dev} finished the project with {hp}% of their HP left. The best team for this challenge has {best}% left.",
     "draw": "The last dev and the last phase fell together. A draw goes to the project.",
-    "short": "{left}% of phase {n} was still up. To finish, {dev} needed {need}% HP and only had 100%.",
-    "close": "{left}% of phase {n} was still up. {dev}'s bill was {need}%, right on the limit, and it fell short.",
-    "untouched": "Nobody reached phase {n}. To finish, {dev} needed {need}% HP and only had 100%.",
+    "short": "{left}% of phase {n} was still up. To finish, {dev} needed {need} HP and only had 100%.",
+    "close": "{left}% of phase {n} was still up. {dev}'s bill was {need}, right on the limit, and it fell short.",
+    "untouched": "Nobody reached phase {n}. To finish, {dev} needed {need} HP and only had 100%.",
     "best": "{dev} finished the project with {hp}% of their HP left. There is no better team for this challenge."
   },
   "why": {
@@ -165,9 +162,9 @@
       "name": "curl",
       "story": "Moves data across the internet from a single command. Released in 1998 by Daniel Stenberg, it now runs inside cars, TVs, phones and game consoles."
     },
-    "mastodon": {
-      "name": "Mastodon",
-      "story": "A social network without a single owner: thousands of independent servers talk to each other. Anyone can run their own."
+    "moby": {
+      "name": "Moby",
+      "story": "The open project created by Docker to work with containers, which carry a program along with everything it needs to run. It is written in Go."
     },
     "rust": {
       "name": "Rust",

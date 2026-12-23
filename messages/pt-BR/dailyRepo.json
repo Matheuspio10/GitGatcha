@@ -10,6 +10,7 @@
     "cost": "O número é quanto da vida o dev gasta para vencer a fase. Menor é melhor.",
     "carry": "Sobrou vida? Ele segue para a próxima fase com o que sobrou.",
     "over": "Passou de 100%? Ele cai antes do fim, e o próximo continua de onde ele parou.",
+    "about": "Quando um dev pega uma fase pela metade ou chega cansado, o gasto pode variar um pouco.",
     "last": "Nos dois primeiros desafios a tela mostra o plano quase inteiro. Depois, só o começo."
   },
   "challenges": "Desafios",
@@ -30,9 +31,9 @@
       "hint": "quem começa a fase 2 não precisa terminar. Basta deixar pouco para o próximo."
     },
     "save": {
-      "title": "Cuidado com a isca",
-      "text": "Um dev vence a fase 1 gastando bem menos que os outros. Parece óbvio começar com ele. Será?",
-      "hint": "nenhum time que começa com ele vence. Ele faz mais falta depois."
+      "title": "O começo mais barato",
+      "text": "Um dev é o que menos gasta na fase 1. Vale começar com ele?",
+      "hint": "nenhum time que começa com ele vence. Veja onde mais ele é bom."
     },
     "star": {
       "title": "Um craque, duas fases",
@@ -76,14 +77,11 @@
     "place": "{n}º do time."
   },
   "devUnknown": "Dev {n}",
-  "picked": "{n}º",
   "plan": {
-    "title": "Seu plano",
     "first": "Quem entra primeiro?",
     "next": "{dev} cai na fase {n}, e faltam {left}% dela. Quem continua?",
     "nextWhole": "{dev} vence a fase {done} e cai. A fase {n} está inteira. Quem continua?",
     "last": "Falta isto: {what}. Quem fecha?",
-    "ready": "{dev} precisa fechar: {what}.",
     "part": "{left}% da fase {n}",
     "whole": "a fase {n} inteira",
     "and": " e ",
@@ -93,10 +91,9 @@
     "clear": "Limpar",
     "sum": "{dev} fecha gastando {total}% da vida ({sum}).",
     "sumOne": "{dev} fecha gastando {total}% da vida.",
-    "sumOver": "{dev} precisaria de {total}% da vida para fechar, e só tem 100%.",
+    "sumOver": "{dev} precisaria de {total} da vida para fechar, e só tem 100%.",
     "yours": "{dev} encara {what}. Daqui em diante, a conta é sua. Quem fecha?",
     "yoursReady": "{a} e depois {b} encaram {what}. A conta fecha?",
-    "took": "{n}. {dev}: {parts}",
     "tookPart": "{pct}% da fase {n}",
     "tookNothing": "não chegou a lutar"
   },
@@ -136,9 +133,9 @@
   "cause": {
     "win": "{dev} fechou o projeto com {hp}% de vida sobrando. O melhor time deste desafio sobra {best}%.",
     "draw": "O último dev e a última fase caíram juntos. Empate fica com o projeto.",
-    "short": "Faltou {left}% da fase {n}. Para fechar, {dev} precisava de {need}% de vida e só tinha 100%.",
-    "close": "Faltou {left}% da fase {n}. A conta de {dev} dava {need}%, em cima do limite, e não fechou.",
-    "untouched": "Ninguém chegou à fase {n}. Para fechar, {dev} precisava de {need}% de vida e só tinha 100%.",
+    "short": "Faltou {left}% da fase {n}. Para fechar, {dev} precisava de {need} de vida e só tinha 100%.",
+    "close": "Faltou {left}% da fase {n}. A conta de {dev} dava {need}, em cima do limite, e não fechou.",
+    "untouched": "Ninguém chegou à fase {n}. Para fechar, {dev} precisava de {need} de vida e só tinha 100%.",
     "best": "{dev} fechou o projeto com {hp}% de vida sobrando. Não existe time melhor para este desafio."
   },
   "why": {
@@ -165,9 +162,9 @@
       "name": "curl",
       "story": "Transfere dados pela internet a partir de um comando. Lançado em 1998 por Daniel Stenberg, hoje roda dentro de carros, TVs, celulares e videogames."
     },
-    "mastodon": {
-      "name": "Mastodon",
-      "story": "Uma rede social sem dono único: milhares de servidores independentes conversam entre si. Qualquer pessoa pode abrir o seu."
+    "moby": {
+      "name": "Moby",
+      "story": "O projeto aberto criado pela Docker para trabalhar com contêineres, que levam um programa junto com tudo de que ele precisa para rodar. É escrito em Go."
     },
     "rust": {
       "name": "Rust",

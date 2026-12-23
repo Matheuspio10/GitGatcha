@@ -505,11 +505,11 @@ flowchart LR
 
 - **Por quê:** É a hipótese central. Nos 205 desafios bons de 704 simulados, escalar ao acaso vence 12%, pegar os maiores números 65% e casar tipos com o rival 96%.
 - **Para o jogador:** Um quebra-cabeça de 2 minutos com um projeto de verdade.
-- **Solução:** Página fora do menu (/lab/daily-repo), com 5 desafios fixos: 8 devs emprestados, rival de 3 fases à vista, escolher 3 em ordem, 3 tentativas, resultado explicado. Sem banco, sem recompensa.
+- **Solução:** Página fora do menu (/lab/daily-repo), com 5 desafios fixos: 4 a 6 devs emprestados, uma tabela com quanto da vida cada um gasta por fase, uma ideia por desafio, escolher 3 em ordem, 3 tentativas, resultado explicado. Sem banco, sem recompensa.
 - **Alternativa:** Protótipo em papel com cartas impressas.
 - **Arquivos:** `src/lib/battleResolver.ts`, `src/lib/balanceSim.ts`, `src/lib/dailyRepo.ts`, `src/lib/dailyRepoGenerator.ts`, `scripts/daily-repo.ts`, `src/app/lab/daily-repo/`, `docs/experimental/MODES.md`
 - **Pronto quando:** 5 desafios jogáveis no celular em até 3 min cada; Mesma semente dá o mesmo resultado para todos.
-- **Testes:** Filtro automático: de 3 a 25% das escalações vencem e os maiores números perdem em qualquer ordem. Falta o dono jogar e dizer se tem graça.
+- **Testes:** Todos os times de cada desafio: o número da tela bate com a luta, a ideia do desafio é verdade e os times óbvios perdem. O dono jogou a 1ª versão em 23/12/2026 ("parece só escolher 3 e torcer") e ela foi refeita. Falta jogar a 2ª.
 - **Métrica:** Pessoas que pedem o próximo.
 - **Risco:** Ser inteligente e não ser divertido.
 - **Depende de:** — · **Libera:** `GG-QA-001`

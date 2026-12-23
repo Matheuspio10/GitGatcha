@@ -211,3 +211,11 @@ test('the browser keeps every attempt of every challenge', async () => {
   saveAttempt('a', [3, 2, 1]); // a fourth one doesn't count
   assert.equal(saved().a.length, MAX_ATTEMPTS);
 });
+
+test('without a working storage, the attempts are kept in memory', async () => {
+  (globalThis as { localStorage?: unknown }).localStorage = { getItem: () => null, setItem: () => { throw new Error('full'); } };
+  const { clearProgress, currentProgress, saveAttempt } = await import('../app/lab/daily-repo/progress');
+  clearProgress();
+  for (const l of [[0, 1, 2], [1, 2, 3]]) saveAttempt('a', l);
+  assert.deepEqual(currentProgress(), { a: [[0, 1, 2], [1, 2, 3]] });
+});

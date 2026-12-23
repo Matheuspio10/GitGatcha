@@ -43,7 +43,8 @@ const TONE = {
   bad: 'border-rose-400/40 bg-rose-500/10 text-rose-300',
 } as const;
 
-const costLabel = (cost: number) => (cost >= MAX_COST ? `${MAX_COST}%+` : `${cost}%`);
+/** A cost or a sum of them; the plus says it is at least that. */
+export const costLabel = (cost: number) => (cost >= MAX_COST ? `${MAX_COST}%+` : `${cost}%`);
 
 /** Language advantage behind a number: it says why, at a glance. */
 function EdgeIcon({ value }: { value: number }) {
@@ -116,7 +117,7 @@ export function CostTable({ challenge, devs, picks, known, at, onToggle }: {
                   {picked && <span className={clsx('absolute -left-1.5 -top-1.5 grid h-5 w-5 place-items-center rounded-full font-mono text-[12px] font-extrabold text-ink-0', PLACE[place].bg)}>{place + 1}</span>}
                 </span>
                 {costs.map((c, k) => (
-                  <span key={k} className="sm:order-3">
+                  <span key={k} className={clsx('sm:order-3', picked && place < known.length && 'opacity-45')}>
                     {c === null
                       ? <span className="grid h-9 place-items-center text-slate-500"><Check size={16} weight="bold" /></span>
                       : <CostCell cost={c} mult={edge(challenge.offer[i], challenge.rival[k])} />}

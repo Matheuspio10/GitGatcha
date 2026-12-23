@@ -27,7 +27,7 @@ export type PhaseKey = (typeof PHASES)[number];
  * The one idea of each challenge, told to the player before they start. Each is
  * a fact about the costs, checked by the generator and by the tests (dailyRepoGenerator.ts).
  */
-export const TWISTS = ['match', 'wall', 'save', 'star', 'finale'] as const;
+export const TWISTS = ['match', 'wall', 'save', 'finale', 'star'] as const;
 export type TwistKey = (typeof TWISTS)[number];
 
 /**
