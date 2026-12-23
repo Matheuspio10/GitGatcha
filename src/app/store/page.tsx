@@ -12,10 +12,9 @@ export default async function StorePage() {
     redirect('/');
   }
 
-  const [missions, extra, github, league] = await Promise.all([
+  const [missions, extra, league] = await Promise.all([
     getUserMissions(user.id),
     prisma.user.findUnique({ where: { id: user.id }, select: { missionRerollAt: true } }),
-    prisma.account.findFirst({ where: { userId: user.id, provider: 'github' }, select: { id: true } }),
     // The store never fails over the league card
     leagueInvite(user.id).catch(() => null),
   ]);
@@ -28,8 +27,6 @@ export default async function StorePage() {
       missionsResetInMs={nextMissionReset(now).getTime() - now.getTime()}
       weeklyResetInMs={nextWeeklyReset(now).getTime() - now.getTime()}
       canRerollMission={!extra?.missionRerollAt || extra.missionRerollAt.getTime() < utcDayStart(now).getTime()}
-      githubConnected={!!github}
-      profileHref={`/profile/${encodeURIComponent(user.username)}`}
       leagueInvite={league}
     />
   );

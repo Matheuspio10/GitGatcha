@@ -1,11 +1,15 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert';
+import { MESSAGES } from '../i18n/messages';
+import { gameName } from './storedText';
 import {
   MISSION_POOL,
   WEEKLY_MISSION_POOL,
   WEEKLY_MISSION_COUNT,
-  DEV_MISSION_POOL,
-  githubActivityDone,
+  TEAM_MISSION_POOL,
+  battleEvents,
+  pickTeamMission,
+  teamLanguages,
   needsNewSet,
   nextWeeklyReset,
   utcWeekStart,
@@ -105,7 +109,7 @@ describe('pickDailyMissions', () => {
   });
 });
 
-describe('weekly and dev missions', () => {
+describe('weekly and team missions', () => {
   test('weeks start on Monday 00:00 UTC', () => {
     // 2026-10-15 is a Thursday
     assert.strictEqual(utcWeekStart(new Date('2026-10-15T13:00:00Z')).toISOString(), '2026-10-12T00:00:00.000Z');
@@ -121,21 +125,63 @@ describe('weekly and dev missions', () => {
     assert.strictEqual(needsNewSet([new Date('2026-10-11T23:00:00Z')], week), true);
   });
 
-  test('GitHub activity must match the type, the action and today', () => {
-    const today = new Date('2026-10-13T00:00:00Z');
-    const events = [
-      { type: 'PushEvent', created_at: '2026-10-12T22:00:00Z' },
-      { type: 'PullRequestEvent', created_at: '2026-10-13T09:00:00Z', payload: { action: 'closed' } },
-      { type: 'IssuesEvent', created_at: '2026-10-13T10:00:00Z', payload: { action: 'opened' } },
-    ];
-    assert.strictEqual(githubActivityDone(events, 'PushEvent', today), false); // yesterday
-    assert.strictEqual(githubActivityDone(events, 'PullRequestEvent:opened', today), false); // wrong action
-    assert.strictEqual(githubActivityDone(events, 'IssuesEvent:opened', today), true);
-    assert.strictEqual(githubActivityDone(events, null, today), false);
+  const random = (seed: number) => (n: number) => {
+    seed = (seed * 1103515245 + 12345) % 2147483648;
+    return seed % n;
+  };
+
+  test('a team mission is always possible with the cards the player owns, and every kind comes up', () => {
+    for (const owned of [[], ['Python'], ['Haskell', 'Lua'], ['Python', 'Go', 'Haskell'], ['C', 'C++', 'C#', 'Rust']]) for (const towerOpen of [true, false]) {
+      const seen = new Set<string>();
+      for (let seed = 1; seed <= 300; seed++) {
+        const m = pickTeamMission({ languages: owned, towerOpen }, random(seed * 7919));
+        seen.add(m.type);
+        if (m.type === 'FIGHT_LANGUAGE') assert.ok(owned.includes(m.targetValue), `${m.targetValue} with ${owned}`);
+        if (m.type === 'FIGHT_MIXED') assert.ok(owned.length >= 3);
+        if (m.type === 'FIGHT_TOWER') assert.ok(towerOpen, 'nothing left to fight in the Tower this week');
+      }
+      const languageMission = owned.some(l => TEAM_MISSION_POOL.some(m => m.targetValue === l));
+      assert.strictEqual(seen.size, 1 + (towerOpen ? 1 : 0) + (languageMission ? 1 : 0) + (owned.length >= 3 ? 1 : 0), String(owned));
+    }
+  });
+
+  test('what a battle counts for', () => {
+    const team = (...languages: (string | null)[]) => languages.map(primaryLanguage => ({ primaryLanguage }));
+    assert.deepStrictEqual(battleEvents(team('Go', 'Go', null), false), [{ type: 'FIGHT' }, { type: 'FIGHT_LANGUAGE', value: 'Go' }]);
+    assert.deepStrictEqual(battleEvents(team('Go', 'Rust', 'C'), true, true).map(e => e.type),
+      ['FIGHT', 'FIGHT_LANGUAGE', 'FIGHT_LANGUAGE', 'FIGHT_LANGUAGE', 'FIGHT_MIXED', 'FIGHT_TOWER', 'WIN_BATTLE']);
+    // An account without code is not a third language
+    assert.deepStrictEqual(teamLanguages(team('Go', 'Rust', 'Unknown')), ['Go', 'Rust']);
+  });
+
+  test('a team mission counts the battle once, whatever the team', () => {
+    const events = battleEvents([{ primaryLanguage: 'Go' }, { primaryLanguage: 'Go' }, { primaryLanguage: 'Rust' }], true);
+    for (const m of TEAM_MISSION_POOL) {
+      const hits = events.filter(e => e.type === m.type && missionMatchesEvent(m.type, m.targetValue, e.value)).length;
+      assert.strictEqual(hits, m.type === 'FIGHT' || (m.type === 'FIGHT_LANGUAGE' && ['Go', 'Rust'].includes(m.targetValue)) ? 1 : 0, m.description);
+    }
+  });
+
+  test('no mission pays for activity on GitHub', () => {
+    for (const m of [...MISSION_POOL, ...WEEKLY_MISSION_POOL, ...TEAM_MISSION_POOL]) {
+      assert.match(m.type, /^(OPEN_BOOSTER|WIN_BATTLE|COLLECT_RARITY|COLLECT_LANGUAGE|FIGHT|FIGHT_MIXED|FIGHT_TOWER|FIGHT_LANGUAGE)$/);
+      assert.doesNotMatch(m.description, /github|commit|pull request|issue|review|star|fork/i);
+    }
+  });
+
+  test('every mission has its text in both languages, and the retired ones keep theirs for the BITS history', () => {
+    const text = (messages: (typeof MESSAGES)['en'], key: string) => key.split('.').reduce<unknown>((o, k) => (o as Record<string, unknown> | undefined)?.[k], messages.game);
+    const retired = ['PushEvent', 'PullRequestEvent:opened', 'IssuesEvent:opened', 'PullRequestReviewEvent', 'IssueCommentEvent']
+      .map(targetValue => ({ description: 'old', type: 'GITHUB_ACTIVITY', targetValue }));
+    const all = [...MISSION_POOL.map(m => ['daily', m] as const), ...WEEKLY_MISSION_POOL.map(m => ['weekly', m] as const), ...[...TEAM_MISSION_POOL, ...retired].map(m => ['dev', m] as const)];
+    for (const messages of Object.values(MESSAGES)) for (const [period, m] of all) {
+      const ref = gameName.mission(period, m);
+      assert.ok(typeof ref === 'object' && 'key' in ref && typeof text(messages, ref.key) === 'string', m.description + m.targetValue);
+    }
   });
 
   test('every pool mission has a sensible target', () => {
-    for (const m of [...WEEKLY_MISSION_POOL, ...DEV_MISSION_POOL]) {
+    for (const m of [...WEEKLY_MISSION_POOL, ...TEAM_MISSION_POOL]) {
       assert.ok(m.reward > 0 && m.targetValue);
     }
     assert.ok(WEEKLY_MISSION_POOL.length >= WEEKLY_MISSION_COUNT);

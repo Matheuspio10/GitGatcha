@@ -7,34 +7,46 @@ import { getPackById } from './packDefinitions';
 import { DAILY_COOLDOWN_MS, loginCalendarState, nextStreakDay, rewardForDay } from './loginCalendar';
 import {
   DAILY_MISSION_COUNT,
-  DEV_MISSION_POOL,
   MISSION_POOL,
   WEEKLY_MISSION_COUNT,
   WEEKLY_MISSION_POOL,
-  githubActivityDone,
   missionMatchesEvent,
   missionRequiredCount,
   needsNewSet,
   pickDailyMissions,
+  pickTeamMission,
+  RETIRED_MISSION_TYPE,
+  teamLanguages,
   utcDayStart,
   utcWeekStart,
   type MissionDefinition,
+  type MissionEvent,
   type MissionPeriod,
+  type TeamMissionPlayer,
 } from './missionUtils';
-import { fetchPublicEvents, getTokenOwnerLogin } from './githubService';
+import { TOWER_TOP_FLOOR } from './tower';
 import { gameName, storedText, type StoredValue } from './storedText';
 
 export { nextMissionReset, nextWeeklyReset } from './missionUtils';
 
 const userMissionInclude = { mission: true } as const;
 
-type PeriodConfig = { pool: readonly MissionDefinition[]; count: number; start: (now: Date) => Date };
+type PeriodConfig = { pick: (tx: Tx, userId: string, now: Date) => Promise<readonly MissionDefinition[]>; start: (now: Date) => Date };
+
+const random = (n: number) => randomInt(0, n);
+
+/** What the player can do today, so nobody gets a team mission they can't finish. */
+async function teamMissionPlayer(tx: Tx, userId: string, now: Date): Promise<TeamMissionPlayer> {
+  const cards = await tx.card.findMany({ where: { owners: { some: { userId } } }, select: { primaryLanguage: true }, distinct: ['primaryLanguage'] });
+  const run = await tx.towerRun.findUnique({ where: { userId_weekStart: { userId, weekStart: utcWeekStart(now) } }, select: { cleared: true } });
+  return { languages: teamLanguages(cards), towerOpen: (run?.cleared ?? 0) < TOWER_TOP_FLOOR };
+}
 
 /** Each mission period keeps its own set of the player's missions. */
 const PERIODS: Record<MissionPeriod, PeriodConfig> = {
-  daily: { pool: MISSION_POOL, count: DAILY_MISSION_COUNT, start: utcDayStart },
-  weekly: { pool: WEEKLY_MISSION_POOL, count: WEEKLY_MISSION_COUNT, start: utcWeekStart },
-  dev: { pool: DEV_MISSION_POOL, count: 1, start: utcDayStart },
+  daily: { pick: async () => pickDailyMissions(MISSION_POOL, DAILY_MISSION_COUNT, random), start: utcDayStart },
+  weekly: { pick: async () => pickDailyMissions(WEEKLY_MISSION_POOL, WEEKLY_MISSION_COUNT, random), start: utcWeekStart },
+  dev: { pick: async (tx, userId, now) => [pickTeamMission(await teamMissionPlayer(tx, userId, now), random)], start: utcDayStart },
 };
 
 /** Mission rows are shared templates, matched by their full definition. */
@@ -51,37 +63,30 @@ async function missionIdsFor(tx: Tx, defs: readonly MissionDefinition[]): Promis
   return ids;
 }
 
-type HeldMission = { createdAt: Date; period: string };
+type HeldMission = { createdAt: Date; period: string; completed: boolean; mission: { type: string } };
 
-/** Whether any of the player's mission sets is missing or from a previous period. */
-function setsOutdated(held: HeldMission[], hasGithub: boolean, now: Date): boolean {
-  return (Object.keys(PERIODS) as MissionPeriod[]).some(period => {
-    const rows = held.filter(m => m.period === period);
-    if (period === 'dev' && !hasGithub) return rows.length > 0;
-    return needsNewSet(rows.map(m => m.createdAt), PERIODS[period].start(now));
-  });
+/** Whether the player's set of a period is missing, from a previous one, or a mission that no longer exists. */
+function setOutdated(held: readonly HeldMission[], period: MissionPeriod, now: Date): boolean {
+  const rows = held.filter(m => m.period === period);
+  // A GitHub mission already paid today stays on the board until midnight
+  return rows.some(m => m.mission.type === RETIRED_MISSION_TYPE && !m.completed)
+    || needsNewSet(rows.map(m => m.createdAt), PERIODS[period].start(now));
 }
 
+const MISSION_PERIODS = Object.keys(PERIODS) as MissionPeriod[];
+
 /**
- * Makes sure the player holds the current daily, weekly and (with GitHub
- * connected) dev missions, replacing outdated sets with new random ones. Must
- * run under the user lock so two parallel calls can't both assign a set.
+ * Makes sure the player holds the current daily, weekly and team missions,
+ * replacing outdated sets with new random ones. Must run under the user lock so
+ * two parallel calls can't both assign a set.
  */
 async function ensureMissions(tx: Tx, userId: string, now = new Date()) {
   const current = await tx.userMission.findMany({ where: { userId }, include: userMissionInclude });
-  const hasGithub = !!(await tx.account.findFirst({ where: { userId, provider: 'github' }, select: { id: true } }));
-  if (!setsOutdated(current, hasGithub, now)) return current;
+  const outdated = MISSION_PERIODS.filter(period => setOutdated(current, period, now));
+  if (outdated.length === 0) return current;
 
-  for (const period of Object.keys(PERIODS) as MissionPeriod[]) {
-    const rows = current.filter(m => m.period === period);
-    const config = PERIODS[period];
-    if (period === 'dev' && !hasGithub) {
-      if (rows.length) await tx.userMission.deleteMany({ where: { userId, period } });
-      continue;
-    }
-    if (!needsNewSet(rows.map(m => m.createdAt), config.start(now))) continue;
-    const picked = pickDailyMissions(config.pool, config.count, n => randomInt(0, n));
-    const missionIds = await missionIdsFor(tx, picked);
+  for (const period of outdated) {
+    const missionIds = await missionIdsFor(tx, await PERIODS[period].pick(tx, userId, now));
     await tx.userMission.deleteMany({ where: { userId, period } });
     await tx.userMission.createMany({ data: missionIds.map(missionId => ({ userId, missionId, period, createdAt: now })) });
   }
@@ -92,10 +97,9 @@ async function ensureMissions(tx: Tx, userId: string, now = new Date()) {
 export async function getUserMissions(userId: string) {
   const now = new Date();
   let missions = await prisma.userMission.findMany({ where: { userId }, include: userMissionInclude });
-  const hasGithub = !!(await prisma.account.findFirst({ where: { userId, provider: 'github' }, select: { id: true } }));
 
   // Only take the lock when a set must be (re)assigned (first visit of the day or week)
-  if (setsOutdated(missions, hasGithub, now)) {
+  if (MISSION_PERIODS.some(period => setOutdated(missions, period, now))) {
     missions = await withUserLock(userId, tx => ensureMissions(tx, userId, now));
   }
 
@@ -106,24 +110,26 @@ export async function getUserMissions(userId: string) {
   }));
 }
 
-export async function advanceMissionProgress(userId: string, type: string, targetValue?: string) {
+/** Counts what the player just did toward every mission they hold, and pays the ones it completes. */
+export async function advanceMissions(userId: string, events: readonly MissionEvent[]) {
+  if (events.length === 0) return;
   // Locked so two parallel progress events can't both complete (and pay) the same mission.
   return withUserLock(userId, async (tx) => {
     // Progress always goes to the current missions, even if the player hasn't opened the store yet.
-    // Daily and weekly missions both count the event; dev missions are checked on GitHub instead.
     const missions = await ensureMissions(tx, userId);
-    const activeMissions = missions.filter(um => !um.completed && um.period !== 'dev' && um.mission.type === type);
 
     let totalCurrencyGained = 0;
     let totalXPGained = 0;
     const completedNames: StoredValue[] = [];
 
-    for (const um of activeMissions) {
+    for (const um of missions) {
+      if (um.completed) continue;
       // e.g. looking for "Python" but we opened "JavaScript", or a Common for "Collect a Rare"
-      if (!missionMatchesEvent(um.mission.type, um.mission.targetValue, targetValue)) continue;
+      const hits = events.filter(e => e.type === um.mission.type && missionMatchesEvent(um.mission.type, um.mission.targetValue, e.value)).length;
+      if (hits === 0) continue;
 
       const required = missionRequiredCount(um.mission.type, um.mission.targetValue);
-      const newProgress = Math.min(um.progress + 1, required);
+      const newProgress = Math.min(um.progress + hits, required);
       const isComplete = newProgress >= required;
 
       await tx.userMission.update({
@@ -147,34 +153,17 @@ export async function advanceMissionProgress(userId: string, type: string, targe
   });
 }
 
-
 /**
- * Checks today's dev mission on GitHub (public events of the connected
- * account) and pays it once when the activity is there. GitHub can list an
- * event a few minutes late, so "not yet" is a normal answer.
+ * The same, for when the game already happened and was paid: a problem with the
+ * missions must not turn it into an error. Awaited anyway: on serverless, work
+ * left running after the response can be killed.
  */
-export async function checkDevMission(userId: string): Promise<{ done: boolean; reward?: number; login?: string }> {
-  const missions = await getUserMissions(userId);
-  const dev = missions.find(m => m.period === 'dev');
-  if (!dev) throw new UserFacingError('missions.connectGitHub', 400);
-  if (dev.completed) return { done: true };
-
-  const account = await prisma.account.findFirst({ where: { userId, provider: 'github' }, select: { access_token: true } });
-  const token = account?.access_token ?? undefined;
-  const login = token ? await getTokenOwnerLogin(token) : null;
-  if (!login) throw new UserFacingError('missions.githubReconnect', 400);
-
-  // Slow call: outside the lock
-  const events = await fetchPublicEvents(login, token);
-  if (!githubActivityDone(events, dev.mission.targetValue, utcDayStart(new Date()))) return { done: false, login };
-
-  return withUserLock(userId, async (tx) => {
-    const row = await tx.userMission.findUnique({ where: { id: dev.id }, include: userMissionInclude });
-    if (!row || row.completed) return { done: true, login };
-    await tx.userMission.update({ where: { id: row.id }, data: { progress: 1, completed: true } });
-    await grantXP(userId, XP_AMOUNTS.COMPLETE_DAILY_CHALLENGE, row.mission.reward, tx, 'mission', storedText('name', { name: gameName.mission('dev', row.mission) }));
-    return { done: true, reward: row.mission.reward, login };
-  });
+export async function advanceMissionsSafe(userId: string, events: readonly MissionEvent[]) {
+  try {
+    await advanceMissions(userId, events);
+  } catch (err) {
+    console.error('Mission progress error:', err);
+  }
 }
 
 /** One swap per UTC day: replaces an unfinished daily mission with another one from the pool. */

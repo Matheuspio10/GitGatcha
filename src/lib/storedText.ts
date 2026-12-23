@@ -10,7 +10,7 @@
  */
 import type { GameNamespace } from '@/i18n/gameText';
 import type { Messages } from '@/i18n/messages';
-import { missionRequiredCount, parseCollectTarget } from './missionUtils';
+import { missionRequiredCount, parseCollectTarget, RETIRED_MISSION_TYPE } from './missionUtils';
 
 export type StoredTextKey = keyof Messages['notifications']['storedText'];
 
@@ -79,14 +79,15 @@ export const gameName = {
   achievementTier: (tier: number, name: string) => gameRef('gameAchievements', `tiers.${tier}`, name),
   onboardingStep: (id: string, title: string) => gameRef('game', `onboardingSteps.${id}.title`, title),
   mission: (period: string, m: { description: string; type: string; targetValue: string | null }): StoredValue => {
-    if (period === 'dev') return gameRef('game', `missions.dev.${(m.targetValue ?? '').replace(/:/g, '_')}`, m.description);
+    // Kept for the BITS history of who was paid for GitHub activity, before those missions ended
+    if (m.type === RETIRED_MISSION_TYPE) return gameRef('game', `missions.dev.${(m.targetValue ?? '').replace(/:/g, '_')}`, m.description);
     const key = `missions.${period}.${m.type}`;
-    if (m.type === 'COLLECT_RARITY' || m.type === 'COLLECT_LANGUAGE') {
+    if (m.type === 'COLLECT_RARITY' || m.type === 'COLLECT_LANGUAGE' || m.type === 'FIGHT_LANGUAGE') {
       const { value, count } = parseCollectTarget(m.targetValue);
       if (value === null) return m.description;
       return gameRef('game', key, m.description, m.type === 'COLLECT_RARITY' ? { count, rarity: value } : { count, language: value });
     }
-    if (m.type === 'OPEN_BOOSTER' || m.type === 'WIN_BATTLE') {
+    if (m.type === 'OPEN_BOOSTER' || m.type === 'WIN_BATTLE' || m.type.startsWith('FIGHT')) {
       return gameRef('game', key, m.description, { count: missionRequiredCount(m.type, m.targetValue) });
     }
     return m.description;

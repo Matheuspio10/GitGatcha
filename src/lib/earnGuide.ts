@@ -40,7 +40,7 @@ export function buildEarnGuide(username: string): EarnWay[] {
     { id: 'dailyReward', icon: 'calendar', title: 'Daily reward', text: `Claim it in the Store every day: ${first.bits} to ${last.bits} BITS over a ${LOGIN_CALENDAR_DAYS}-day streak${last.packName ? `, plus ${last.packName} on day ${LOGIN_CALENDAR_DAYS}` : ''}.`, href: '/store',
       values: { first: first.bits, last: last.bits, days: LOGIN_CALENDAR_DAYS, hasPack: last.packName ? 'yes' : 'no', packName: last.packName ?? '' },
       packId: last.packName ? last.packId : undefined },
-    { id: 'missions', icon: 'target', title: 'Missions', text: `${DAILY_MISSION_COUNT} new missions every day (swap one if you don't like it), ${WEEKLY_MISSION_COUNT} bigger ones every week, and a dev mission for real GitHub activity once you connect GitHub.`, href: '/store',
+    { id: 'missions', icon: 'target', title: 'Missions', text: `${DAILY_MISSION_COUNT} new missions every day (swap one if you don't like it), ${WEEKLY_MISSION_COUNT} bigger ones every week, and a team mission every day that counts even when you lose.`, href: '/store',
       values: { daily: DAILY_MISSION_COUNT, weekly: WEEKLY_MISSION_COUNT } },
     { id: 'battles', icon: 'swords', title: 'Battles', text: `Battles pay BITS and XP (most leagues pay a little even on a loss). Beat a stronger team for up to +${upsetPct}% BITS.`, href: '/battle',
       values: { pct: upsetPct } },

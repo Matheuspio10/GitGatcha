@@ -1,6 +1,6 @@
 /**
  * Concurrency tests: fires bursts of parallel requests at a running dev server
- * (purchase, pack opening, daily reward, challenge stakes, private leagues) and checks that each
+ * (purchase, pack opening, daily reward, challenge stakes, private leagues, missions) and checks that each
  * one-time action happens exactly once and that BITS add up.
  *
  * Talks to the real routes through HTTP, signed in as throwaway players it
@@ -18,6 +18,7 @@ import { addBits } from '../src/lib/bitsLedger';
 import { ALL_PACKS } from '../src/lib/packDefinitions';
 import { GIFT_DAILY_SEND_LIMIT, GIFT_MIN_LEVEL } from '../src/lib/gifts';
 import { closeRound } from '../src/lib/leagueService';
+import { TEAM_MISSION_POOL } from '../src/lib/missionUtils';
 import { LEAGUE_GROUP_CODE_ALPHABET, LEAGUE_GROUP_MAX_PER_PLAYER, LEAGUE_PARTICIPATION_BITS, leagueRewardFor } from '../src/lib/league';
 
 const DEV_DB_HOST = 'ep-weathered-hill';
@@ -237,6 +238,67 @@ async function testChallengeAccept() {
   check('no server errors', no500(results));
 }
 
+/** Puts one mission on the player's board, assigned now. */
+async function holdMission(player: Player, period: string, def: { description: string; type: string; targetValue: string; reward: number }, completed = false) {
+  const mission = (await prisma.mission.findFirst({ where: def })) ?? (await prisma.mission.create({ data: def }));
+  await prisma.userMission.create({ data: { userId: player.id, missionId: mission.id, period, completed, progress: completed ? 1 : 0 } });
+}
+
+const missionsOf = (player: Player, period: string) => prisma.userMission.findMany({ where: { userId: player.id, period }, include: { mission: true } });
+const missionPayments = (player: Player) => prisma.bitsTransaction.findMany({ where: { userId: player.id, reason: 'mission' }, select: { amount: true } });
+
+const RETIRED = { description: 'Push a commit to GitHub today', type: 'GITHUB_ACTIVITY', targetValue: 'PushEvent', reward: 150 };
+const DONE = { description: 'Win a Battle', type: 'WIN_BATTLE', targetValue: '1', reward: 100 };
+
+/** Three cards with different combat languages, and a board where only the team mission can still pay. */
+async function missionPlayer(label: string, team: typeof RETIRED, completed = false) {
+  const player = await makePlayer(label, 0);
+  const cards = await prisma.card.findMany({ where: { primaryLanguage: { in: ['Python', 'JavaScript', 'HTML'] }, removedAt: null }, distinct: ['primaryLanguage'], select: { id: true } });
+  await prisma.userCard.createMany({ data: cards.map(c => ({ userId: player.id, cardId: c.id })) });
+  for (const period of ['daily', 'weekly']) await holdMission(player, period, DONE, true);
+  await holdMission(player, 'dev', team, completed);
+  return { player, cardIds: cards.map(c => c.id) };
+}
+
+async function testTeamMissions() {
+  console.log('\nTeam mission: "fight 3 battles" with 4 battles at once');
+  const { player, cardIds } = await missionPlayer('ma', TEAM_MISSION_POOL.find(m => m.type === 'FIGHT')!);
+  const results = await burst(4, () => call(player, 'POST', '/api/battle', { cardIds, leagueMode: 'OPEN' }));
+  console.log(`  ${summary(results)}`);
+  const fought = results.filter(ok200).length;
+  check('at least 3 battles happened', fought >= 3, `${fought}`);
+  const [row] = await missionsOf(player, 'dev');
+  check('the mission is complete, win or lose', row.completed && row.progress === 3, `${row.progress}/3`);
+  const paid = await missionPayments(player);
+  check('and paid once', paid.length === 1 && paid[0].amount === 150, JSON.stringify(paid));
+  const ledger = await ledgerMatches(player);
+  check('BITS history matches the balance', ledger.ok, ledger.detail);
+
+  console.log('\nTeam mission: the old GitHub mission gives way');
+  const [open, done] = await Promise.all([missionPlayer('mb', RETIRED), missionPlayer('mc', RETIRED, true)]);
+  await burst(4, i => call(i % 2 ? open.player : done.player, 'POST', '/api/battle', { cardIds: i % 2 ? open.cardIds : done.cardIds, leagueMode: 'OPEN' }));
+  const [openRows, doneRows] = await Promise.all([missionsOf(open.player, 'dev'), missionsOf(done.player, 'dev')]);
+  check('an unfinished one becomes a team mission', openRows.length === 1 && openRows[0].mission.type.startsWith('FIGHT'), openRows.map(r => r.mission.description).join());
+  check('one already paid stays until midnight', doneRows.length === 1 && doneRows[0].mission.type === RETIRED.type && doneRows[0].completed);
+  check('and is not paid again', (await missionPayments(done.player)).length === 0);
+  const gone = await call(open.player, 'POST', '/api/missions/dev-check');
+  check('there is no way left to claim GitHub activity', gone.status === 404 || gone.status === 405, `${gone.status}`);
+}
+
+async function testChallengeMissions() {
+  console.log('\nTeam mission: an open challenge counts for both sides');
+  const def = TEAM_MISSION_POOL.find(m => m.type === 'FIGHT_MIXED')!;
+  const [a, b] = await Promise.all([missionPlayer('md', def), missionPlayer('me', def)]);
+  const create = await call(a.player, 'POST', '/api/battle/challenge', { open: true, cardIds: a.cardIds, stake: 0 });
+  const battleId = (create.body.battle as { id?: string } | undefined)?.id ?? (create.body.battleId as string | undefined) ?? (create.body.id as string | undefined);
+  const accept = await call(b.player, 'POST', `/api/battle/challenge/${battleId}`, { cardIds: b.cardIds });
+  check('the challenge was fought', ok200(create) && ok200(accept), `${create.status} ${accept.status}`);
+  for (const { player } of [a, b]) {
+    const [row] = await missionsOf(player, 'dev');
+    check(`3 languages count (${player.username.slice(-2)})`, row.completed && (await missionPayments(player)).length === 1);
+  }
+}
+
 /** Accepted friends, and every player at the level that may give cards. */
 async function befriend(...players: Player[]) {
   await prisma.user.updateMany({ where: { id: { in: players.map(p => p.id) } }, data: { level: GIFT_MIN_LEVEL } });
@@ -409,6 +471,8 @@ async function main() {
     await testTradeVersusGift();
     await testLeagueClose();
     await testLeagueGroupJoin();
+    await testTeamMissions();
+    await testChallengeMissions();
   } finally {
     await cleanup();
     await prisma.$disconnect();

@@ -12,6 +12,7 @@ import {
   currentAndNextRound,
   leagueRewardFor,
   lineupCost,
+  withoutOwnCard,
   lineupError,
   lineupPoints,
   priceFromForm,
@@ -165,10 +166,12 @@ async function copyLineups(round: Round) {
     }),
     marketPrices(round.id),
   ]);
-  if (previous.length === 0) return 0;
+  const signatures = await prisma.userCard.findMany({ where: { userId: { in: previous.map(l => l.userId) }, edition: 'signature' }, select: { userId: true, cardId: true } });
+  const repeated = withoutOwnCard(previous, signatures);
+  if (repeated.length === 0) return 0;
   // Kept as they were, even if the new prices pass the budget: nobody chose them again
   const { count } = await prisma.leagueLineup.createMany({
-    data: previous.map(l => ({ roundId: round.id, userId: l.userId, cardIds: l.cardIds, captainId: l.captainId, cost: lineupCost(l.cardIds, prices) })),
+    data: repeated.map(l => ({ roundId: round.id, userId: l.userId, cardIds: l.cardIds, captainId: l.captainId, cost: lineupCost(l.cardIds, prices) })),
     skipDuplicates: true,
   });
   return count;

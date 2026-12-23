@@ -25,7 +25,7 @@ Os números de uso vêm da leitura agregada de produção de 23/12/2026. Como fo
 | Treino e Forja | Fortalecer ou obter uma carta | Sim: em quem investir | +2% por nível, ou a carta | **Manter.** A Forja precisa ficar alcançável |
 | Calendário de 7 dias | Entrar todo dia | Nenhuma | 1.330 BITS e 1 pack por ciclo | **Mudar.** Perdoar atraso (GG-ECON-002) |
 | 3 missões diárias e 2 semanais | Cumprir metas | Quase nenhuma: 1 troca por dia | BITS ao completar | **Mudar.** Ligar ao Repo do Dia e à Torre |
-| Missão de atividade no GitHub | Ação pública fora do jogo | Nenhuma | 150 a 200 BITS | **Trocar** por missão dentro do jogo (GG-GITHUB-001) |
+| Missão de time, uma por dia | Lutar, ganhando ou perdendo | Pouca: às vezes pede uma linguagem ou três diferentes | 150 a 200 BITS | **Manter.** Entrou no lugar da missão de atividade no GitHub |
 | Sprint diário e semanal | Ranking do tema | **Nenhuma.** Pontua sozinho | Até 2.400 BITS por semana ao 1º | **Esconder.** O tema da semana continua |
 | Pack da semana e Dev da Semana | Cartas do tema | Leve | Cartas; Forja pela metade do preço | **Manter**, no calendário único |
 | Liga Dev | Prever quem estará ativo | Sim: 5 devs, capitão e orçamento | 50 BITS e prêmio do top 10 | **Congelar.** O resultado sai de 7 a 14 dias depois |
@@ -124,7 +124,7 @@ Regras para qualquer reabertura:
 | Desafio por link | 2 pessoas | Não exige as duas online ao mesmo tempo |
 | Ranking de amigos | 3 pessoas | A comparação importa porque todos se conhecem |
 
-O desafio por link tem três consertos antes de qualquer divulgação, todos em GG-GROWTH-001. O destino se perde no cadastro. Quem criou não é avisado do resultado. A vitória de quem aceitou por link aberto não conta na missão.
+O desafio por link tem dois consertos antes de qualquer divulgação, os dois em GG-GROWTH-001. O destino se perde no cadastro. Quem criou não é avisado do resultado. O terceiro, a vitória de quem aceitou por link aberto contar na missão, foi feito em 23/12/2026.
 
 ## Trocas e mercado
 

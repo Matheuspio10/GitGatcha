@@ -129,11 +129,7 @@
     "notFound": "Missão não encontrada",
     "alreadyDone": "Esta missão já foi concluída",
     "noSwapOption": "Não há outra missão para trocar",
-    "swapFailed": "Não deu para trocar a missão",
-    "connectGitHub": "Conecte sua conta do GitHub para receber missões de dev",
-    "githubReconnect": "O GitHub não aceita mais sua conexão. Reconecte no seu perfil.",
-    "githubBusy": "O GitHub está ocupado agora. Tente de novo em um minuto.",
-    "checkFailed": "Não deu para verificar o GitHub"
+    "swapFailed": "Não deu para trocar a missão"
   },
   "rewards": {
     "claimFailed": "Não deu para resgatar as recompensas"

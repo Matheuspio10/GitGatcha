@@ -198,7 +198,7 @@ Legendary é a raridade mais comum nas coleções atuais. É herança das regras
 | Calendário de login | 1.330 por ciclo e 1 Caixa Misteriosa | 7 dias | Sim |
 | 3 missões diárias | Média de 659 | Por dia | Sim |
 | 2 missões semanais | Média de 1.917 | Por semana | Sim |
-| Missão de atividade no GitHub | 150 a 200 | Por dia | **Vai sair** (GG-GITHUB-001) |
+| Missão de time | 150 a 200 | Por dia | Sim, e não depende de vencer |
 | Batalhas | 50 a 120 por vitória; 900 na liga Legendary; até o dobro contra time de raridade maior | Stamina | Sim |
 | Torre | 1.600 | Por semana | Sim |
 | Conquistas | 10.350 no total | Uma vez | Sim |
@@ -289,7 +289,7 @@ Com variação de 3 horas, o alvo dá 6,8 resgates por semana para quem visita t
 
 **Não usar dia UTC.** Ele vira às 21 h de Brasília, no meio do horário de quem joga à noite, e perderia mais sequências que hoje.
 
-**Efeito na inflação:** quase nulo se sair junto com o fim das missões de atividade no GitHub. Na simulação, a renda do jogador diário vai de 1.417 para 1.424 BITS por dia.
+**Efeito na inflação:** quase nulo se sair junto com o fim das missões de atividade no GitHub. Na simulação, a renda do jogador diário vai de 1.417 para 1.424 BITS por dia. **Atenção:** essa conta supunha a missão removida. Em 23/12/2026 ela foi trocada por uma missão de time de 150 a 200 BITS, agora para todos. Rodar a simulação de novo antes de mudar o calendário (GG-ECON-002).
 
 ## 10. Repetidas, Forja e treino: a decisão
 
@@ -331,7 +331,7 @@ Seis modelos foram comparados.
 2. Nenhum ciclo de gasto e ganho dá lucro sem limite.
 3. Todo dev que passa no filtro tem a mesma chance. Compensação fica fora do sorteio.
 4. O texto sai da regra. Ninguém escreve filtro ou chance à mão.
-5. Atividade no GitHub não paga recompensa (**GG-GITHUB-001**).
+5. Atividade no GitHub não paga recompensa. Um teste em `missionUtils.test.ts` confere todas as missões.
 6. Packs, BITS, garantia e sorte nunca são vendidos por dinheiro (ver [Monetização](../product/MONETIZATION.md)).
 7. Mudança de regra não tira nada de quem já tem.
 
@@ -466,7 +466,7 @@ O caminho "carta já existente" é o último recurso. Ele respeita raridade e li
 | Custo da Forja | 200 a 8.000 BITS | `src/lib/forgeService.ts` | Manter |
 | Treino | +2% por nível | `src/lib/training.ts` | Limitar no Ranked |
 | Espera e janela do login | 24 h e 48 h | `src/lib/loginCalendar.ts` | 16 h e 60 h |
-| Missões | 3 por dia, 2 por semana | `src/lib/missionUtils.ts` | GG-GITHUB-001 |
+| Missões | 3 por dia, 2 por semana e 1 de time por dia | `src/lib/missionUtils.ts` | — |
 | Prêmios de Sprint | Seção 6 | `src/lib/sprints.ts` | Mesmo valor, com resgate |
 | Prêmios das ligas | Seção 6 | `src/lib/battleConfig.ts` | GG-ECON-003 |
 | Recuperar stamina | 100 BITS, sem limite por dia | `src/app/api/collection/recover/route.ts` | Até 3 por dia |

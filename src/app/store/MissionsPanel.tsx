@@ -1,12 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { toast } from 'react-hot-toast';
-import { ArrowsClockwise, CheckCircle, Circle, GithubLogo } from '@phosphor-icons/react';
+import { ArrowsClockwise, CheckCircle, Circle, UsersThree } from '@phosphor-icons/react';
 import { useTranslations } from 'next-intl';
-import { missionRequiredCount, parseCollectTarget, type MissionPeriod } from '@/lib/missionUtils';
+import { missionRequiredCount, parseCollectTarget, RETIRED_MISSION_TYPE, type MissionPeriod } from '@/lib/missionUtils';
 import { useGameText, type GameText } from '@/i18n/gameText';
 
 export interface MissionInfo {
@@ -27,14 +26,14 @@ function requiredFor(um: MissionInfo): number {
  * target (namespace `game`, `missions.*`), keeping the stored text as fallback.
  */
 function missionText(game: GameText, period: MissionPeriod, m: { description: string; type: string; targetValue: string | null }): string {
-  if (period === 'dev') return game(`missions.dev.${(m.targetValue ?? '').replace(/:/g, '_')}`, m.description);
+  if (m.type === RETIRED_MISSION_TYPE) return game(`missions.dev.${(m.targetValue ?? '').replace(/:/g, '_')}`, m.description);
   const key = `missions.${period}.${m.type}`;
-  if (m.type === 'COLLECT_RARITY' || m.type === 'COLLECT_LANGUAGE') {
+  if (m.type === 'COLLECT_RARITY' || m.type === 'COLLECT_LANGUAGE' || m.type === 'FIGHT_LANGUAGE') {
     const { value, count } = parseCollectTarget(m.targetValue);
     if (value === null) return m.description;
     return game(key, m.description, m.type === 'COLLECT_RARITY' ? { count, rarity: value } : { count, language: value });
   }
-  if (m.type === 'OPEN_BOOSTER' || m.type === 'WIN_BATTLE') {
+  if (m.type === 'OPEN_BOOSTER' || m.type === 'WIN_BATTLE' || m.type.startsWith('FIGHT')) {
     return game(key, m.description, { count: missionRequiredCount(m.type, m.targetValue) });
   }
   return m.description;
@@ -68,22 +67,17 @@ function MissionCard({ um, action }: { um: MissionInfo; action?: React.ReactNode
         <span className="text-yellow-400 font-bold">+{um.mission.reward} BITS</span>
         <div className="flex items-center gap-2">
           {action}
-          {um.mission.type !== 'GITHUB_ACTIVITY' && (
-            <span className="font-mono text-sm bg-black/40 px-2 py-1 rounded text-slate-300">{Math.min(um.progress, required)} / {required}</span>
-          )}
+          <span className="font-mono text-sm bg-black/40 px-2 py-1 rounded text-slate-300">{Math.min(um.progress, required)} / {required}</span>
         </div>
       </div>
     </div>
   );
 }
 
-/** Daily (one swap a day), weekly and GitHub dev missions. */
-export function MissionsPanel({ missions, canReroll, githubConnected, weeklyResetInMs, profileHref }: {
+/** Daily (one swap a day), weekly and team missions. */
+export function MissionsPanel({ missions, canReroll, weeklyResetInMs }: {
   missions: MissionInfo[];
-  /** Own profile page, where GitHub is connected. */
-  profileHref: string;
   canReroll: boolean;
-  githubConnected: boolean;
   weeklyResetInMs: number;
 }) {
   const t = useTranslations('store.missions');
@@ -92,7 +86,7 @@ export function MissionsPanel({ missions, canReroll, githubConnected, weeklyRese
   const [busy, setBusy] = useState<string | null>(null);
   const daily = missions.filter(m => m.period === 'daily');
   const weekly = missions.filter(m => m.period === 'weekly');
-  const dev = missions.find(m => m.period === 'dev');
+  const team = missions.filter(m => m.period === 'dev');
 
   const reroll = async (um: MissionInfo) => {
     setBusy(um.id);
@@ -100,26 +94,6 @@ export function MissionsPanel({ missions, canReroll, githubConnected, weeklyRese
       const data = await post('/api/missions/reroll', t('error'), { userMissionId: um.id });
       toast.success(t('newMission', { description: missionText(game, 'daily', data.mission) }));
       router.refresh();
-    } catch (err) {
-      toast.error((err as Error).message);
-    } finally {
-      setBusy(null);
-    }
-  };
-
-  const checkGithub = async () => {
-    setBusy('dev');
-    try {
-      const data = await post('/api/missions/dev-check', t('error'));
-      if (data.reward) {
-        toast.success(t('githubReward', { reward: data.reward }));
-        window.dispatchEvent(new Event('bits:refresh'));
-        router.refresh();
-      } else if (data.done) {
-        router.refresh();
-      } else {
-        toast(data.login ? t('notYetLogin', { login: data.login }) : t('notYet'), { icon: '⏳' });
-      }
     } catch (err) {
       toast.error((err as Error).message);
     } finally {
@@ -165,33 +139,12 @@ export function MissionsPanel({ missions, canReroll, githubConnected, weeklyRese
 
       <div>
         <h3 className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-400">
-          <GithubLogo size={14} weight="fill" /> {t('dev')}
+          <UsersThree size={16} weight="fill" /> {t('team')}
         </h3>
-        {dev ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <MissionCard
-              um={dev}
-              action={!dev.completed ? (
-                <button
-                  onClick={checkGithub}
-                  disabled={busy !== null}
-                  className="rounded-lg bg-white px-3 py-1.5 text-xs font-bold text-slate-900 hover:bg-slate-200 disabled:opacity-50"
-                >
-                  {busy === 'dev' ? t('checking') : t('checkGithub')}
-                </button>
-              ) : undefined}
-            />
-            <p className="self-center text-xs text-slate-500">
-              {t('devHelp')}
-            </p>
-          </div>
-        ) : (
-          <div className="rounded-2xl border border-dashed border-slate-700 bg-slate-900/40 p-5 text-sm text-slate-400">
-            {githubConnected
-              ? t('devEmpty')
-              : t.rich('connect', { link: chunks => <Link href={profileHref} className="text-indigo-300 hover:underline">{chunks}</Link> })}
-          </div>
-        )}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {team.map(um => <MissionCard key={um.id} um={um} />)}
+          <p className="self-center text-xs text-slate-500">{t('teamHelp')}</p>
+        </div>
       </div>
     </div>
   );

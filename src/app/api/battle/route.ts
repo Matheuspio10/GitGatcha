@@ -3,7 +3,8 @@ import { addBits, spendBits } from '@/lib/bitsLedger';
 import { prisma } from '@/lib/prisma';
 import { resolveRandomBattle, resolveRankedBattle, getBalancedPowerCap, NoOpponentError, NoRankedOpponentError } from '@/lib/battleService';
 import { LEAGUES, isLeagueMode, type LeagueMode } from '@/lib/battleConfig';
-import { advanceMissionProgress } from '@/lib/economyService';
+import { advanceMissionsSafe } from '@/lib/economyService';
+import { battleEvents } from '@/lib/missionUtils';
 import { syncAchievementsSafe } from '@/lib/achievementService';
 import { getServerSession } from 'next-auth';
 import { enforceRateLimit } from '@/lib/rateLimit';
@@ -105,15 +106,7 @@ export async function POST(req: Request) {
       throw err;
     }
 
-    // Advance missions if won. The battle is already saved and paid: a mission
-    // failure must not turn it into an error (the player would lose the replay).
-    if (result.winnerSide === 'CHALLENGER') {
-      try {
-        await advanceMissionProgress(userId, 'WIN_BATTLE');
-      } catch (err) {
-        console.error('Mission progress error:', err);
-      }
-    }
+    await advanceMissionsSafe(userId, battleEvents(cTeamCards, result.winnerSide === 'CHALLENGER'));
 
     // Wins, XP (level) and loyalty can reach achievement tiers; never throws
     const achievementsUnlocked = await syncAchievementsSafe(userId);

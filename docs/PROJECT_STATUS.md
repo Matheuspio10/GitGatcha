@@ -4,10 +4,10 @@
 
 | | |
 |---|---|
-| **No ar** | git-gacha.vercel.app, na PR #81 (23/12/2026) |
+| **No ar** | git-gacha.vercel.app, na PR #82 (23/12/2026) |
 | **Fase** | F0 concluída. Em andamento: **F1**, com o protótipo do Repo do Dia adiantado (D-13) |
 | **Jogadores** | 20 contas de março. 1 conta com ação voluntária desde outubro. 0 cadastros novos |
-| **Testes** | 306 passam. Tipos e lint limpos |
+| **Testes** | 311 passam. Tipos e lint limpos |
 | **Prazo mais próximo** | **21/02/2027:** sem commits novos, o GitHub pode desativar o backup agendado |
 
 ## O que estamos tentando provar
@@ -17,7 +17,7 @@ Que alguém volta no dia seguinte por vontade própria. A aposta é o [Repo do D
 ## Próximas cinco tarefas
 
 1. **GG-INFRA-001:** backup que avisa quando falha. **Em teste:** falta o dono ligar o webhook e restaurar um backup com a chave dele ([`backup.md`](backup.md)).
-2. **GG-GITHUB-001:** trocar as missões de atividade no GitHub.
+2. **GG-GITHUB-001:** missões só dentro do jogo. **Em teste:** falta uma decisão do dono sobre a Liga Dev.
 3. **GG-ADMIN-001:** aviso quando algo quebra. O envio já existe (`src/lib/alertService.ts`).
 4. **GG-ANALYTICS-001:** medir quem volta.
 5. **GG-ECON-001:** conta sem visita não recebe BITS.
@@ -26,7 +26,7 @@ Lista completa no [Master Roadmap](GIT_GACHA_MASTER_ROADMAP.md).
 
 ## Esperando o dono
 
-As decisões D-01 a D-13 estão na tabela do [Master Roadmap](GIT_GACHA_MASTER_ROADMAP.md#decisões-do-dono), cada uma com recomendação. Sem resposta, o trabalho segue com a recomendação, exceto nas duas que esperam o dono. **Aprovadas em 23/12/2026:** Repo do Dia como mecânica central (D-04), pack antes do desafio (D-12) e segurança, protótipo, resto da F1 (D-13).
+As decisões D-01 a D-13 estão na tabela do [Master Roadmap](GIT_GACHA_MASTER_ROADMAP.md#decisões-do-dono), cada uma com recomendação. Sem resposta, o trabalho segue com a recomendação, exceto nas duas que esperam o dono. **Aprovadas em 23/12/2026:** missões só dentro do jogo (D-02), Repo do Dia como mecânica central (D-04), pack antes do desafio (D-12) e segurança, protótipo, resto da F1 (D-13).
 
 | Decisão | O que espera por ela |
 |---|---|
@@ -44,6 +44,8 @@ As decisões D-01 a D-13 estão na tabela do [Master Roadmap](GIT_GACHA_MASTER_R
 
 | Data | O quê |
 |---|---|
+| 23/12/2026 | Missões de atividade no GitHub trocadas por uma missão de time por dia (D-02) |
+| 23/12/2026 | PR #82: backup que avisa quando falha e confere se carrega |
 | 23/12/2026 | PR #81: Repo do Dia em `/lab/daily-repo`, fora do menu. O dono recusou a primeira versão e aprovou a segunda |
 | 23/12/2026 | PR #80: atualização de segurança das dependências. Login real por GitHub e Google conferido pelo dono |
 | 23/12/2026 | PR #79: auditoria completa, nova documentação e plano em dados |
