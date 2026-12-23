@@ -77,8 +77,9 @@ A última linha é a North Star: terminar 3 desafios em dias diferentes na mesma
 ```mermaid
 flowchart TD
   A["Página inicial: uma carta real"] --> B["Ver a minha carta: digitar o @"]
-  A --> C["Jogar o Repo do Dia"]
-  B --> C
+  A --> P["Abrir um pack grátis"]
+  B --> P
+  P --> C["Jogar o Repo do Dia"]
   C --> D["Resultado explicado em uma frase"]
   D --> E{"Guardar o pack de prêmio?"}
   E -- "sim" --> F["Conta e apelido"]
@@ -121,6 +122,8 @@ Orçamento da última linha, como proposta para a GG-UI-005:
 6. **Signature tem palco.** Se a pessoa entrou com GitHub, a própria carta abre com cerimônia, antes do pack inicial.
 7. **Recarregar não repete.** O pack de visitante preserva as cartas, mas hoje pode tocar a abertura outra vez.
 8. **Pico não é culpa de quem chegou.** Se não houver pack disponível, o jogo diz a verdade e oferece o Repo do Dia (GG-INFRA-002).
+
+O pack grátis vem antes do desafio (D-12): abrir e descobrir é a promessa do jogo, e o desafio dá o motivo para voltar.
 
 A ordem de entrega importa: a fase F2 melhora o caminho atual sem esperar decisão nova. A própria carta vem na F3 e o Repo do Dia na F4. Regras em [`MODES.md`](../experimental/MODES.md).
 

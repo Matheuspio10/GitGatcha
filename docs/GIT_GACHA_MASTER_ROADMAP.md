@@ -38,34 +38,34 @@ flowchart LR
 
 | # | ID | Tarefa | Prior. | Tam. | Prazo | Depende de | Quem |
 | ---: | --- | --- | --- | --- | --- | --- | --- |
-| 1 | [GG-INFRA-001](#gg-infra-001) | Garantir o backup depois de 02/01/2027 e testar uma restauração | P0 | P | 2027-01-02 | — | dono + agente |
-| 2 | [GG-SEC-001](#gg-sec-001) | Atualizar as dependências principais (Next.js e autenticação) | P0 | P | Próximos 7 dias | — | agente |
-| 3 | [GG-GITHUB-001](#gg-github-001) | Trocar as missões de atividade no GitHub por missões dentro do jogo | P0 | P | Próximos 7 dias | — | agente |
-| 4 | [GG-ADMIN-001](#gg-admin-001) | Ser avisado quando algo quebra | P1 | P | Próximos 7 dias | — | agente |
-| 5 | [GG-ANALYTICS-001](#gg-analytics-001) | Medir pessoas, não pagamentos automáticos | P1 | M | Próximos 7 dias | — | agente |
-| 6 | [GG-ECON-001](#gg-econ-001) | Parar de pagar quem não joga | P1 | P | Próximos 7 dias | — | agente |
-| 7 | [GG-UI-001](#gg-ui-001) | Replay utilizável no celular | P1 | P | Próximos 7 dias | — | agente |
-| 8 | [GG-UI-002](#gg-ui-002) | Primeiros passos não podem cobrir o pack | P1 | P | Próximos 7 dias | — | agente |
-| 9 | [GG-UI-003](#gg-ui-003) | Manter o time e a ordem | P1 | P | Próximos 7 dias | — | agente |
-| 10 | [GG-BATTLE-001](#gg-battle-001) | Primeiras batalhas vencíveis | P1 | P | Próximos 7 dias | — | agente |
-| 11 | [GG-BATTLE-002](#gg-battle-002) | Stamina que não pune quem quer jogar mais | P1 | P | Próximos 7 dias | — | agente |
-| 12 | [GG-GROWTH-001](#gg-growth-001) | O convite sobrevive ao cadastro | P1 | P | Próximos 7 dias | — | agente |
-| 13 | [GG-UI-004](#gg-ui-004) | Página inicial que mostra o jogo, com prévia de link | P1 | P | Próximos 7 dias | — | agente |
-| 14 | [GG-SEC-002](#gg-sec-002) | Conta: recuperação de acesso, exclusão e política de privacidade | P1 | M | Próximos 30 dias | — | agente |
-| 15 | [GG-PACK-001](#gg-pack-001) | Packs e Forja que cumprem o que anunciam | P1 | P | Próximos 30 dias | — | agente |
-| 16 | [GG-UI-005](#gg-ui-005) | Cortar o excesso do primeiro dia | P2 | M | Próximos 30 dias | — | agente |
-| 17 | [GG-UI-006](#gg-ui-006) | Não estragar a surpresa | P2 | P | Próximos 30 dias | — | agente |
-| 18 | [GG-BATTLE-003](#gg-battle-003) | Replay de 30 a 40 segundos | P2 | P | Próximos 30 dias | — | agente |
-| 19 | [GG-CARD-001](#gg-card-001) | Identidade estável: id numérico do GitHub | P1 | P | Próximos 30 dias | — | agente |
-| 20 | [GG-CARD-002](#gg-card-002) | Guardar retratos das cartas (CardSnapshot) | P1 | M | Próximos 30 dias | GG-CARD-001 | agente |
-| 21 | [GG-INFRA-003](#gg-infra-003) | Cache nas páginas públicas e menos consultas de fundo | P1 | P | Próximos 30 dias | — | agente |
-| 22 | [GG-GROWTH-002](#gg-growth-002) | Ver a própria carta sem login | P1 | M | Próximos 30 dias | GG-UI-004, GG-INFRA-003 | agente |
-| 23 | [GG-CARD-003](#gg-card-003) | A carta conta por que a pessoa importa | P1 | M | Próximos 30 dias | — | agente |
-| 24 | [GG-INFRA-002](#gg-infra-002) | Aguentar um pico sem culpar o visitante | P1 | M | Próximos 30 dias | — | agente |
-| 25 | [GG-GROWTH-003](#gg-growth-003) | Compartilhar no momento certo e saber quem trouxe | P2 | P | Próximos 30 dias | GG-ANALYTICS-001 | agente |
-| 26 | [GG-CORE-001](#gg-core-001) | Decidir o nome público antes de divulgar | P1 | P | Próximos 30 dias | — | dono |
-| 27 | [GG-PVE-001](#gg-pve-001) | Protótipo jogável do Repo do Dia | P1 | M | Próximos 30 dias | — | agente |
-| 28 | [GG-QA-001](#gg-qa-001) | Playtest com 5 a 8 pessoas | P1 | P | Próximos 30 dias | GG-PVE-001, GG-UI-001, GG-UI-002, GG-UI-003 | dono |
+| 1 | [GG-SEC-001](#gg-sec-001) | Atualizar as dependências principais (Next.js e autenticação) | P0 | P | Próximos 7 dias | — | agente |
+| 2 | [GG-PVE-001](#gg-pve-001) | Protótipo jogável do Repo do Dia | P1 | M | Próximos 7 dias | — | agente |
+| 3 | [GG-INFRA-001](#gg-infra-001) | Avisar se o backup falhar e testar uma restauração | P0 | P | 2027-02-21 | — | dono + agente |
+| 4 | [GG-GITHUB-001](#gg-github-001) | Trocar as missões de atividade no GitHub por missões dentro do jogo | P0 | P | Próximos 7 dias | — | agente |
+| 5 | [GG-ADMIN-001](#gg-admin-001) | Ser avisado quando algo quebra | P1 | P | Próximos 7 dias | — | agente |
+| 6 | [GG-ANALYTICS-001](#gg-analytics-001) | Medir pessoas, não pagamentos automáticos | P1 | M | Próximos 7 dias | — | agente |
+| 7 | [GG-ECON-001](#gg-econ-001) | Parar de pagar quem não joga | P1 | P | Próximos 7 dias | — | agente |
+| 8 | [GG-UI-001](#gg-ui-001) | Replay utilizável no celular | P1 | P | Próximos 7 dias | — | agente |
+| 9 | [GG-UI-002](#gg-ui-002) | Primeiros passos não podem cobrir o pack | P1 | P | Próximos 7 dias | — | agente |
+| 10 | [GG-UI-003](#gg-ui-003) | Manter o time e a ordem | P1 | P | Próximos 7 dias | — | agente |
+| 11 | [GG-QA-001](#gg-qa-001) | Playtest com 5 a 8 pessoas | P1 | P | Próximos 30 dias | GG-PVE-001, GG-UI-001, GG-UI-002, GG-UI-003 | dono |
+| 12 | [GG-BATTLE-001](#gg-battle-001) | Primeiras batalhas vencíveis | P1 | P | Próximos 7 dias | — | agente |
+| 13 | [GG-BATTLE-002](#gg-battle-002) | Stamina que não pune quem quer jogar mais | P1 | P | Próximos 7 dias | — | agente |
+| 14 | [GG-GROWTH-001](#gg-growth-001) | O convite sobrevive ao cadastro | P1 | P | Próximos 7 dias | — | agente |
+| 15 | [GG-UI-004](#gg-ui-004) | Página inicial que mostra o jogo, com prévia de link | P1 | P | Próximos 7 dias | — | agente |
+| 16 | [GG-SEC-002](#gg-sec-002) | Conta: recuperação de acesso, exclusão e política de privacidade | P1 | M | Próximos 30 dias | — | agente |
+| 17 | [GG-PACK-001](#gg-pack-001) | Packs e Forja que cumprem o que anunciam | P1 | P | Próximos 30 dias | — | agente |
+| 18 | [GG-UI-005](#gg-ui-005) | Cortar o excesso do primeiro dia | P2 | M | Próximos 30 dias | — | agente |
+| 19 | [GG-UI-006](#gg-ui-006) | Não estragar a surpresa | P2 | P | Próximos 30 dias | — | agente |
+| 20 | [GG-BATTLE-003](#gg-battle-003) | Replay de 30 a 40 segundos | P2 | P | Próximos 30 dias | — | agente |
+| 21 | [GG-CARD-001](#gg-card-001) | Identidade estável: id numérico do GitHub | P1 | P | Próximos 30 dias | — | agente |
+| 22 | [GG-CARD-002](#gg-card-002) | Guardar retratos das cartas (CardSnapshot) | P1 | M | Próximos 30 dias | GG-CARD-001 | agente |
+| 23 | [GG-INFRA-003](#gg-infra-003) | Cache nas páginas públicas e menos consultas de fundo | P1 | P | Próximos 30 dias | — | agente |
+| 24 | [GG-GROWTH-002](#gg-growth-002) | Ver a própria carta sem login | P1 | M | Próximos 30 dias | GG-UI-004, GG-INFRA-003 | agente |
+| 25 | [GG-CARD-003](#gg-card-003) | A carta conta por que a pessoa importa | P1 | M | Próximos 30 dias | — | agente |
+| 26 | [GG-INFRA-002](#gg-infra-002) | Aguentar um pico sem culpar o visitante | P1 | M | Próximos 30 dias | — | agente |
+| 27 | [GG-GROWTH-003](#gg-growth-003) | Compartilhar no momento certo e saber quem trouxe | P2 | P | Próximos 30 dias | GG-ANALYTICS-001 | agente |
+| 28 | [GG-CORE-001](#gg-core-001) | Decidir o nome público antes de divulgar | P1 | P | Próximos 30 dias | — | dono |
 | 29 | [GG-PVE-002](#gg-pve-002) | Repo do Dia, versão 1 | P1 | G | Próximos 90 dias | GG-QA-001, GG-GROWTH-002, GG-ANALYTICS-001 | agente |
 | 30 | [GG-GROWTH-004](#gg-growth-004) | Soft launch no Brasil e portão de decisão | P1 | M | Próximos 90 dias | GG-PVE-002, GG-CORE-001, GG-INFRA-002, GG-SEC-001, GG-SEC-002, GG-GITHUB-001 | dono + agente |
 | 31 | [GG-BATTLE-004](#gg-battle-004) | Explicar por que venci ou perdi | P2 | M | Próximos 90 dias | — | agente |
@@ -87,12 +87,14 @@ flowchart LR
 | D-09 | Cadastro por e-mail e senha | Criar recuperação ou pausar cadastro novo | Pausar cadastro novo e manter quem já usa | PENDENTE | — |
 | D-10 | Limites da monetização | O que nunca será vendido | Nunca vender packs, BITS, sorte ou itens com devs | PENDENTE | — |
 | D-11 | Repositório público | Continuar público, sem licença, ou fechar | Continuar público com licença escolhida e documentos sensíveis fora do git | PENDENTE | — |
+| D-12 | O que o visitante vê primeiro | Pack grátis ou desafio do dia | Pack grátis primeiro, desafio logo depois | APROVADA | Pack primeiro: o jogo é um gacha (dono, 23/12/2026) |
+| D-13 | Ordem do começo | F1 inteira primeiro, ou protótipo antes | Atualização de segurança, protótipo do Repo do Dia e então o resto da F1 | APROVADA | Segurança, protótipo, resto da F1 (dono, 23/12/2026) |
 
 ## Por prazo
 
 - **Concluído:** Auditoria estratégica, técnica e matemática (`GG-CORE-000`).
-- **Próximos 7 dias:** Garantir o backup depois de 02/01/2027 e testar uma restauração (`GG-INFRA-001`); Atualizar as dependências principais (Next.js e autenticação) (`GG-SEC-001`); Trocar as missões de atividade no GitHub por missões dentro do jogo (`GG-GITHUB-001`); Ser avisado quando algo quebra (`GG-ADMIN-001`); Medir pessoas, não pagamentos automáticos (`GG-ANALYTICS-001`); Parar de pagar quem não joga (`GG-ECON-001`); Replay utilizável no celular (`GG-UI-001`); Primeiros passos não podem cobrir o pack (`GG-UI-002`); Manter o time e a ordem (`GG-UI-003`); Primeiras batalhas vencíveis (`GG-BATTLE-001`); Stamina que não pune quem quer jogar mais (`GG-BATTLE-002`); O convite sobrevive ao cadastro (`GG-GROWTH-001`); Página inicial que mostra o jogo, com prévia de link (`GG-UI-004`).
-- **Próximos 30 dias:** Conta: recuperação de acesso, exclusão e política de privacidade (`GG-SEC-002`); Packs e Forja que cumprem o que anunciam (`GG-PACK-001`); Cortar o excesso do primeiro dia (`GG-UI-005`); Não estragar a surpresa (`GG-UI-006`); Replay de 30 a 40 segundos (`GG-BATTLE-003`); Identidade estável: id numérico do GitHub (`GG-CARD-001`); Guardar retratos das cartas (CardSnapshot) (`GG-CARD-002`); Ver a própria carta sem login (`GG-GROWTH-002`); A carta conta por que a pessoa importa (`GG-CARD-003`); Aguentar um pico sem culpar o visitante (`GG-INFRA-002`); Cache nas páginas públicas e menos consultas de fundo (`GG-INFRA-003`); Compartilhar no momento certo e saber quem trouxe (`GG-GROWTH-003`); Decidir o nome público antes de divulgar (`GG-CORE-001`); Protótipo jogável do Repo do Dia (`GG-PVE-001`); Playtest com 5 a 8 pessoas (`GG-QA-001`); Consertar passivas e sinergias que não fazem nada (`GG-BATTLE-006`); Calendário de login que perdoa (`GG-ECON-002`).
+- **Próximos 7 dias:** Avisar se o backup falhar e testar uma restauração (`GG-INFRA-001`); Atualizar as dependências principais (Next.js e autenticação) (`GG-SEC-001`); Trocar as missões de atividade no GitHub por missões dentro do jogo (`GG-GITHUB-001`); Ser avisado quando algo quebra (`GG-ADMIN-001`); Medir pessoas, não pagamentos automáticos (`GG-ANALYTICS-001`); Parar de pagar quem não joga (`GG-ECON-001`); Replay utilizável no celular (`GG-UI-001`); Primeiros passos não podem cobrir o pack (`GG-UI-002`); Manter o time e a ordem (`GG-UI-003`); Primeiras batalhas vencíveis (`GG-BATTLE-001`); Stamina que não pune quem quer jogar mais (`GG-BATTLE-002`); O convite sobrevive ao cadastro (`GG-GROWTH-001`); Página inicial que mostra o jogo, com prévia de link (`GG-UI-004`); Protótipo jogável do Repo do Dia (`GG-PVE-001`).
+- **Próximos 30 dias:** Conta: recuperação de acesso, exclusão e política de privacidade (`GG-SEC-002`); Packs e Forja que cumprem o que anunciam (`GG-PACK-001`); Cortar o excesso do primeiro dia (`GG-UI-005`); Não estragar a surpresa (`GG-UI-006`); Replay de 30 a 40 segundos (`GG-BATTLE-003`); Identidade estável: id numérico do GitHub (`GG-CARD-001`); Guardar retratos das cartas (CardSnapshot) (`GG-CARD-002`); Ver a própria carta sem login (`GG-GROWTH-002`); A carta conta por que a pessoa importa (`GG-CARD-003`); Aguentar um pico sem culpar o visitante (`GG-INFRA-002`); Cache nas páginas públicas e menos consultas de fundo (`GG-INFRA-003`); Compartilhar no momento certo e saber quem trouxe (`GG-GROWTH-003`); Decidir o nome público antes de divulgar (`GG-CORE-001`); Playtest com 5 a 8 pessoas (`GG-QA-001`); Consertar passivas e sinergias que não fazem nada (`GG-BATTLE-006`); Calendário de login que perdoa (`GG-ECON-002`).
 - **Próximos 90 dias:** Repo do Dia, versão 1 (`GG-PVE-002`); Explicar por que venci ou perdi (`GG-BATTLE-004`); Soft launch no Brasil e portão de decisão (`GG-GROWTH-004`); Rival à vista nas batalhas (`GG-BATTLE-005`); Build Your Stack: sinergias por família (`GG-SYNERGY-001`); Progresso sem vantagem de veterano no Ranked (`GG-BATTLE-007`); Ligas com propósito (`GG-ECON-003`); Testes de ponta a ponta e de banco no CI (`GG-QA-002`); Pendências de integridade e limites por jogador (`GG-SEC-003`).
 - **Próximos 6 meses:** Edições e legado (`GG-CARD-004`); GitDex com conjuntos que terminam (`GG-COLLECTION-001`); Abrir vários packs sem cansar (`GG-PACK-002`); Levar a identidade da carta para o jogo inteiro (`GG-ART-001`); Ligar os sons que já existem (`GG-AUDIO-001`); Acessibilidade em batalha, revelação e login (`GG-UI-007`); Módulos e colunas JSON (`GG-CORE-002`); Central de Desenvolvimento (`GG-ADMIN-002`); Configuração por dados e chaves de emergência (`GG-ADMIN-003`); Modo Hackathon (`GG-RUN-001`).
 - **Próximos 12 meses:** Reivindicar e personalizar a própria carta (`GG-CARD-005`); Calendário que se monta sozinho (`GG-EVENT-001`); Reabrir Liga Dev e ligas privadas (`GG-SOCIAL-001`); Ranked por draft (`GG-PVP-001`); Retrospectiva 2027 (`GG-GROWTH-005`); Apoio voluntário e apoiador cosmético (`GG-MON-001`).
@@ -126,14 +128,14 @@ flowchart LR
 
 #### GG-INFRA-001
 
-**Garantir o backup depois de 02/01/2027 e testar uma restauração** · P0 · READY · ops · tamanho P · até 2027-01-02 · dono + agente
+**Avisar se o backup falhar e testar uma restauração** · P0 · READY · ops · tamanho P · até 2027-02-21 · dono + agente
 
-- **Por quê:** O GitHub desativa tarefas agendadas de repositório público após 60 dias sem atividade. O último commit é de 02/11/2026. O backup nunca foi restaurado de verdade.
+- **Por quê:** O GitHub desativa tarefas agendadas de repositório público após 60 dias sem atividade. O merge de 23/12/2026 reiniciou a contagem. O backup nunca foi restaurado de verdade.
 - **Para o jogador:** Coleções protegidas.
 - **Solução:** Um commit na main reinicia a contagem. Além disso, avisar por webhook quando o backup falhar ou não rodar, e restaurar um arquivo numa branch descartável do Neon seguindo docs/backup.md.
 - **Alternativa:** Mover o agendamento para o cron da Vercel, que não tem essa regra.
 - **Arquivos:** `.github/workflows/backup.yml`, `docs/backup.md`
-- **Pronto quando:** Execução agendada verde depois de 03/01/2027; Uma restauração completa registrada em docs/backup.md com data e contagens; Falha de backup gera aviso ao dono.
+- **Pronto quando:** Execução agendada continua verde; Uma restauração completa registrada em docs/backup.md com data e contagens; Falha de backup gera aviso ao dono.
 - **Testes:** Restauração cronometrada, com contagem de linhas de User, UserCard e BitsTransaction.
 - **Métrica:** Dias desde o último backup válido (meta: até 1).
 - **Risco:** Perder a coleção de todos numa falha do banco.
@@ -141,14 +143,14 @@ flowchart LR
 
 #### GG-SEC-001
 
-**Atualizar as dependências principais (Next.js e autenticação)** · P0 · READY · debt · tamanho P · Próximos 7 dias · agente
+**Atualizar as dependências principais (Next.js e autenticação)** · P0 · TESTING · debt · tamanho P · Próximos 7 dias · agente
 
 - **Por quê:** As versões instaladas têm avisos públicos já corrigidos em versões novas.
 - **Para o jogador:** Nenhuma mudança visível.
-- **Solução:** Subir para a versão corrigida mais próxima, gerar o lock com npm 10 (lição do ROADMAP) e conferir os três logins num preview.
+- **Solução:** Next.js 16.5.3, next-auth 4.24.15, axios, zod, uuid e o adaptador do Prisma nas versões corrigidas. O lint continua na versão anterior: a nova traz regras que apontam 19 trechos antigos de tela.
 - **Arquivos:** `package.json`, `package-lock.json`
 - **Pronto quando:** npm audit --omit=dev sem item crítico ou alto aplicável; CI verde; Três formas de login conferidas.
-- **Testes:** CI verde e login por e-mail, GitHub e Google num preview.
+- **Testes:** Tipos, lint, 283 testes, build, 11 cenários de concorrência e roteiro de login, pack e batalha num servidor local. Falta entrar com GitHub e Google de verdade.
 - **Métrica:** Avisos críticos ou altos aplicáveis: 0.
 - **Risco:** Regressão em login.
 - **Depende de:** — · **Libera:** `GG-GROWTH-004`
@@ -319,7 +321,7 @@ flowchart LR
 
 - **Por quê:** A página tem logo e três botões, com "Entrar" em destaque. Promete "batalhas de repositório", que não existem. O link principal não tem imagem de prévia.
 - **Para o jogador:** Entendo em 5 segundos e tenho o que clicar.
-- **Solução:** Uma carta real em destaque, frase correta, ação principal para quem ainda não tem conta, openGraph padrão, robots.txt e sitemap.
+- **Solução:** Uma carta real em destaque, frase correta, "Abrir um pack grátis" como ação principal, openGraph padrão, robots.txt e sitemap.
 - **Arquivos:** `src/app/page.tsx`, `src/app/layout.tsx`
 - **Pronto quando:** Primeira ação não é "Entrar"; Prévia com imagem em /, /try e /challenge; Nenhuma promessa de recurso inexistente.
 - **Testes:** Conferir as tags no HTML e a prévia num validador.
@@ -418,7 +420,7 @@ flowchart LR
 
 - **Por quê:** Hoje /card/<login> dá 404 para quase todo dev e chegar à própria carta leva 10 passos. Projetos parecidos cresceram com 1 passo.
 - **Para o jogador:** Digito meu @ e me vejo como carta em segundos.
-- **Solução:** Campo de @ na página inicial. Login desconhecido gera uma prévia, com cache de 24 h, limite por IP e teto próprio. Não cria linha em Card e não entra no sorteio. Próximo passo na mesma tela: jogar o Repo do Dia com a própria carta.
+- **Solução:** Campo de @ na página inicial. Login desconhecido gera uma prévia, com cache de 24 h, limite por IP e teto próprio. Não cria linha em Card e não entra no sorteio. Próximo passo na mesma tela: abrir um pack grátis.
 - **Alternativa:** Só gerar a imagem.
 - **Arquivos:** `src/app/page.tsx`, `src/app/card/[login]/page.tsx`, `src/app/api/card-image/[login]/route.tsx`, `src/lib/shareCard.tsx`
 - **Pronto quando:** Carta em até 3 s com o GitHub normal; Nenhuma linha criada em Card; Dev removido mostra mensagem e nenhum dado; Sorteio continua uniforme (testes de qui-quadrado passam).
@@ -500,7 +502,7 @@ flowchart LR
 
 #### GG-PVE-001
 
-**Protótipo jogável do Repo do Dia** · P1 · PLANNED · feature · tamanho M · Próximos 30 dias · agente · decisão D-04
+**Protótipo jogável do Repo do Dia** · P1 · PLANNED · feature · tamanho M · Próximos 7 dias · agente · decisão D-04
 
 - **Por quê:** É a hipótese central. Nos 205 desafios bons de 704 simulados, escalar ao acaso vence 12%, pegar os maiores números 65% e casar tipos com o rival 96%.
 - **Para o jogador:** Um quebra-cabeça de 2 minutos com um projeto de verdade.
@@ -519,7 +521,7 @@ flowchart LR
 
 - **Por quê:** Motivo diário de volta que não depende de coleção nem de população.
 - **Para o jogador:** Todo dia um projeto novo, minha sequência e uma grade para comparar com os amigos.
-- **Solução:** Gerador e filtro no cron, com 14 dias de estoque. Lista curada de repositórios com licença e texto curto. Resultado em grade sem entregar a solução. A própria carta entra só no treino livre, no lugar de um dos oito. Jogável sem login.
+- **Solução:** Gerador e filtro no cron, com 14 dias de estoque. Lista curada de repositórios com licença e texto curto. Resultado em grade sem entregar a solução. A própria carta entra só no treino livre, no lugar de um dos oito. Jogável sem login. Aparece depois do primeiro pack, e concluir o desafio dá um pack.
 - **Arquivos:** `src/app/`, `prisma/schema.prisma`, `src/lib/tower.ts`
 - **Pronto quando:** Novo desafio todo dia sem ação manual por 14 dias; Jogável sem conta; Resultado compartilhável sem revelar a solução.
 - **Testes:** Determinismo, virada do dia, estoque, justiça sem coleção.

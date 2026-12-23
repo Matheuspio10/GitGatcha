@@ -5,13 +5,14 @@
 
 ## 1. O jogo em um minuto
 
-Devs reais do GitHub são cartas. Repositórios reais são desafios. Todo dia, um repositório aparece com três fases à vista, e você escolhe três devs, na ordem certa, para vencê-lo. Com o que descobre, monta sua coleção e sua stack para as batalhas permanentes.
+Um gacha: devs reais do GitHub são cartas, e você abre packs para descobrir quem vem. Repositórios reais são desafios. Todo dia, um repositório aparece com três fases à vista, e você escolhe três devs, na ordem certa, para vencê-lo. Com o que descobre, monta sua coleção e sua stack para as batalhas permanentes.
 
 ```mermaid
 flowchart TD
-  V["Vejo a minha carta"] --> D["Repo do Dia: 2 a 3 min"]
-  D --> A["Descubro um projeto e um dev"]
-  A --> P["Abro um pack"]
+  V["Vejo a minha carta"] --> P["Abro um pack"]
+  P --> D["Repo do Dia: 2 a 3 min"]
+  D --> A["Descubro um projeto"]
+  A -- "pack de prêmio" --> P
   P --> C["Coleção e álbuns"]
   C --> S["Monto minha stack"]
   S --> B["Batalhas e Torre, com rival à vista"]
@@ -159,13 +160,13 @@ Os títulos de nível podem brincar com carreira (*Hello World, First Commit, Ma
 |---|---|
 | 5 s | Uma carta real na tela e o campo "digite seu @" |
 | 30 s | Minha carta |
-| 1 min | "Um repositório precisa de você": Repo do Dia |
-| 3 min | Resultado, projeto apresentado, grade para compartilhar |
-| 4 min | Um pack de prêmio. Só aqui o jogo pede uma conta |
+| 1 min | **Abro um pack grátis**, sem conta |
+| 2 min | "Um repositório precisa de você": Repo do Dia, com time emprestado |
+| 4 min | Resultado, projeto apresentado e outro pack de prêmio. Só aqui o jogo pede uma conta |
 | 5 a 10 min | Primeira batalha com as próprias cartas, vencível |
 | Amanhã | Novo repositório |
 
-Quem não tem GitHub pula a própria carta e começa pelo repositório. Detalhes e regra de aparição dos sistemas: [`PLAYER_EXPERIENCE.md`](systems/PLAYER_EXPERIENCE.md).
+Quem não tem GitHub pula a própria carta e começa pelo pack. **O pack vem primeiro porque é a cara do jogo** (D-12). Detalhes e regra de aparição dos sistemas: [`PLAYER_EXPERIENCE.md`](systems/PLAYER_EXPERIENCE.md).
 
 ## 11. Social e comunidade
 
