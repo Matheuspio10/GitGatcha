@@ -55,7 +55,7 @@ export default async function PublicProfilePage({ params }: Props) {
             ))}
           </div>
         </div>
-        <ShareButtons url={url} text={t('shareText', { username: profile.username, count: profile.uniqueCards })} />
+        <ShareButtons kind="player" url={url} text={t('shareText', { username: profile.username, count: profile.uniqueCards })} />
       </div>
 
       {profile.seasons.length > 0 && (

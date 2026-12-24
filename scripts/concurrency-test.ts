@@ -38,6 +38,7 @@ function guard() {
 
 interface Player { id: string; username: string; cookie: string }
 const created: string[] = [];
+const visitors: string[] = [];
 
 async function makePlayer(label: string, bits: number): Promise<Player> {
   const username = `cc${RUN}${label}`;
@@ -64,6 +65,7 @@ async function giveCards(player: Player, n: number, skip: number): Promise<strin
 }
 
 async function cleanup() {
+  await prisma.productEvent.deleteMany({ where: { anonId: { in: visitors } } });
   if (created.length === 0) return;
   await prisma.battle.deleteMany({ where: { OR: [{ challengerId: { in: created } }, { defenderId: { in: created } }] } });
   await prisma.userMission.deleteMany({ where: { userId: { in: created } } });
@@ -499,6 +501,79 @@ async function testLeagueGroupJoin() {
   check('no server errors', no500(results));
 }
 
+async function testMeasurement() {
+  console.log('\nMeasurement: a visitor who signs up, plays and then asks to be forgotten');
+  const send = (cookie: string, method: string, body?: unknown, extra: Record<string, string> = {}) => fetch(BASE_URL + '/api/events', {
+    method, headers: { cookie, 'content-type': 'application/json', ...extra }, body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const visit = { name: 'landing_view', props: { page: 'try', src: 'reddit' } };
+  const cookiesOf = (res: Response) => res.headers.getSetCookie().map(c => c.split(';')[0]);
+  /** Events are saved after the answer. */
+  const eventsOf = async (where: { anonId: string } | { userId: string }, atLeast: number) => {
+    for (let i = 0; ; i++) {
+      const rows = await prisma.productEvent.findMany({ where, orderBy: { createdAt: 'asc' } });
+      if (rows.length >= atLeast || i === 20) return rows;
+      await new Promise(r => setTimeout(r, 250));
+    }
+  };
+
+  const before = await prisma.productEvent.count();
+  for (const header of ['sec-gpc', 'dnt']) check(`${header}: no id is given`, cookiesOf(await send('', 'POST', visit, { [header]: '1' })).length === 0);
+  check('opted out: no id is given', cookiesOf(await send('gg_no_measure=1', 'POST', visit)).length === 0);
+  check('an unknown event gets no id', cookiesOf(await send('', 'POST', { name: 'battle_finished', props: { mode: 'OPEN', won: true } })).length === 0);
+
+  check('another site can not send events', cookiesOf(await send('', 'POST', visit, { 'sec-fetch-site': 'cross-site' })).length === 0);
+  check('an action from nobody is not a new person', cookiesOf(await send('', 'POST', { name: 'share_clicked', props: { kind: 'daily', channel: 'copy' } })).length === 0);
+
+  const anonCookie = cookiesOf(await send('', 'POST', visit)).find(c => c.startsWith('gg_anon='))!;
+  const anonId = anonCookie.split('=')[1];
+  visitors.push(anonId);
+  await Promise.all(Array.from({ length: 5 }, () => send(anonCookie, 'POST', visit)));
+  await new Promise(r => setTimeout(r, 1500));
+  const visits = await eventsOf({ anonId }, 1);
+  check('6 visits to one page in a day count once', visits.length === 1 && visits[0].userId === null, `${visits.length}`);
+  check('nothing else was saved', await prisma.productEvent.count() === before + 1);
+
+  const player = await makePlayer('msr', 0);
+  await prisma.user.update({ where: { id: player.id }, data: { hasSetupProfile: false } });
+  const both = { ...player, cookie: `${player.cookie}; ${anonCookie}` };
+  const setup = await call(both, 'POST', '/api/user/setup', { username: player.username });
+  check('signs up', ok200(setup), summary([setup]));
+  const cardIds = await giveCards(player, 3, 40);
+  const battle = await call(both, 'POST', '/api/battle', { cardIds, leagueMode: 'OPEN' });
+  check('fights', ok200(battle), summary([battle]));
+  const mine = await eventsOf({ userId: player.id }, 3);
+  check('visit, sign-up and battle belong to the account', mine.map(e => e.name).sort().join() === 'battle_finished,landing_view,signup_completed', mine.map(e => e.name).join());
+
+  // Another device: visits first, then signs in there
+  const phoneCookie = cookiesOf(await send('', 'POST', visit)).find(c => c.startsWith('gg_anon='))!;
+  const phoneAnon = phoneCookie.split('=')[1];
+  visitors.push(phoneAnon);
+  await eventsOf({ anonId: phoneAnon }, 1);
+  const session = { name: 'session_start', props: { device: 'phone', locale: 'en' } };
+  await send(both.cookie, 'POST', session); // the computer was first today
+  await eventsOf({ userId: player.id }, 4);
+  await send(`${player.cookie}; ${phoneCookie}`, 'POST', session);
+  check('the other device joins the account too', (await eventsOf({ userId: player.id }, 5)).some(e => e.anonId === phoneAnon));
+
+  const off = await send(both.cookie, 'DELETE');
+  check('turning it off remembers the choice', off.status === 204 && cookiesOf(off).includes('gg_no_measure=1'));
+  check('and erases what was measured', await prisma.productEvent.count({ where: { OR: [{ anonId }, { anonId: phoneAnon }, { userId: player.id }] } }) === 0);
+  await send(`${player.cookie}; ${phoneCookie}`, 'POST', session);
+  await new Promise(r => setTimeout(r, 1500));
+  check('the choice follows the account to the other device', await prisma.productEvent.count({ where: { userId: player.id } }) === 0);
+  await send(player.cookie, 'PUT');
+  await send(player.cookie, 'POST', session);
+  check('and can be undone', (await eventsOf({ userId: player.id }, 1)).length === 1);
+
+  await prisma.productEvent.create({ data: { id: `cc${RUN}`, name: 'pack_opened', userId: player.id } });
+  await prisma.userCard.deleteMany({ where: { userId: player.id } });
+  await prisma.battle.deleteMany({ where: { challengerId: player.id } });
+  await prisma.userMission.deleteMany({ where: { userId: player.id } });
+  await prisma.user.delete({ where: { id: player.id } });
+  check('deleting the account deletes its events', await prisma.productEvent.count({ where: { id: `cc${RUN}` } }) === 0);
+}
+
 // ---------------------------------------------------------------- main
 
 async function main() {
@@ -521,6 +596,7 @@ async function main() {
     await testLeagueGroupJoin();
     await testTeamMissions();
     await testChallengeMissions();
+    await testMeasurement();
   } finally {
     await cleanup();
     await prisma.$disconnect();

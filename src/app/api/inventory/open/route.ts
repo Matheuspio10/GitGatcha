@@ -5,6 +5,7 @@ import { authOptions } from '@/lib/auth';
 import { withUserLock, asArray } from '@/lib/userLock';
 import { openBoosterPack, refillBoosterReserve, EmptyPackError } from '@/lib/boosterService';
 import { advanceMissionsSafe } from '@/lib/economyService';
+import { track } from '@/lib/productEventService';
 import { grantXP, InventoryItem, XP_AMOUNTS } from '@/lib/xpService';
 import { syncAchievementsSafe } from '@/lib/achievementService';
 import { apiError, readBody, routeError } from '@/lib/apiResponse';
@@ -70,6 +71,8 @@ export async function POST(req: Request) {
         { type: 'COLLECT_LANGUAGE', value: c.primaryLanguage || 'Unknown' } as const,
       ]),
     ]);
+
+    await track('pack_opened', { pack: packId }, userId);
 
     // New cards (and the XP) can reach achievement tiers; pays them once, never throws
     const achievementsUnlocked = await syncAchievementsSafe(userId);

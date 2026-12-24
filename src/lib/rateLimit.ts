@@ -1,5 +1,6 @@
 import { prisma } from './prisma';
 import { apiError } from './apiResponse';
+import { track } from './productEventService';
 import { rateLimitKey, secondsUntilWindowEnd, windowStartFor } from './clientKey';
 
 export { getClientIp, rateLimitKey } from './clientKey';
@@ -72,5 +73,8 @@ export async function enforceRateLimit(
   userId?: string | null,
 ) {
   const { ok, retryAfter } = await rateLimit(rateLimitKey(scope, req.headers, userId), limit, windowSeconds);
-  return ok ? null : tooManyRequests(retryAfter);
+  if (ok) return null;
+  // The browser sends CSP reports by itself: nobody was stopped
+  if (scope !== 'csp-report') await track('blocked', { scope }, userId ?? null);
+  return tooManyRequests(retryAfter);
 }

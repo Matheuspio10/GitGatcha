@@ -52,7 +52,7 @@ export function InvitePanel({ username }: { username: string }) {
       {link && (
         <div className="mt-4">
           <code className="mb-3 block truncate rounded-lg bg-slate-950/70 px-3 py-2 text-xs text-slate-300">{link}</code>
-          <ShareButtons url={link} text={t('shareText')} />
+          <ShareButtons kind="invite" url={link} text={t('shareText')} />
         </div>
       )}
     </div>

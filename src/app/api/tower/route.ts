@@ -7,6 +7,7 @@ import { apiError, readBody, routeError } from '@/lib/apiResponse';
 import { z } from 'zod';
 import { fightTower, getTowerState } from '@/lib/towerService';
 import { advanceMissionsSafe } from '@/lib/economyService';
+import { track } from '@/lib/productEventService';
 import { battleEvents } from '@/lib/missionUtils';
 import { syncAchievementsSafe } from '@/lib/achievementService';
 
@@ -38,6 +39,7 @@ export async function POST(req: Request) {
     const team = await loadPlayerTeam(userId, cardIds);
     const result = await fightTower(userId, team);
     await advanceMissionsSafe(userId, battleEvents(team, result.winnerSide === 'CHALLENGER', true));
+    await track('battle_finished', { mode: 'TOWER', won: result.winnerSide === 'CHALLENGER' }, userId);
     const achievementsUnlocked = await syncAchievementsSafe(userId);
     return NextResponse.json({ success: true, ...result, achievementsUnlocked });
   } catch (err) {

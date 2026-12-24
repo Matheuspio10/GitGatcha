@@ -7,6 +7,7 @@ import { Copy, Crown, LinkSimple, SignOut, UsersThree, X } from '@phosphor-icons
 import { useLocale, useTranslations } from 'next-intl';
 import { UserAvatar } from '@/components/UserAvatar';
 import { copyText } from '@/components/ShareButtons';
+import { measure } from '@/lib/measure';
 import { LEAGUE_GROUP_NAME_MAX, normalizeGroupCode, rankGroup } from '@/lib/league';
 
 // ─── What GET /api/league/groups answers ────────────────────────────────────
@@ -200,6 +201,7 @@ function GroupCard({ group, max, onChange }: { group: Group; max: number; onChan
 
   const copy = async (text: string) => {
     await copyText(text, t('copyPrompt'));
+    measure('share_clicked', { kind: 'league', channel: 'copy' });
     toast.success(t('copied'));
   };
   const inviteLink = () => `${window.location.origin}/league?join=${group.code}`;

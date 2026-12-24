@@ -9,6 +9,7 @@ import { GUEST_COOKIE, claimGuestPull } from '@/lib/guestPack';
 import { REFERRAL_COOKIE } from '@/lib/referral';
 import { attachReferrer, payReferralSafe } from '@/lib/referralService';
 import { apiError, readBody, routeError } from '@/lib/apiResponse';
+import { track } from '@/lib/productEventService';
 import { z } from 'zod';
 
 const USERNAME_MIN = 3;
@@ -73,6 +74,10 @@ export async function POST(req: Request) {
       cookieStore.delete(REFERRAL_COOKIE);
       // Signed up with GitHub: the referral can be paid right away
       await payReferralSafe(userId);
+      // Only to measure: it must not cost the player anything
+      const account = await prisma.account.findFirst({ where: { userId }, select: { provider: true } }).catch(() => null);
+      const provider = account?.provider === 'github' || account?.provider === 'google' ? account.provider : 'email';
+      await track('signup_completed', { provider }, userId);
     }
 
     return NextResponse.json({ success: true, username, starterPack, guestCards });

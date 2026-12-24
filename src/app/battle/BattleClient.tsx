@@ -13,6 +13,7 @@ import type { AchievementUnlockNotice } from '@/lib/achievementToast';
 import type { BattleRewards, LeagueMode } from '@/lib/battleConfig';
 import { TowerPanel } from './TowerPanel';
 import { ShareButtons, copyText } from '@/components/ShareButtons';
+import { measure } from '@/lib/measure';
 import { BattleReplay, type LiveBattleResult, type LoyaltyUnlock, type RankedResult } from '@/components/BattleReplay';
 import { challengeLink } from '@/lib/challenges';
 import { CHALLENGE_STAKE_MAX } from '@/lib/battleConfig';
@@ -171,6 +172,7 @@ export default function BattleClient({ userCards, userId, powerCap, userBits }: 
         if (data.battle?.isOpen) {
           const link = challengeLink(window.location.origin, data.battle.id);
           await copyText(link, t('toasts.sharePrompt'));
+          measure('share_clicked', { kind: 'challenge', channel: 'copy' });
           toast.success(t('toasts.linkCopiedShare'));
         } else {
           toast.success(t('toasts.sent'));
@@ -257,7 +259,7 @@ export default function BattleClient({ userCards, userId, powerCap, userBits }: 
           live={replayData.live}
           onReset={resetBattle}
           shareSlot={replayData.battleId && (
-            <ShareButtons url={`${window.location.origin}${replayPath(replayData.battleId)}`} text={t('results.shareText')} />
+            <ShareButtons kind="replay" url={`${window.location.origin}${replayPath(replayData.battleId)}`} text={t('results.shareText')} />
           )}
         />
       </div>
@@ -411,7 +413,7 @@ export default function BattleClient({ userCards, userId, powerCap, userBits }: 
                   <div className="flex gap-2">
                     {c.isOpen && (
                       <button
-                        onClick={async () => { await copyText(challengeLink(window.location.origin, c.id), t('toasts.sharePrompt')); toast.success(t('toasts.linkCopied')); }}
+                        onClick={async () => { await copyText(challengeLink(window.location.origin, c.id), t('toasts.sharePrompt')); measure('share_clicked', { kind: 'challenge', channel: 'copy' }); toast.success(t('toasts.linkCopied')); }}
                         className="px-3 py-1.5 rounded-lg border border-slate-600 text-xs font-bold text-slate-200 hover:bg-slate-800"
                       >
                         {t('challenge.copyLink')}

@@ -9,6 +9,7 @@ import bcrypt from 'bcryptjs';
 import { grantGithubLinkRewards } from '@/lib/githubLink';
 import { payReferralSafe } from '@/lib/referralService';
 import { getClientIp, rateLimit } from '@/lib/rateLimit';
+import { track } from './productEventService';
 
 export const authOptions: NextAuthOptions = {
   // The adapter is typed for a plain client; the global `omit: password` only drops a column it never reads
@@ -42,7 +43,10 @@ export const authOptions: NextAuthOptions = {
           rateLimit(`login:email-ip:${credentials.email.toLowerCase()}:${ip}`, 10, 900),
           rateLimit(`login:ip:${ip}`, 30, 900),
         ]);
-        if (!byEmailAndIp.ok || !byIp.ok) throw new Error('TooManyAttempts');
+        if (!byEmailAndIp.ok || !byIp.ok) {
+          await track('blocked', { scope: 'login' }, null);
+          throw new Error('TooManyAttempts');
+        }
 
         // The only query that loads the password hash (omitted everywhere else, see prisma.ts)
         const user = await prisma.user.findUnique({

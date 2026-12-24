@@ -3,7 +3,7 @@
 > Cole o bloco abaixo numa sessão nova. Vale para qualquer agente. Reescreva este arquivo ao terminar a missão.
 
 ```text
-Você vai seguir a fase F1 no Git Gacha com GG-ANALYTICS-001 e depois GG-ECON-001.
+Você vai seguir a fase F1 no Git Gacha com GG-ECON-001 e depois GG-UI-001.
 A GG-INFRA-001 e a GG-ADMIN-001 estão em teste.
 
 ANTES DE COMEÇAR
@@ -13,11 +13,11 @@ Pergunte ao dono se ele já rodou scripts/restore-test.mjs com a chave dele e se
 Com a linha da restauração na tabela e um aviso recebido, a GG-INFRA-001 e a GG-ADMIN-001 viram DONE.
 
 OBJETIVO
-Saber quantas pessoas jogam por vontade própria, e parar de pagar quem não joga.
+Parar de pagar quem não joga, e deixar o replay utilizável no celular.
 
 O QUE ENTREGAR (uma branch e uma PR em português por tarefa, merge só com OK do dono)
-- GG-ANALYTICS-001: contar pessoas por ação voluntária, nunca por linha de BITS.
 - GG-ECON-001: o prêmio fica guardado e só entra no saldo quando a pessoa abre o jogo e resgata.
+- GG-UI-001: replay curto e com controles visíveis em 375 px.
 
 LIMITES
 - Produção só com OK do dono, a cada vez, para escrever ou ler.
@@ -30,5 +30,5 @@ PRONTO QUANDO
 
 AO TERMINAR
 Atualize roadmap.json, rode npm run roadmap, atualize docs/PROJECT_STATUS.md e reescreva este arquivo
-para GG-UI-001 e GG-UI-002. Diga o que não foi testado.
+para GG-UI-002 e GG-UI-003. Diga o que não foi testado.
 ```

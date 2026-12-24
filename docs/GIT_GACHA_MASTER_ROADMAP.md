@@ -10,7 +10,7 @@
 | Fase | Nome | Objetivo | Estado | Tarefas | Feitas |
 | --- | --- | --- | --- | ---: | ---: |
 | F0 | Auditoria | Saber o que existe, o que funciona e se alguém joga. | DONE | 1 | 1 |
-| F1 | Integridade e confiança | Nada que tenha prazo, risco de plataforma ou número enganoso continua aberto. | READY | 7 | 2 |
+| F1 | Integridade e confiança | Nada que tenha prazo, risco de plataforma ou número enganoso continua aberto. | READY | 7 | 3 |
 | F2 | Primeira sessão sem quebras | Um desconhecido vai da página inicial ao fim da primeira batalha no celular sem travar, sem perder o time e sem apanhar. | READY | 11 | 0 |
 | F3 | Porta de entrada: a sua carta | Digitar um @ e ver a própria carta em segundos, sem login, com uma história para contar. | PLANNED | 8 | 0 |
 | F4 | Repo do Dia | Um motivo de verdade para voltar amanhã: um repositório real por dia, igual para todos, vencível com time emprestado. | PLANNED | 3 | 1 |
@@ -40,7 +40,6 @@ flowchart LR
 | ---: | --- | --- | --- | --- | --- | --- | --- |
 | 3 | [GG-INFRA-001](#gg-infra-001) | Avisar se o backup falhar e testar uma restauração | P0 | P | 2027-02-21 | — | dono + agente |
 | 5 | [GG-ADMIN-001](#gg-admin-001) | Ser avisado quando algo quebra | P1 | P | Próximos 7 dias | — | agente |
-| 6 | [GG-ANALYTICS-001](#gg-analytics-001) | Medir pessoas, não pagamentos automáticos | P1 | M | Próximos 7 dias | — | agente |
 | 7 | [GG-ECON-001](#gg-econ-001) | Parar de pagar quem não joga | P1 | P | Próximos 7 dias | — | agente |
 | 8 | [GG-UI-001](#gg-ui-001) | Replay utilizável no celular | P1 | P | Próximos 7 dias | — | agente |
 | 9 | [GG-UI-002](#gg-ui-002) | Primeiros passos não podem cobrir o pack | P1 | P | Próximos 7 dias | — | agente |
@@ -185,15 +184,15 @@ flowchart LR
 
 #### GG-ANALYTICS-001
 
-**Medir pessoas, não pagamentos automáticos** · P1 · READY · feature · tamanho M · Próximos 7 dias · agente
+**Medir pessoas, não pagamentos automáticos** · P1 · DONE · feature · tamanho M · Próximos 7 dias · agente
 
 - **Por quê:** O ROADMAP contava 11 a 13 jogadores ativos por semana. Eram contas paradas recebendo prêmio de Sprint. A atividade real desde outubro é de 1 pessoa.
 - **Para o jogador:** Nenhuma mudança visível.
-- **Solução:** Tabela ProductEvent sem IP nem texto livre, com expurgo. Começar com session_start, landing_view, own_card_preview, signup_completed, battle_finished, daily_finished e share_clicked. Um script de leitura com o painel semanal.
+- **Solução:** Tabela ProductEvent sem IP nem texto livre, com expurgo. Nove eventos, listados em ANALYTICS.md; own_card_preview entra com a GG-GROWTH-002. Painel semanal em npm run metrics e página /privacy, onde a medição pode ser desligada.
 - **Alternativa:** PostHog ou Umami no plano grátis.
 - **Arquivos:** `prisma/schema.prisma`, `docs/product/ANALYTICS.md`
 - **Pronto quando:** D1, D7 e funil saem de um comando só, em números agregados; Pagamento automático não conta como atividade; Política de privacidade cita a coleta.
-- **Testes:** Teste de que só ações da pessoa contam como atividade.
+- **Testes:** productEvents.test.ts e o cenário testMeasurement em concurrency-test.ts: prêmio automático não conta, visitante que cria conta é uma pessoa só, quem pede para não ser medido não é.
 - **Métrica:** Eventos com pergunta definida: 100%.
 - **Risco:** Coletar mais do que precisa.
 - **Depende de:** — · **Libera:** `GG-GROWTH-003`, `GG-PVE-002`

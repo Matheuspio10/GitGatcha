@@ -97,7 +97,7 @@ export default async function ReplayPage({ params }: Props) {
           shareUrl={url}
           shareText={shareText}
         />
-        <ShareButtons url={url} text={shareText} />
+        <ShareButtons kind="replay" url={url} text={shareText} />
       </div>
 
       <div className="mt-10 text-center">

@@ -1,6 +1,6 @@
 # Medição: gente, funil e portão
 
-> O que medir, como, e que número manda seguir ou parar. 23/12/2026. Tarefa GG-ANALYTICS-001.
+> O que medir, como, e que número manda seguir ou parar. 24/12/2026. Tarefa GG-ANALYTICS-001.
 
 ## 1. O erro que este documento existe para evitar
 
@@ -43,26 +43,35 @@ Leitura com cuidado: o grupo era pequeno, provavelmente de conhecidos (inferênc
 
 ## 4. Eventos
 
-Uma tabela `ProductEvent`: `id`, `name`, `userId` ou `anonId`, `props` (JSON pequeno), `createdAt`. Sem IP, sem texto livre, sem login do GitHub digitado. Expurgo em 180 dias.
+Tabela `ProductEvent`, no ar com a GG-ANALYTICS-001. Regras em `src/lib/productEvents.ts`, conferência em `productEventSchemas.ts`, gravação em `productEventService.ts`. Cada campo é um código curto de uma lista fixa: sem IP, sem texto livre, sem login digitado. Tudo é apagado depois de 180 dias, pela rotina diária.
 
-| Evento | Quando | Campos | Pergunta |
-|---|---|---|---|
-| `session_start` | Primeira visita do dia | `locale`, `device` | Quem volta? |
-| `landing_view` | Visitante abre página pública | `page`, `src` | De onde vêm? |
-| `own_card_preview` | Prévia mostrada | `result` | A porta de entrada funciona? |
-| `daily_started` | Primeira escolha no desafio | `date` | Quem tenta? |
-| `daily_finished` | Resultado final | `date`, `solved`, `attempts` | Quem termina? |
-| `guest_pack_opened` | Pack de visitante | `result` | Quantos barramos? |
-| `signup_completed` | Apelido escolhido | `provider`, `src` | O que converte? |
-| `pack_opened` | Abertura | `pack_id`, `source` | Ritmo do ciclo |
-| `team_changed` | Time salvo diferente | `swapped` | Há estratégia? |
-| `battle_finished` | Fim | `mode`, `won` | Qual modo é usado? |
-| `share_clicked` | Compartilhar | `kind`, `channel` | O que se espalha? |
-| `blocked` | Limite ou erro visível | `code`, `route` | Onde perdemos gente? |
+| Evento | Quando | Campos | É ação? | Pergunta |
+|---|---|---|---|---|
+| `session_start` | Primeira visita do dia | `device`, `locale` | Não | Quem volta? |
+| `landing_view` | Visitante abre página pública, uma vez por dia e página | `page`, `src` | Não | De onde vêm? |
+| `guest_pack_opened` | Pack de visitante aberto | nenhum | Sim | A entrada funciona? |
+| `signup_completed` | Apelido escolhido pela primeira vez | `provider` | Não | O que converte? |
+| `pack_opened` | Abertura de pack | `pack` | Sim | Ritmo do ciclo |
+| `battle_finished` | Fim da batalha, só para quem está jogando | `mode`, `won` | Sim | Qual modo é usado? |
+| `daily_finished` | Desafio terminado, uma vez por desafio | `challenge`, `solved`, `attempts` | Sim | Quem termina? |
+| `share_clicked` | Compartilhar | `kind`, `channel` | Sim | O que se espalha? |
+| `blocked` | Barrado por limite de pedidos ou de login, uma vez por dia e limite | `scope` | Não | Onde perdemos gente? |
 
-Começar por `session_start`, `landing_view`, `signup_completed`, `battle_finished` e `share_clicked`. Os do desafio e da prévia entram junto com cada recurso.
+**Ainda não existem**, e entram com cada recurso: `own_card_preview` (GG-GROWTH-002), `daily_started` (GG-PVE-002) e `team_changed`. A origem dentro do link compartilhado é da GG-GROWTH-003. Hoje `src` vem só do convite (`?ref=`) e do site anterior, reduzido a um nome como `reddit`.
 
-**Privacidade.** `anonId` é aleatório, vive num cookie próprio e aparece na política de privacidade. Relatórios são sempre agregados. Recortes por idioma, aparelho ou origem com menos de 5 pessoas não são publicados. Regras gerais em [`PRIVACY_AND_LICENSING.md`](PRIVACY_AND_LICENSING.md).
+**Quem é a mesma pessoa.** Visitante tem um número aleatório no cookie `gg_anon`. No cadastro ou na primeira visita depois do login, as visitas dele passam para a conta, e a pessoa conta uma vez só. Num computador dividido, as visitas ficam com quem entrar primeiro.
+
+**Quem fica de fora.**
+
+- **Quem desliga a medição em `/privacy`.** Apaga o que já foi medido e tira a pessoa dos totais. A escolha fica na conta (`User.measureOffAt`) e vale em todo aparelho. Sem conta, vale no navegador por um ano.
+- **Quem pede ao navegador para não ser rastreado** (Do Not Track ou Global Privacy Control). Nada é gravado por aquele navegador. Se a pessoa tem conta, batalhas e BITS dela ainda entram nos totais, e a página diz isso.
+- **Previews da Vercel.** Não gravam nada.
+
+Por isso os totais ficam um pouco abaixo do real.
+
+**Dá para forjar.** `share_clicked`, `daily_finished` e as visitas vêm do navegador. Há limites por endereço, e ação de quem nunca visitou é recusada, mas alguém insistente ainda pode inventar visitantes. Desconfie de um salto sem explicação antes de decidir o portão.
+
+**Privacidade.** Relatórios são sempre agregados. O painel não mostra origem com menos de 5 pessoas. Regras gerais em [`PRIVACY_AND_LICENSING.md`](PRIVACY_AND_LICENSING.md).
 
 ## 5. Funil
 
@@ -153,7 +162,7 @@ SELECT coorte, COUNT(*)::int AS contas,
 FROM base GROUP BY 1 ORDER BY 1;
 ```
 
-Conta como retorno só ação com data. Visita sem ação aparece quando `session_start` existir.
+Conta como retorno só ação com data. Para o acompanhamento semanal, use o painel da seção 9: ele também conta visitantes e não usa a data das cartas, que muda em trocas.
 
 ### WAC3, para quando o Repo do Dia existir
 
@@ -199,4 +208,25 @@ Com 100 pessoas, um D1 observado de 20% pode ser, de verdade, de 13 a 29%. Por i
 
 ## 9. Painel semanal
 
-Um comando, sete linhas: pessoas com ação, novas, D1, D7, desafios terminados, compartilhamentos e barradas. Se uma linha não muda decisão nenhuma por um mês, ela sai.
+```powershell
+npm run metrics
+```
+
+Lê o banco de desenvolvimento e imprime por semana: pessoas com ação, novas, D1, D7, desafios terminados, compartilhamentos e barradas. Depois vêm o funil e as origens. `-- --weeks 8` muda o período, e `-- --exclude ana,bia` tira conhecidos da conta (o portão da seção 8 pede isso).
+
+**Em produção, só com OK do dono, a cada vez.** O comando só lê, numa transação de leitura, e só imprime totais:
+
+```powershell
+node --env-file=.env.prod --import tsx scripts/metrics.ts
+```
+
+Como ler:
+
+- **Ação** é evento marcado "Sim" na seção 4, batalha enviada ou linha de BITS que só nasce de um clique da pessoa (`BITS_REASON_IS_ACTION`). Prêmio automático nunca conta, e um teste garante isso.
+- **Dia** vira à meia-noite de Brasília. Quem joga às 20h e às 22h jogou um dia só.
+- **Dia zero** é a primeira ação da pessoa em toda a história, não a criação da conta. Quem cria conta e nunca age não entra em Novas nem na base. Contas de antes de 13/10/2026 nunca contam como novas, porque parte do que fizeram não foi registrada.
+- **D1 e D7** são o dia exato. A base só inclui quem já teve o dia inteiro para voltar.
+- **Porcentagem** só aparece com 50 pessoas ou mais, junto com a margem.
+- Antes desta tarefa não havia evento. Semanas antigas mostram só batalhas e BITS, e visitante não aparece.
+
+Se uma linha não muda decisão nenhuma por um mês, ela sai.

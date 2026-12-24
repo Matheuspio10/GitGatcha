@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma';
 import { resolveRandomBattle, resolveRankedBattle, getBalancedPowerCap, NoOpponentError, NoRankedOpponentError } from '@/lib/battleService';
 import { LEAGUES, isLeagueMode, type LeagueMode } from '@/lib/battleConfig';
 import { advanceMissionsSafe } from '@/lib/economyService';
+import { track } from '@/lib/productEventService';
 import { battleEvents } from '@/lib/missionUtils';
 import { syncAchievementsSafe } from '@/lib/achievementService';
 import { getServerSession } from 'next-auth';
@@ -107,6 +108,7 @@ export async function POST(req: Request) {
     }
 
     await advanceMissionsSafe(userId, battleEvents(cTeamCards, result.winnerSide === 'CHALLENGER'));
+    await track('battle_finished', { mode: leagueMode, won: result.winnerSide === 'CHALLENGER' }, userId);
 
     // Wins, XP (level) and loyalty can reach achievement tiers; never throws
     const achievementsUnlocked = await syncAchievementsSafe(userId);

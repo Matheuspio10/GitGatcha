@@ -33,7 +33,7 @@ export function ReplayViewer({ replay, names, spectator, shareUrl, shareText }: 
           spectator={spectator}
           onReset={() => setOpen(false)}
           resetLabel={t('close')}
-          shareSlot={<ShareButtons url={shareUrl} text={shareText} />}
+          shareSlot={<ShareButtons kind="replay" url={shareUrl} text={shareText} />}
         />
       )}
     </>

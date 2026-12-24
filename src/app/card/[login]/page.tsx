@@ -65,7 +65,7 @@ export default async function CardPage({ params }: Props) {
         </p>
 
         <div className="mt-6">
-          <ShareButtons url={url} text={t('shareText', { name: card.name, rarity: card.rarity })} />
+          <ShareButtons kind="card" url={url} text={t('shareText', { name: card.name, rarity: card.rarity })} />
         </div>
 
         {!user && (

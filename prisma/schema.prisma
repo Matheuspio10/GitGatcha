@@ -53,6 +53,8 @@ model User {
   // Equipped profile cosmetics (collections.ts): a title id and an avatar frame id, checked against unlocks when set
   title              String?
   frame              String?
+  // Asked not to be measured on /privacy (productEventService.ts)
+  measureOffAt       DateTime?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
@@ -76,6 +78,7 @@ model User {
   leagueLineups       LeagueLineup[]
   leagueGroupsOwned   LeagueGroup[]       @relation("LeagueGroupOwner")
   leagueGroups        LeagueGroupMember[]
+  productEvents       ProductEvent[]
 
   @@index([referredById])
 }
@@ -544,6 +547,21 @@ model LeagueGroupMember {
 
   @@id([groupId, userId])
   @@index([userId])
+}
+
+model ProductEvent {
+  id        String   @id // random, or built from the person and the day for what counts once (productEvents.ts)
+  name      String
+  userId    String?
+  anonId    String? // visitor without an account (random cookie)
+  props     Json     @default("{}")
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+  @@index([userId])
+  @@index([anonId])
 }
 
 model BitsTransaction {
