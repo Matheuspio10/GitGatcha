@@ -132,6 +132,7 @@
     "swapFailed": "Não deu para trocar a missão"
   },
   "rewards": {
+    "nothingStored": "Não há nada guardado para resgatar",
     "claimFailed": "Não deu para resgatar as recompensas"
   },
   "guest": {

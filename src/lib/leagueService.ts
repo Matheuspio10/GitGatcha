@@ -1,5 +1,4 @@
 import { prisma } from './prisma';
-import { addBits } from './bitsLedger';
 import { lockUser, UserFacingError } from './userLock';
 import { pushNotification } from './notifications';
 import { rankWithTies } from './sprints';
@@ -8,6 +7,7 @@ import { describeError } from './failureAlert';
 import {
   LEAGUE_CLOSE_DELAY_HOURS,
   LEAGUE_FORM_WEEKS,
+  LEAGUE_MAX_REPEATS,
   LEAGUE_PARTICIPATION_BITS,
   LEAGUE_ROUND_DAYS,
   currentAndNextRound,
@@ -23,6 +23,8 @@ import {
   type Ownership,
 } from './league';
 import { storedText } from './storedText';
+import { storePrize } from './storedPrizeService';
+import { PRIZE_DAYS } from './storedPrizes';
 
 /**
  * The Dev League in the database (rules in league.ts, plan in docs/liga-cartola.md).
@@ -183,14 +185,14 @@ async function ownCardsOf(userIds: string[]): Promise<Map<string, string[]>> {
 
 /**
  * Players who didn't pick for `round` repeat their previous lineup (L9), as long
- * as they could still save it (L6, L13). Idempotent. Exported for the concurrency test.
+ * as they could still save it (L6, L13) and open the game now and then (LEAGUE_MAX_REPEATS). Idempotent. Exported for the concurrency test.
  */
 export async function copyLineups(round: { id: string; startsAt: Date }) {
   const previousId = roundIdOf(new Date(round.startsAt.getTime() - LEAGUE_ROUND_DAYS * DAY_MS));
   const [previous, prices] = await Promise.all([
     prisma.leagueLineup.findMany({
-      where: { roundId: previousId, user: { leagueLineups: { none: { roundId: round.id } } } },
-      select: { userId: true, cardIds: true, captainId: true },
+      where: { roundId: previousId, repeats: { lt: LEAGUE_MAX_REPEATS }, user: { leagueLineups: { none: { roundId: round.id } } } },
+      select: { userId: true, cardIds: true, captainId: true, repeats: true },
     }),
     marketPrices(round.id),
   ]);
@@ -198,10 +200,31 @@ export async function copyLineups(round: { id: string; startsAt: Date }) {
   if (repeated.length === 0) return 0;
   // Kept as they were, even if the new prices pass the budget: nobody chose them again
   const { count } = await prisma.leagueLineup.createMany({
-    data: repeated.map(l => ({ roundId: round.id, userId: l.userId, cardIds: l.cardIds, captainId: l.captainId, cost: lineupCost(l.cardIds, prices) })),
+    data: repeated.map(l => ({ roundId: round.id, userId: l.userId, cardIds: l.cardIds, captainId: l.captainId, cost: lineupCost(l.cardIds, prices), repeats: l.repeats + 1 })),
     skipDuplicates: true,
   });
   return count;
+}
+
+/** Lineups repeat in the daily cron (vercel.json), this many hours into the round. */
+const COPY_HOUR = 6;
+
+/**
+ * The player opened the game: their lineup may go on repeating. Only the
+ * running round's (or a later) one: once a round started without them, a visit
+ * must not put last week's lineup in halfway. Never throws.
+ */
+export async function noteLeagueVisit(userId: string, now = new Date()): Promise<void> {
+  try {
+    const { current } = currentAndNextRound(now);
+    // Before the cron runs on Monday, last round's lineup is still the one to repeat
+    const notCopiedYet = now.getTime() < current.getTime() + COPY_HOUR * 3600_000;
+    const from = roundIdOf(notCopiedYet ? new Date(current.getTime() - LEAGUE_ROUND_DAYS * DAY_MS) : current);
+    // Raw: `updatedAt` breaks ties in the ranking and must stay the day it was picked
+    await prisma.$executeRaw`UPDATE "LeagueLineup" SET "repeats" = 0 WHERE "userId" = ${userId} AND "repeats" > 0 AND "roundId" >= ${from}`;
+  } catch (err) {
+    console.error('[League] visit not noted:', describeError(err));
+  }
 }
 
 /** Saves the player's lineup for the next round (the one that hasn't started). */
@@ -218,7 +241,7 @@ export async function saveLineup(userId: string, cardIds: string[], captainId: s
   await prisma.leagueLineup.upsert({
     where: { roundId_userId: { roundId: round.id, userId } },
     create: { roundId: round.id, userId, cardIds, captainId, cost },
-    update: { cardIds, captainId, cost },
+    update: { cardIds, captainId, cost, repeats: 0 },
   });
   return { roundId: round.id, cost };
 }
@@ -245,7 +268,7 @@ export async function closeDueRounds(now: Date, deadline: number): Promise<numbe
   return closed;
 }
 
-/** Ranks and pays one round once (the round row is locked and re-checked). Exported for the concurrency test. */
+/** Ranks one round and stores its prizes, once (the round row is locked and re-checked). Exported for the concurrency test. */
 export async function closeRound(roundId: string, now: Date): Promise<boolean> {
   return prisma.$transaction(async (tx) => {
     const [row] = await tx.$queryRaw<{ closedAt: Date | null }[]>`SELECT "closedAt" FROM "LeagueRound" WHERE "id" = ${roundId} FOR UPDATE`;
@@ -253,15 +276,15 @@ export async function closeRound(roundId: string, now: Date): Promise<boolean> {
 
     const lineups = await tx.leagueLineup.findMany({ where: { roundId }, select: { userId: true, points: true }, orderBy: [{ points: 'desc' }, { userId: 'asc' }] });
     const ranked = rankWithTies(lineups.map(l => ({ ...l, score: l.points })));
-    // Paid in id order, the same lock order as the season and Sprint closes
+    // Stored for the player to claim, in id order, the same lock order as the season and Sprint closes
     for (const r of [...ranked].sort((a, b) => a.userId.localeCompare(b.userId))) {
       const prize = leagueRewardFor(r.position);
       const bits = LEAGUE_PARTICIPATION_BITS + prize;
       await tx.leagueLineup.update({ where: { roundId_userId: { roundId, userId: r.userId } }, data: { position: r.position, rewardBits: bits } });
       await lockUser(tx, r.userId);
-      await addBits(r.userId, bits, 'league_reward', { tx, detail: storedText('leagueRewardDetail', { round: roundId, position: r.position }) });
+      await storePrize(tx, `league:${roundId}:${r.userId}`, r.userId, bits, 'league_reward', storedText('leagueRewardDetail', { round: roundId, position: r.position }), now);
       await pushNotification(tx, r.userId, 'league_result',
-        storedText('leagueResult', { round: roundId, points: r.points, position: r.position, total: ranked.length, bits }), '/league');
+        storedText('leaguePrize', { round: roundId, points: r.points, position: r.position, total: ranked.length, bits, days: PRIZE_DAYS }), '/store');
     }
     await tx.leagueRound.update({ where: { id: roundId }, data: { closedAt: now } });
     return true;

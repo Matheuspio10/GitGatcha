@@ -9,6 +9,8 @@ import { grantXP } from './xpService';
 import { asJson, lockUser, withUserLock, UserFacingError } from './userLock';
 import { pushNotification } from './notifications';
 import { closeDueSeasons, recordSeasonProgress } from './seasonService';
+import { storePrize } from './storedPrizeService';
+import { PRIZE_DAYS } from './storedPrizes';
 import { RANKED_SEARCH_WINDOWS } from './ranks';
 import {
   BALANCED_POWER_CAP_MULTIPLIER,
@@ -109,8 +111,11 @@ export interface RatingChange {
   loser: { before: number; after: number };
 }
 
-/** Applies a rated PvP result to both players, reading their current ratings under a lock. */
-async function applyPvpRating(winnerId: string, loserId: string): Promise<RatingChange | null> {
+/**
+ * Applies a rated PvP result to both players, reading their current ratings under a lock.
+ * `awayId`: the player who isn't here (a saved team in Ranked), whose promotion waits to be claimed.
+ */
+async function applyPvpRating(winnerId: string, loserId: string, awayId?: string): Promise<RatingChange | null> {
   return prisma.$transaction(async (tx) => {
     // Always lock in the same order so two simultaneous results can't deadlock
     for (const id of [winnerId, loserId].sort()) await lockUser(tx, id);
@@ -124,8 +129,8 @@ async function applyPvpRating(winnerId: string, loserId: string): Promise<Rating
     await tx.user.update({ select: { id: true }, where: { id: winnerId }, data: { rating: newWinnerRating } });
     await tx.user.update({ select: { id: true }, where: { id: loserId }, data: { rating: newLoserRating } });
     // Season: battles played, peak rating and first-time rank promotions
-    await recordSeasonProgress(tx, winnerId, newWinnerRating);
-    await recordSeasonProgress(tx, loserId, newLoserRating);
+    await recordSeasonProgress(tx, winnerId, newWinnerRating, winnerId === awayId);
+    await recordSeasonProgress(tx, loserId, newLoserRating, loserId === awayId);
     return {
       winner: { before: winner.rating, after: newWinnerRating },
       loser: { before: loser.rating, after: newLoserRating },
@@ -567,7 +572,7 @@ export async function resolveRankedBattle(challengerId: string, challengerTeamCa
   };
 
   const ratingChange = await afterBattle('Rating', null, () =>
-    applyPvpRating(playerWon ? challengerId : opponent.id, playerWon ? opponent.id : challengerId));
+    applyPvpRating(playerWon ? challengerId : opponent.id, playerWon ? opponent.id : challengerId, opponent.id));
   const xpResult = await afterBattle('XP', null, () => grantXP(challengerId, rewards.xp));
   await afterBattle('Stamina', undefined, () => spendCardStamina(challengerTeamCards.map(c => c.id)));
   const unlocksMap = await afterBattle('Loyalty', new Map<string, MilestoneUnlock[]>(), () => processPostBattleCardStats(cTeam.map(c => {
@@ -575,15 +580,15 @@ export async function resolveRankedBattle(challengerId: string, challengerTeamCa
     return { userCardId: c.id, damageDealt: state?.statsDealtDamage || 0, won: playerWon, critsLanded: state?.statsCritsLanded || 0, passivesTriggered: state?.statsPassivesTriggered || 0 };
   })));
 
-  // Tell the defender how their saved team did (and pay the defense)
+  // Tell the defender how their saved team did (what the defense won waits for them)
   await afterBattle('Defender', undefined, () => withUserLock(opponent.id, async (tx) => {
     const mine = ratingChange ? (playerWon ? ratingChange.loser : ratingChange.winner) : null;
     const delta = mine ? mine.after - mine.before : 0;
     const signed = `${delta >= 0 ? '+' : ''}${delta}`;
-    if (!playerWon) await addBits(opponent.id, RANKED_DEFENSE_WIN_BITS, 'battle_reward', { tx, detail: storedText('rankedDefenseDetail', { name: who }) });
+    if (!playerWon) await storePrize(tx, `defense:${battle.id}`, opponent.id, RANKED_DEFENSE_WIN_BITS, 'battle_reward', storedText('rankedDefenseDetail', { name: who }));
     await pushNotification(tx, opponent.id, 'ranked_defense', playerWon
       ? storedText('rankedDefenseLost', { who, rating: signed })
-      : storedText('rankedDefenseHeld', { who, rating: signed, bits: RANKED_DEFENSE_WIN_BITS }), '/battle');
+      : storedText('rankedDefensePrize', { who, rating: signed, bits: RANKED_DEFENSE_WIN_BITS, days: PRIZE_DAYS }), playerWon ? '/battle' : '/store');
   }));
 
   const rating = ratingChange ? (playerWon ? ratingChange.winner : ratingChange.loser) : null;

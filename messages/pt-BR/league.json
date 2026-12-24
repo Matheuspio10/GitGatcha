@@ -73,7 +73,7 @@
     "friends": "Entre amigos",
     "noPlayers": "Ninguém jogando esta rodada ainda.",
     "you": "você",
-    "last": "Última rodada ({date}): {points} pts, {position}º de {players}. +{bits} BITS."
+    "last": "Última rodada ({date}): {points} pts, {position}º de {players}. Prêmio: {bits} BITS."
   },
   "groups": {
     "intro": "Jogue contra os seus amigos: uma liga privada ranqueia os membros pelas escalações que eles já jogam. Não paga BITS a mais; vale a moral.",

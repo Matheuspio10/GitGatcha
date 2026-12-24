@@ -51,6 +51,7 @@ Tabela `ProductEvent`, no ar com a GG-ANALYTICS-001. Regras em `src/lib/productE
 | `landing_view` | Visitante abre página pública, uma vez por dia e página | `page`, `src` | Não | De onde vêm? |
 | `guest_pack_opened` | Pack de visitante aberto | nenhum | Sim | A entrada funciona? |
 | `signup_completed` | Apelido escolhido pela primeira vez | `provider` | Não | O que converte? |
+| `prize_claimed` | Prêmio guardado resgatado | nenhum | Sim | O prêmio traz a pessoa de volta? |
 | `pack_opened` | Abertura de pack | `pack` | Sim | Ritmo do ciclo |
 | `battle_finished` | Fim da batalha, só para quem está jogando | `mode`, `won` | Sim | Qual modo é usado? |
 | `daily_finished` | Desafio terminado, uma vez por desafio | `challenge`, `solved`, `attempts` | Sim | Quem termina? |

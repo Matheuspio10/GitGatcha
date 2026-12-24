@@ -6,7 +6,7 @@
 ## Veredito
 
 1. **O sorteio é honesto e deve ficar como está.** As chances mostradas na loja saem das mesmas constantes do sorteio e batem com a conta exata dos 36 packs.
-2. **O jogo paga quem não joga.** Desde 13/10, 98% dos BITS distribuídos foram prêmio automático de Sprint, quase todo para contas paradas. Corrigir em **GG-ECON-001**.
+2. **O jogo paga quem não joga.** Desde 13/10, 98% dos BITS distribuídos foram prêmio automático de Sprint, quase todo para contas paradas. **Corrigido em 24/12/2026 (GG-ECON-001):** o prêmio espera 7 dias e só entra no saldo quando a pessoa resgata.
 3. **Alguns textos prometem o que o filtro não faz.** O caso mais visível é o pack inicial, que todo jogador novo abre. Corrigir em **GG-PACK-001**.
 4. **O calendário de login pune quem volta todo dia.** Quem entra uma vez por dia consegue cerca de 4,4 resgates por semana, não 7. Corrigir em **GG-ECON-002**.
 5. **Repetidas são raras demais para justificar um sistema novo.** Manter a conversão automática em fragmentos. Não criar proteção contra repetidas.
@@ -203,12 +203,12 @@ Legendary é a raridade mais comum nas coleções atuais. É herança das regras
 | Torre | 1.600 | Por semana | Sim |
 | Conquistas | 10.350 no total | Uma vez | Sim |
 | Níveis | 1 pack por nível e BITS a cada 10 | Sem teto | Sim |
-| **Sprint diário** | 200, 120, 80 e 30 até o 10º | Por dia | **Não** |
-| **Sprint semanal** | 1.000, 600, 400 e 150 até o 10º | Por semana | **Não** |
-| **Liga Dev** | 50 e a tabela do Sprint semanal | Por semana | **Não**, a escalação se repete |
-| **Defesa no Ranked** | 20 por defesa | Sem limite | **Não** |
-| **Fim de temporada** | 100 a 1.200 | Por mês | **Não**, basta ter sido atacado |
-| **Promoção de elo** | 100 a 800 | Uma vez por elo em cada temporada | **Não**, uma defesa vencida também pode promover |
+| **Sprint diário** | 200, 120, 80 e 30 até o 10º | Por dia | Só no resgate, em até 7 dias |
+| **Sprint semanal** | 1.000, 600, 400 e 150 até o 10º | Por semana | Só no resgate, em até 7 dias |
+| **Liga Dev** | 50 e a tabela do Sprint semanal | Por semana | Só no resgate, em até 7 dias. A escalação se repete por até 2 rodadas sem visita |
+| **Defesa no Ranked** | 20 por defesa | Sem limite | Só no resgate, em até 7 dias |
+| **Fim de temporada** | 100 a 1.200 | Por mês | Só no resgate, em até 7 dias |
+| **Promoção de elo** | 100 a 800 | Uma vez por elo em cada temporada | Sim. A que vem de uma defesa espera o resgate |
 
 ### Gastos
 
@@ -337,14 +337,14 @@ Seis modelos foram comparados.
 
 ### GG-ECON-001: pagar só quem visita
 
-Decisão pendente: D-03. Horizonte: 7 dias.
+**Feita em 24/12/2026** (D-03 aprovada). Código em `src/lib/storedPrizeService.ts`, tabela `StoredPrize`, resgate no topo da Loja.
 
 | Regra | Valor-alvo |
 |---|---|
 | O que muda | Sprint diário, Sprint semanal, Liga Dev e fim de temporada |
 | No fechamento | Calcula a posição uma vez e guarda o prêmio. Não mexe no saldo |
 | No resgate | A pessoa abre o jogo e resgata tudo em um toque. Paga uma vez, em uma transação |
-| Validade | 7 dias após o fechamento. Prêmio vencido some e não é redistribuído |
+| Validade | Pelo menos 7 dias após o fechamento, sempre até o fim do dia mostrado na tela. Prêmio vencido some e não é redistribuído |
 | Máximo guardado de Sprints | 2.400 BITS para o 1º em tudo; 360 para o 4º ao 10º |
 | Liga Dev | A escalação se repete por no máximo 2 rodadas sem visita |
 | Mensagem | "Você tem 2 prêmios guardados", com a data em que vencem |
@@ -354,7 +354,9 @@ Cuidados na entrega:
 
 - Resultados anteriores à mudança contam como já pagos. Sem isso, todos receberiam de novo.
 - Os 68.050 BITS já pagos ficam com as contas.
-- A defesa no Ranked também paga 20 BITS a quem está ausente, e pode render uma promoção de elo. Para cumprir "conta sem visita não recebe BITS", os dois pagamentos precisam ir para o mesmo prêmio guardado.
+- A defesa no Ranked e a promoção de elo que vem dela vão para o mesmo prêmio guardado.
+- **Continuam imediatos**, porque nascem de algo que a pessoa fez: o desafio que ela mandou a um amigo e foi respondido em até 24 horas, e o convite aceito por quem conectou o GitHub.
+- O prêmio vencido some da tela na hora e do banco depois de 30 dias.
 - Se a D-05 tirar os Sprints do menu até haver população, quem não vê o Sprint não concorre a ele.
 
 ### GG-ECON-002: calendário que perdoa

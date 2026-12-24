@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma';
 import { getUserMissions, nextMissionReset, nextWeeklyReset } from '@/lib/economyService';
 import { utcDayStart } from '@/lib/missionUtils';
 import { leagueInvite } from '@/lib/leagueService';
+import { getStoredPrizes } from '@/lib/storedPrizeService';
 import StoreClient from './StoreClient';
 
 export default async function StorePage() {
@@ -12,11 +13,12 @@ export default async function StorePage() {
     redirect('/');
   }
 
-  const [missions, extra, league] = await Promise.all([
+  const [missions, extra, league, prizes] = await Promise.all([
     getUserMissions(user.id),
     prisma.user.findUnique({ where: { id: user.id }, select: { missionRerollAt: true } }),
     // The store never fails over the league card
     leagueInvite(user.id).catch(() => null),
+    getStoredPrizes(user.id).catch(() => []),
   ]);
   const now = new Date();
 
@@ -28,6 +30,7 @@ export default async function StorePage() {
       weeklyResetInMs={nextWeeklyReset(now).getTime() - now.getTime()}
       canRerollMission={!extra?.missionRerollAt || extra.missionRerollAt.getTime() < utcDayStart(now).getTime()}
       leagueInvite={league}
+      prizes={prizes}
     />
   );
 }

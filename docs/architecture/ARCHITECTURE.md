@@ -90,7 +90,7 @@ São 36 modelos. As migrações são aditivas e só rodam no deploy de produçã
 | Cartas | `Card`, `UserCard` | `Card` é uma linha por dev, compartilhada por todos os donos. `UserCard` permite uma cópia por dev e por jogador |
 | Medição | `ProductEvent` | Poucas ações, por 180 dias, sem IP nem texto livre ([ANALYTICS.md](../product/ANALYTICS.md)) |
 | Sorteio | `BoosterReserve`, `GithubCache`, `OrgMember`, `RecentPull`, `GuestPull` | A reserva guarda sorteios já feitos. Cada linha é usada uma vez e vale 7 dias |
-| Economia | `BitsTransaction`, `Mission`, `UserMission`, `UserAchievement` | `BitsTransaction` é o histórico completo e nunca é podado |
+| Economia | `BitsTransaction`, `StoredPrize`, `Mission`, `UserMission`, `UserAchievement` | `BitsTransaction` é o histórico completo e nunca é podado |
 | Batalha | `Battle`, `Season`, `SeasonResult`, `TowerRun`, `TowerFloorTeam` | `Battle` guarda times, log e estatísticas em JSON |
 | Social | `Friendship`, `CardGift`, `CardTrade`, `Sprint`, `SprintResult`, `League*` | Quase sem uso. Fica congelado, sem apagar dados |
 

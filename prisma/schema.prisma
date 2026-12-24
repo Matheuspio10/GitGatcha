@@ -79,6 +79,7 @@ model User {
   leagueGroupsOwned   LeagueGroup[]       @relation("LeagueGroupOwner")
   leagueGroups        LeagueGroupMember[]
   productEvents       ProductEvent[]
+  storedPrizes        StoredPrize[]
 
   @@index([referredById])
 }
@@ -509,6 +510,8 @@ model LeagueLineup {
   points     Int      @default(0)
   position   Int?
   rewardBits Int      @default(0)
+  // Rounds in a row it repeated without the player opening the game (LEAGUE_MAX_REPEATS)
+  repeats    Int      @default(0)
   updatedAt  DateTime @updatedAt
 
   round LeagueRound @relation(fields: [roundId], references: [id], onDelete: Cascade)
@@ -516,6 +519,7 @@ model LeagueLineup {
 
   @@id([roundId, userId])
   @@index([roundId, points])
+  @@index([userId])
 }
 
 // A private Dev League: players who joined with its invite code, ranked among
@@ -547,6 +551,23 @@ model LeagueGroupMember {
 
   @@id([groupId, userId])
   @@index([userId])
+}
+
+// A prize won while the player may be away: becomes BITS when claimed (storedPrizeService.ts)
+model StoredPrize {
+  id         String    @id // names what was won, so it can't be stored twice
+  userId     String
+  amount     Int
+  reason     String
+  detailText Json
+  createdAt  DateTime  @default(now())
+  expiresAt  DateTime
+  claimedAt  DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, claimedAt, expiresAt])
+  @@index([expiresAt])
 }
 
 model ProductEvent {

@@ -5,6 +5,8 @@ import { lockUser, type Tx } from './userLock';
 import { STARTING_RATING } from './battleConfig';
 import { PROMOTION_BITS, ranksReached, seasonEndFor, seasonRewardFor } from './seasons';
 import { gameName, storedText } from './storedText';
+import { storePrize } from './storedPrizeService';
+import { PRIZE_DAYS } from './storedPrizes';
 
 /**
  * The open season, closing any that already ended first. Cheap when nothing
@@ -17,8 +19,8 @@ export async function getCurrentSeason(now = new Date()) {
 }
 
 /**
- * Closes every open season whose end has passed: pays each PvP player for their
- * peak rank, records their result, resets every rating halfway to the start
+ * Closes every open season whose end has passed: stores each PvP player's prize for
+ * their peak rank, records their result, resets every rating halfway to the start
  * and opens the next season. Idempotent: the season row is locked and
  * re-checked, so two requests can't close (and pay) the same season twice.
  */
@@ -49,9 +51,9 @@ export async function closeDueSeasons(now = new Date()): Promise<number> {
         await tx.seasonResult.create({
           data: { seasonId: open.id, userId: p.id, finalRating: p.rating, peakRating: peak, tier: tier.id, rewardBits: bits, battles: p.seasonBattles },
         });
-        await addBits(p.id, bits, 'season_reward', { tx, detail: storedText('seasonRewardDetail', { season: open.id, tier: gameName.rank(tier) }) });
+        await storePrize(tx, `season:${open.id}:${p.id}`, p.id, bits, 'season_reward', storedText('seasonRewardDetail', { season: open.id, tier: gameName.rank(tier) }), now);
         await pushNotification(tx, p.id, 'season_end',
-          storedText('seasonEnd', { season: open.id, tier: gameName.rank(tier), bits, next: open.id + 1 }), '/leaderboard');
+          storedText('seasonPrize', { season: open.id, tier: gameName.rank(tier), bits, days: PRIZE_DAYS, next: open.id + 1 }), '/store');
       }
 
       // Soft reset (same rounding as Math.round): halfway back to the start
@@ -75,9 +77,10 @@ export async function closeDueSeasons(now = new Date()): Promise<number> {
 /**
  * After a rated PvP battle (inside its transaction, the player locked): counts
  * the battle for the season, raises the season peak and pays the first time
- * each rank is reached this season.
+ * each rank is reached this season. `away`: their saved team fought without
+ * them, so what it earned waits to be claimed.
  */
-export async function recordSeasonProgress(tx: Tx, userId: string, newRating: number) {
+export async function recordSeasonProgress(tx: Tx, userId: string, newRating: number, away = false) {
   const user = await tx.user.findUnique({ where: { id: userId }, select: { seasonPeakRating: true } });
   if (!user) return;
   const reached = ranksReached(user.seasonPeakRating, newRating);
@@ -94,6 +97,11 @@ export async function recordSeasonProgress(tx: Tx, userId: string, newRating: nu
     const detail = season
       ? storedText('rankPromotionDetail', { tier: gameName.rank(tier), season: season.id })
       : storedText('name', { name: gameName.rank(tier) });
+    if (away) {
+      await storePrize(tx, `promotion:${season?.id ?? 0}:${tier.id}:${userId}`, userId, bits, 'rank_promotion', detail);
+      await pushNotification(tx, userId, 'rank_promotion', storedText('rankPromotionPrize', { tier: gameName.rank(tier), bits, days: PRIZE_DAYS }), '/store');
+      continue;
+    }
     await addBits(userId, bits, 'rank_promotion', { tx, detail });
     await pushNotification(tx, userId, 'rank_promotion', storedText('rankPromotion', { tier: gameName.rank(tier), bits }), '/leaderboard');
   }

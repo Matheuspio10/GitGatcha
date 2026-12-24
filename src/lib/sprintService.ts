@@ -1,6 +1,5 @@
 import { Prisma } from '@prisma/client';
 import { prisma } from './prisma';
-import { addBits } from './bitsLedger';
 import { pushNotification } from './notifications';
 import { lockUser, type Tx } from './userLock';
 import {
@@ -15,6 +14,8 @@ import {
   type SprintTheme,
 } from './sprints';
 import { gameName, storedText } from './storedText';
+import { storePrize } from './storedPrizeService';
+import { PRIZE_DAYS } from './storedPrizes';
 
 const KINDS: SprintKind[] = ['daily', 'weekly'];
 
@@ -77,8 +78,8 @@ async function countedCards(userId: string, theme: SprintTheme, endsAt: Date) {
 }
 
 /**
- * Closes every sprint that already ended: pays each position of the reward
- * table, keeps the top results and notifies the paid players. Idempotent: the
+ * Closes every sprint that already ended: stores the prize of each position of the reward
+ * table, keeps the top results and notifies the winners. Idempotent: the
  * sprint row is locked and re-checked, so two requests can't pay it twice.
  */
 export async function closeDueSprints(now = new Date()): Promise<number> {
@@ -98,13 +99,13 @@ export async function closeDueSprints(now = new Date()): Promise<number> {
           data: results.map(r => ({ sprintId: sprint.id, userId: r.userId, position: r.position, score: r.score, rewardBits: r.rewardBits })),
         });
       }
-      // Paid in id order, the same lock order as the season close
+      // Stored for the player to claim, in id order, the same lock order as the season close
       const label = { kind: gameName.sprintKind(kind, sprintKindLabel(kind)), theme: gameName.sprintTheme(theme) };
       for (const r of results.filter(r => r.rewardBits > 0).sort((a, b) => a.userId.localeCompare(b.userId))) {
         await lockUser(tx, r.userId);
-        await addBits(r.userId, r.rewardBits, 'sprint_reward', { tx, detail: storedText('sprintDetail', { ...label, position: r.position }) });
+        await storePrize(tx, `sprint:${sprint.id}:${r.userId}`, r.userId, r.rewardBits, 'sprint_reward', storedText('sprintDetail', { ...label, position: r.position }), now);
         await pushNotification(tx, r.userId, 'sprint_reward',
-          storedText('sprintReward', { ...label, position: r.position, bits: r.rewardBits }), '/leaderboard?tab=sprints');
+          storedText('sprintPrize', { ...label, position: r.position, bits: r.rewardBits, days: PRIZE_DAYS }), '/store');
       }
       await tx.sprint.update({ where: { id: sprint.id }, data: { closedAt: now } });
       return true;

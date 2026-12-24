@@ -13,6 +13,7 @@ const SCHEMAS: { [N in EventName]: z.ZodType<EventPropsOf[N]> } = {
   daily_finished: z.strictObject({ challenge: z.string().refine(id => challengeIds.has(id)), solved: z.boolean(), attempts: z.number().int().min(1).max(10) }),
   guest_pack_opened: z.strictObject({}),
   signup_completed: z.strictObject({ provider: z.enum(['github', 'google', 'email']) }),
+  prize_claimed: z.strictObject({}),
   pack_opened: z.strictObject({ pack: code }),
   battle_finished: z.strictObject({ mode: code, won: z.boolean() }),
   blocked: z.strictObject({ scope: code }),

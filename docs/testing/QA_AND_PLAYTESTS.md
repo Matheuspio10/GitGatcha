@@ -63,7 +63,8 @@
 | Pack aberto uma vez, e devolvido se o sorteio falhar | `scripts/concurrency-test.ts` | Manual |
 | Uma carta tem um dono só depois de presente ou troca | `scripts/concurrency-test.ts` | Manual |
 | Uma cópia por dev e por jogador | `@@unique([userId, cardId])` em `prisma/schema.prisma` | Garantido pelo banco |
-| Conta sem visita não recebe BITS | Teste com banco | **Falta** (GG-ECON-001) |
+| Conta sem visita não recebe BITS | `storedPrizes.test.ts`, que varre os fechamentos, e `scripts/concurrency-test.ts` | Existe |
+| Prêmio guardado é pago uma vez só e vence em 7 dias | `scripts/concurrency-test.ts` | Manual |
 
 ### Batalha
 

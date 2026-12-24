@@ -4,10 +4,10 @@
 
 | | |
 |---|---|
-| **No ar** | git-gacha.vercel.app, na PR #85 (24/12/2026) |
+| **No ar** | git-gacha.vercel.app, na PR #86 (24/12/2026) |
 | **Fase** | F0 concluída. Em andamento: **F1**, com o protótipo do Repo do Dia adiantado (D-13) |
 | **Jogadores** | 20 contas de março. 1 conta com ação voluntária desde outubro. 0 cadastros novos |
-| **Testes** | 334 passam. Tipos e lint limpos |
+| **Testes** | 336 passam. Tipos e lint limpos |
 | **Prazo mais próximo** | **21/02/2027:** sem commits novos, o GitHub pode desativar o backup agendado |
 
 ## O que estamos tentando provar
@@ -18,9 +18,9 @@ Que alguém volta no dia seguinte por vontade própria. A aposta é o [Repo do D
 
 1. **GG-INFRA-001:** backup que avisa quando falha. **Em teste:** falta o dono ligar o webhook e restaurar um backup com a chave dele ([`backup.md`](backup.md)).
 2. **GG-ADMIN-001:** aviso quando algo quebra ([`alerts.md`](alerts.md)). **Em teste:** falta o dono ligar o webhook e um aviso real chegar.
-3. **GG-ECON-001:** conta sem visita não recebe BITS.
-4. **GG-UI-001:** replay utilizável no celular.
-5. **GG-UI-002:** primeiros passos não cobrem o pack.
+3. **GG-UI-001:** replay utilizável no celular.
+4. **GG-UI-002:** primeiros passos não cobrem o pack.
+5. **GG-UI-003:** manter o time e a ordem.
 
 Quem volta agora é medido por um comando: [`ANALYTICS.md`](product/ANALYTICS.md#9-painel-semanal).
 
@@ -28,7 +28,7 @@ Lista completa no [Master Roadmap](GIT_GACHA_MASTER_ROADMAP.md).
 
 ## Esperando o dono
 
-As decisões D-01 a D-14 estão na tabela do [Master Roadmap](GIT_GACHA_MASTER_ROADMAP.md#decisões-do-dono), cada uma com recomendação. Sem resposta, o trabalho segue com a recomendação, exceto nas duas que esperam o dono. **Aprovadas em 23/12/2026:** missões só dentro do jogo (D-02), Repo do Dia como mecânica central (D-04), pack antes do desafio (D-12), segurança, protótipo e resto da F1 (D-13) e GitHub obrigatório para escalar na Liga Dev (D-14).
+As decisões D-01 a D-14 estão na tabela do [Master Roadmap](GIT_GACHA_MASTER_ROADMAP.md#decisões-do-dono), cada uma com recomendação. Sem resposta, o trabalho segue com a recomendação, exceto nas duas que esperam o dono. **Aprovadas em 23/12/2026:** missões só dentro do jogo (D-02), prêmio guardado para resgate (D-03, 24/12), Repo do Dia como mecânica central (D-04), pack antes do desafio (D-12), segurança, protótipo e resto da F1 (D-13) e GitHub obrigatório para escalar na Liga Dev (D-14).
 
 | Decisão | O que espera por ela |
 |---|---|

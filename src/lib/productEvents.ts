@@ -33,6 +33,7 @@ export interface EventPropsOf {
   daily_finished: { challenge: string; solved: boolean; attempts: number };
   guest_pack_opened: Record<string, never>;
   signup_completed: { provider: 'github' | 'google' | 'email' };
+  prize_claimed: Record<string, never>;
   pack_opened: { pack: string };
   battle_finished: { mode: string; won: boolean };
   blocked: { scope: string };
@@ -50,6 +51,7 @@ export const EVENT_RULES: Record<EventName, { action: boolean; client: boolean }
   daily_finished: { action: true, client: true },
   guest_pack_opened: { action: true, client: false },
   signup_completed: { action: false, client: false },
+  prize_claimed: { action: true, client: false },
   pack_opened: { action: true, client: false },
   battle_finished: { action: true, client: false },
   blocked: { action: false, client: false },
@@ -79,7 +81,9 @@ export function onceKey(name: EventName, props: Record<string, unknown>, at: Dat
  * BITS reasons that prove the person acted at that moment. The others can land
  * in the account of someone who isn't there: automatic prizes, a friend
  * answering a challenge or accepting a trade, refunds. Counting those is how
- * 13 idle accounts once looked like 13 players.
+ * 13 idle accounts once looked like 13 players. Prizes are claimed by hand since
+ * 24/12/2026, but older rows of the same reasons were automatic: the claim is
+ * counted by its event (prize_claimed), not by its BITS.
  */
 export const BITS_REASON_IS_ACTION: Record<BitsReason, boolean> = {
   opening_balance: false,

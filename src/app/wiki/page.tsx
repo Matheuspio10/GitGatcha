@@ -49,9 +49,10 @@ import { INVOCATION_COSTS } from '@/lib/forgeService';
 import { COLLECTION_LANGUAGES, FRAMES, TITLES } from '@/lib/collections';
 import { GIFT_DAILY_RECEIVE_LIMIT, GIFT_DAILY_SEND_LIMIT, GIFT_FEE, GIFT_MIN_LEVEL } from '@/lib/gifts';
 import {
-  LEAGUE_BUDGET, LEAGUE_CAPTAIN_MULTIPLIER, LEAGUE_CLOSE_DELAY_HOURS, LEAGUE_FORM_WEEKS, LEAGUE_GROUP_MAX_MEMBERS, LEAGUE_GROUP_MAX_OWNED, LEAGUE_GROUP_MAX_PER_PLAYER, LEAGUE_MAX_DEV_POINTS, LEAGUE_OWNED_BONUS,
+  LEAGUE_BUDGET, LEAGUE_CAPTAIN_MULTIPLIER, LEAGUE_CLOSE_DELAY_HOURS, LEAGUE_MAX_REPEATS, LEAGUE_FORM_WEEKS, LEAGUE_GROUP_MAX_MEMBERS, LEAGUE_GROUP_MAX_OWNED, LEAGUE_GROUP_MAX_PER_PLAYER, LEAGUE_MAX_DEV_POINTS, LEAGUE_OWNED_BONUS,
   LEAGUE_PARTICIPATION_BITS, LEAGUE_PRICE_MAX, LEAGUE_PRICE_MIN, LEAGUE_PRICE_STEP, LEAGUE_REWARDS, LEAGUE_SCORING, LEAGUE_SHINY_BONUS, LEAGUE_TEAM_SIZE,
 } from '@/lib/league';
+import { PRIZE_DAYS } from '@/lib/storedPrizes';
 import { TRADE_DAILY_LIMIT, TRADE_EXPIRY_HOURS, TRADE_MAX_CARDS, TRADE_MAX_PENDING, TRADE_MIN_LEVEL } from '@/lib/trades';
 import { TRAINING_BONUS_PER_LEVEL, TRAINING_BITS_PER_STEP, TRAINING_FRAGMENTS_PER_STEP, TRAINING_MAX_LEVEL, fullTrainingCost } from '@/lib/training';
 import {
@@ -628,7 +629,7 @@ export default function WikiPage() {
 
               <p className="mb-6 text-slate-300">
                 {t('leagues.intro', {
-                  defenseBits: RANKED_DEFENSE_WIN_BITS,
+                  defenseBits: RANKED_DEFENSE_WIN_BITS, prizeDays: PRIZE_DAYS,
                   ranks: RANK_TIERS.map(tier => `${rankName(tier)} ${tier.min > 0 ? tier.min + '+' : ''}`.trim()).join(' · '),
                   promotions: RANK_TIERS.filter(tier => PROMOTION_BITS[tier.id] > 0).map(tier => `${rankName(tier)} +${PROMOTION_BITS[tier.id]}`).join(' · '),
                   seasonRewards: RANK_TIERS.map(tier => `${rankName(tier)} +${SEASON_REWARD_BITS[tier.id]}`).join(' · '),
@@ -687,7 +688,7 @@ export default function WikiPage() {
               <div className="mt-4 bg-slate-800/30 p-5 rounded-xl border border-cyan-500/30">
                 <h3 className="text-lg font-bold text-cyan-300 mb-2">{t('leagues.sprintsTitle')}</h3>
                 <p className="text-sm text-slate-300">
-                  {t('leagues.sprintsText', { teamSize: SPRINT_TEAM_SIZE })}
+                  {t('leagues.sprintsText', { teamSize: SPRINT_TEAM_SIZE, prizeDays: PRIZE_DAYS })}
                 </p>
                 <ul className="mt-2 text-sm text-slate-300 list-disc pl-5 space-y-1">
                   <li>{t.rich('leagues.dailySprint', { b: strong, name: battleText('sprints.kinds.daily.label', sprintKindLabel('daily')), languages: DAILY_SPRINT_LANGUAGES.join(', '), legend: sprintLegend('daily') })}</li>
@@ -956,11 +957,11 @@ export default function WikiPage() {
               <div className="prose prose-invert prose-orange max-w-none text-slate-300">
                 <p>{t.rich('devLeague.intro', { link: chunks => <Link href="/league" className="text-indigo-400 hover:underline">{chunks}</Link> })}</p>
                 <ul>
-                  <li>{t.rich('devLeague.round', { b: strong, hours: LEAGUE_CLOSE_DELAY_HOURS })}</li>
+                  <li>{t.rich('devLeague.round', { b: strong, hours: LEAGUE_CLOSE_DELAY_HOURS, repeats: LEAGUE_MAX_REPEATS })}</li>
                   <li>{t.rich('devLeague.market', { b: strong, min: LEAGUE_PRICE_MIN, max: LEAGUE_PRICE_MAX, step: LEAGUE_PRICE_STEP, weeks: LEAGUE_FORM_WEEKS, budget: LEAGUE_BUDGET, size: LEAGUE_TEAM_SIZE })}</li>
                   <li>{t.rich('devLeague.scoring', { b: strong, rules: (Object.keys(LEAGUE_SCORING) as (keyof typeof LEAGUE_SCORING)[]).map(k => t('devLeague.rule', { what: t(`devLeague.stats.${k}`), points: LEAGUE_SCORING[k].points, cap: LEAGUE_SCORING[k].cap })).join(' · '), max: LEAGUE_MAX_DEV_POINTS })}</li>
                   <li>{t.rich('devLeague.captain', { b: strong, times: LEAGUE_CAPTAIN_MULTIPLIER, owned: Math.round(LEAGUE_OWNED_BONUS * 100), shiny: Math.round(LEAGUE_SHINY_BONUS * 100) })}</li>
-                  <li>{t.rich('devLeague.prizes', { b: strong, participation: LEAGUE_PARTICIPATION_BITS, top: LEAGUE_REWARDS.map((r, i) => { const from = i === 0 ? 1 : LEAGUE_REWARDS[i - 1].upTo + 1; return `#${from === r.upTo ? from : `${from}–${r.upTo}`} ${r.bits}`; }).join(' · ') })}</li>
+                  <li>{t.rich('devLeague.prizes', { b: strong, prizeDays: PRIZE_DAYS, participation: LEAGUE_PARTICIPATION_BITS, top: LEAGUE_REWARDS.map((r, i) => { const from = i === 0 ? 1 : LEAGUE_REWARDS[i - 1].upTo + 1; return `#${from === r.upTo ? from : `${from}–${r.upTo}`} ${r.bits}`; }).join(' · ') })}</li>
                   <li>{t.rich('devLeague.groups', { b: strong, members: LEAGUE_GROUP_MAX_MEMBERS, perPlayer: LEAGUE_GROUP_MAX_PER_PLAYER, owned: LEAGUE_GROUP_MAX_OWNED })}</li>
                   <li>{t.rich('devLeague.data', { b: strong })}</li>
                 </ul>
