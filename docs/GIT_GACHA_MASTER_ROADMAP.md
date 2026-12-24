@@ -11,7 +11,7 @@
 | --- | --- | --- | --- | ---: | ---: |
 | F0 | Auditoria | Saber o que existe, o que funciona e se alguém joga. | DONE | 1 | 1 |
 | F1 | Integridade e confiança | Nada que tenha prazo, risco de plataforma ou número enganoso continua aberto. | READY | 7 | 4 |
-| F2 | Primeira sessão sem quebras | Um desconhecido vai da página inicial ao fim da primeira batalha no celular sem travar, sem perder o time e sem apanhar. | READY | 11 | 1 |
+| F2 | Primeira sessão sem quebras | Um desconhecido vai da página inicial ao fim da primeira batalha no celular sem travar, sem perder o time e sem apanhar. | READY | 11 | 2 |
 | F3 | Porta de entrada: a sua carta | Digitar um @ e ver a própria carta em segundos, sem login, com uma história para contar. | PLANNED | 8 | 0 |
 | F4 | Repo do Dia | Um motivo de verdade para voltar amanhã: um repositório real por dia, igual para todos, vencível com time emprestado. | PLANNED | 3 | 1 |
 | F5 | Teste com pessoas e decisão | Descobrir se alguém volta antes de construir mais. | PLANNED | 2 | 0 |
@@ -40,7 +40,6 @@ flowchart LR
 | ---: | --- | --- | --- | --- | --- | --- | --- |
 | 3 | [GG-INFRA-001](#gg-infra-001) | Avisar se o backup falhar e testar uma restauração | P0 | P | 2027-02-21 | — | dono + agente |
 | 5 | [GG-ADMIN-001](#gg-admin-001) | Ser avisado quando algo quebra | P1 | P | Próximos 7 dias | — | agente |
-| 9 | [GG-UI-002](#gg-ui-002) | Primeiros passos não podem cobrir o pack | P1 | P | Próximos 7 dias | — | agente |
 | 10 | [GG-UI-003](#gg-ui-003) | Manter o time e a ordem | P1 | P | Próximos 7 dias | — | agente |
 | 11 | [GG-QA-001](#gg-qa-001) | Playtest com 5 a 8 pessoas | P1 | P | Próximos 30 dias | GG-PVE-001, GG-UI-001, GG-UI-002, GG-UI-003 | dono |
 | 12 | [GG-BATTLE-001](#gg-battle-001) | Primeiras batalhas vencíveis | P1 | P | Próximos 7 dias | — | agente |
@@ -246,14 +245,14 @@ flowchart LR
 
 #### GG-UI-002
 
-**Primeiros passos não podem cobrir o pack** · P1 · READY · bug · tamanho P · Próximos 7 dias · agente
+**Primeiros passos não podem cobrir o pack** · P1 · DONE · bug · tamanho P · Próximos 7 dias · agente
 
 - **Por quê:** Na primeira abertura, a lista fica por cima do pack e os botões ficam atrás da barra de abas.
 - **Para o jogador:** O melhor momento do jogo fica inteiro na tela.
 - **Solução:** Esconder a lista durante abertura e batalha. Corrigir o passo "Abra seu pack inicial", que fica resgatável antes de abrir porque conta as cartas de visitante.
 - **Arquivos:** `src/components/OnboardingChecklist.tsx`, `src/components/BoosterReveal.tsx`, `src/lib/onboarding.ts`
 - **Pronto quando:** Nenhum elemento sobre o pack em 375 px; "Revelar todas" visível sem rolar; Passo 1 só completa ao abrir o pack inicial.
-- **Testes:** onboarding.test.ts com cartas de visitante; conferir em 375 px.
+- **Testes:** onboarding.test.ts, o cenário testStarterStep em concurrency-test.ts e o pack inicial aberto de verdade por contas novas em 320x568, 375x553, 375x667, 390x844, 667x375 e 1280x800. Falta um aparelho físico (GG-QA-001).
 - **Métrica:** Pack inicial aberto por conta nova.
 - **Depende de:** — · **Libera:** `GG-QA-001`
 
@@ -355,7 +354,7 @@ flowchart LR
 
 - **Por quê:** O saldo do topo sobe no turno 3 e entrega a vitória. Conquista e nível aparecem antes de virar a carta. No replay, a vida cai antes do golpe.
 - **Para o jogador:** O suspense volta a funcionar.
-- **Solução:** Segurar saldo, conquistas e nível até o fim da revelação ou do replay. Vida e placar mudam no impacto.
+- **Solução:** Segurar saldo, conquistas e nível até o fim da revelação ou do replay. Vida e placar mudam no impacto. Na abertura de pack, conquistas e desejos já esperam o fim (GG-UI-002).
 - **Arquivos:** `src/components/BattleReplay.tsx`, `src/app/inventory/InventoryClient.tsx`, `src/components/LevelUpModal.tsx`
 - **Pronto quando:** Nada na tela revela o resultado antes do fim; Vida muda junto com o golpe.
 - **Testes:** Conferir no navegador com reprodução lenta.

@@ -79,7 +79,7 @@ export default async function RootLayout({
           <main className="container mx-auto px-4 pt-8 pb-[calc(2rem+var(--bottom-nav-h))]">
             {children}
             {!user && (
-              <footer className="mt-12 text-center text-xs">
+              <footer className="hide-on-focus mt-12 text-center text-xs">
                 <Link href="/privacy" className="inline-block px-3 py-3 text-slate-400 underline hover:text-white">{(await getTranslations('privacy'))('footer')}</Link>
               </footer>
             )}

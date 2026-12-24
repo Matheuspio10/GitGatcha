@@ -10,7 +10,7 @@
 | # | O que mais pesa | Correção |
 |---:|---|---|
 | 1 | No celular, pausar, acelerar e pular a batalha ficam fora da tela. Em velocidade normal, a mediana é de 2 min 52 s | GG-UI-001, GG-BATTLE-003 |
-| 2 | Na primeira abertura em 375 px, a lista "Primeiros passos" cobre o pack | GG-UI-002 |
+| 2 | Na primeira abertura em 375 px, a lista "Primeiros passos" cobria o pack. **Corrigido em 24/12/2026** | GG-UI-002 |
 | 3 | "Lutar de novo" volta com o time vazio para quem montou o time naquela visita | GG-UI-003 |
 | 4 | O melhor trio do pack inicial vence só 36 a 38% da primeira luta (simulação) | GG-BATTLE-001 |
 | 5 | Quem chega por desafio ou convite de liga cai na Loja | GG-GROWTH-001 |
@@ -39,7 +39,7 @@ Caminho mais curto por e-mail, pulando tudo o que dá para pular. Medido no cód
 | 8 | Boas-vindas, "Abrir agora" | 8 | Leva ao inventário; não abre o pack |
 | 9 e 10 | Tocar no pack e confirmar "Rasgar!" | 10 | Dois toques para uma intenção já declarada |
 | 11 | Minigame, "Pular" | 11 | Não diz que é opcional |
-| 12 e 13 | "Revelar todas" e "Adicionar à coleção" | 13 | As cartas já são da pessoa. No playtest em celular, o botão ficou a 2.769 px do topo |
+| 12 e 13 | "Revelar todas" e "Adicionar à coleção" | 13 | As cartas já são da pessoa. No playtest em celular, o botão ficou a 2.769 px do topo; desde 24/12/2026 fica sempre na tela |
 | 14 | Menu, Batalha | 14 | Nada na revelação aponta para o próximo passo |
 | 15 a 17 | Escolher 3 cartas | 17 | No celular, a primeira carta começa em 1.754 px. Não há sugestão de time |
 | 18 e 19 | "Batalha aleatória" e "Batalhar!" | 19 | Confirmação para uma luta sem custo em BITS |
@@ -181,9 +181,9 @@ As ligas de batalha citadas são as seis atuais. A GG-ECON-003 reduz para três,
 
 | Problema | Como deve ficar | Tarefa |
 |---|---|---|
-| A lista de passos cobre o pack no celular e os botões ficam atrás da barra de abas | Nada sobre o pack durante a abertura | GG-UI-002 |
-| O primeiro passo já podia ser resgatado antes de abrir | Só completa ao abrir o pack inicial | GG-UI-002 |
-| Conquista, desejo e nível podem aparecer antes de virar a carta | Avisos só depois da última carta | GG-UI-006 |
+| **Feito em 24/12/2026.** Durante a abertura, a lista, a barra de abas e os avisos somem, e o pack encolhe até os botões caberem | Nada sobre o pack durante a abertura | GG-UI-002 |
+| **Feito em 24/12/2026.** O primeiro passo pede o pack inicial aberto; carta de visitante não conta | Só completa ao abrir o pack inicial | GG-UI-002 |
+| **Feito em 24/12/2026.** Conquista e desejo esperam o fim da abertura; nível já esperava | Avisos só depois da última carta | GG-UI-002 |
 | A garantia de Legendary pendente mostra 15% em vez de 100% | "Legendary garantida neste pack" | GG-PACK-001 |
 | A carta não diz por que é rara | Uma linha: seguidores, estrelas e projeto principal | GG-CARD-003 |
 | Frase genérica em inglês, sem relação com a pessoa | Projeto em destaque ou frase honesta sobre o perfil | GG-CARD-003 |

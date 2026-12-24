@@ -12,6 +12,13 @@
  */
 
 export const STARTER_PACK_ID = 'open-source-heroes';
+/** `source` of the starter pack in the inventory: tells it from one of the same kind bought or won. */
+export const STARTER_PACK_SOURCE = 'starter';
+
+/** Whether the starter pack was opened: it is gone from the inventory and there are cards to show for it. */
+export function isStarterOpened(inventory: readonly { source?: string }[], cards: number): boolean {
+  return cards > 0 && !inventory.some(item => item.source === STARTER_PACK_SOURCE);
+}
 
 /**
  * BITS every new account starts with, whatever the sign-up method. E-mail sign-ups
@@ -51,7 +58,8 @@ export interface OnboardingState {
 
 /** Facts about the player's account that complete the steps. */
 export interface OnboardingProgress {
-  boosterCards: number;
+  /** The starter pack left the inventory and gave cards (a visitor's cards don't count). */
+  starterOpened: boolean;
   collectionSeen: boolean;
   activeTeamCards: number;
   battles: number;
@@ -71,7 +79,7 @@ export interface OnboardingView {
 
 export function isStepDone(id: OnboardingStepId, p: OnboardingProgress): boolean {
   switch (id) {
-    case 'open-pack': return p.boosterCards > 0;
+    case 'open-pack': return p.starterOpened;
     case 'collection': return p.collectionSeen;
     case 'team': return p.activeTeamCards >= 3;
     case 'battle': return p.battles > 0;

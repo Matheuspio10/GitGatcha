@@ -61,6 +61,7 @@ export default function InventoryClient({ userId }: { userId: string }) {
   const [packDropFragments, setPackDropFragments] = useState<{language: string, amount: number} | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   
+  const afterReveal = useRef<(() => void) | null>(null);
   const router = useRouter();
   const t = useTranslations('inventory');
   // Inventory items keep the English pack name: show packs by id
@@ -127,6 +128,7 @@ export default function InventoryClient({ userId }: { userId: string }) {
     setPackDropFragments(null);
     setErrorMessage(null);
     
+    afterReveal.current = null;
     setPackState('HACKING');
     setApiState('PENDING');
 
@@ -142,8 +144,11 @@ export default function InventoryClient({ userId }: { userId: string }) {
         if (data.packDropFragments) {
           setPackDropFragments(data.packDropFragments);
         }
-        checkWishlistProgress(data);
-        notifyUnlocks(data.achievementsUnlocked);
+        // Told once the cards were seen: before, they would cover the pack and give away what is in it
+        afterReveal.current = () => {
+          checkWishlistProgress(data);
+          notifyUnlocks(data.achievementsUnlocked);
+        };
 
         // Update local inventory count
         setPacks(prev => prev.map(p => p.packId === pack.packId ? { ...p, count: p.count - 1 } : p).filter(p => p.count > 0));
@@ -177,6 +182,8 @@ export default function InventoryClient({ userId }: { userId: string }) {
     // Opening grants XP (possible level-up rewards). Resync Navbar BITS / LevelUpModal
     // only once the reveal is finished, so the level-up modal never covers the reveal.
     window.dispatchEvent(new Event('bits:refresh'));
+    afterReveal.current?.();
+    afterReveal.current = null;
     setPackState('IDLE');
     setApiState('IDLE');
     setSelectedPack(null);
@@ -187,7 +194,7 @@ export default function InventoryClient({ userId }: { userId: string }) {
   // ── PACK OPENING VIEW ──
   if (selectedPack && (packState !== 'IDLE' || cards.length > 0 || errorMessage)) {
     return (
-      <div className="flex flex-col items-center min-h-[70vh] gap-12 pt-8 pb-40 relative w-full overflow-hidden">
+      <div className="flex flex-col items-center min-h-[70vh] gap-12 sm:pt-8 sm:pb-40 [@media(max-height:480px)]:p-0 relative w-full overflow-x-clip">
         {/* Hacking Mini-Game */}
         {packState === 'HACKING' && (
           <HackingMiniGame

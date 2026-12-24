@@ -505,6 +505,23 @@ async function testLeagueGithub() {
   }
 }
 
+async function testStarterStep() {
+  console.log('\nFirst steps: the starter pack step with a visitor\'s cards already in the account');
+  const p = await makePlayer('st', 0);
+  await prisma.user.update({ where: { id: p.id }, data: { hasSetupProfile: false } });
+  await giveCards(p, 5, 60); // the free pack opened before signing up
+  await call(p, 'POST', '/api/user/setup', { username: p.username });
+  const claim = () => call(p, 'POST', '/api/onboarding', { action: 'claim', step: 'open-pack' });
+  const early = await claim();
+  check('can not be claimed before opening it', early.status === 400, summary([early]));
+  const opened = await call(p, 'POST', '/api/inventory/open', { packId: 'open-source-heroes' });
+  check('the starter pack opens', ok200(opened), summary([opened]));
+  const claims = await burst(4, claim);
+  check('then 1 of 4 parallel claims pays', claims.filter(ok200).length === 1 && no500(claims), summary(claims));
+  const ledger = await ledgerMatches(p);
+  check('BITS history matches the balance', ledger.ok, ledger.detail);
+}
+
 async function testStoredPrizes() {
   console.log('\nStored prizes: an absent player gets nothing until they claim');
   // A Sprint from before anyone here had a card: only the players made below take part
@@ -665,6 +682,7 @@ async function main() {
     await testLeagueClose();
     await testLeagueGithub();
     await testStoredPrizes();
+    await testStarterStep();
     await testLeagueGroupJoin();
     await testTeamMissions();
     await testChallengeMissions();
