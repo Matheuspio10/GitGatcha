@@ -80,7 +80,7 @@ export default async function ReplayPage({ params }: Props) {
     <div className="mx-auto max-w-4xl py-6">
       <div className="text-center">
         <p className="text-xs font-bold uppercase tracking-widest text-orange-400">{[league, date].filter(Boolean).join(' · ')}</p>
-        <h1 className="mt-2 font-display text-3xl font-extrabold text-white sm:text-4xl">{t('title', { a: challengerName, b: defenderName })}</h1>
+        <h1 className="[overflow-wrap:anywhere] mt-2 font-display text-3xl font-extrabold text-white sm:text-4xl">{t('title', { a: challengerName, b: defenderName })}</h1>
         <p className="mt-2 text-lg font-bold text-yellow-300">{t('won', { name: winnerName })}</p>
       </div>
 

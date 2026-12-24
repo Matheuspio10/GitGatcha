@@ -3,7 +3,7 @@
 > Cole o bloco abaixo numa sessão nova. Vale para qualquer agente. Reescreva este arquivo ao terminar a missão.
 
 ```text
-Você vai começar a fase F2 no Git Gacha com GG-UI-001 e depois GG-UI-002.
+Você vai seguir a fase F2 no Git Gacha com GG-UI-002 e depois GG-UI-003.
 A GG-INFRA-001 e a GG-ADMIN-001 estão em teste.
 
 ANTES DE COMEÇAR
@@ -16,8 +16,8 @@ OBJETIVO
 A primeira sessão funcionar num celular de 375 px.
 
 O QUE ENTREGAR (uma branch e uma PR em português por tarefa, merge só com OK do dono)
-- GG-UI-001: replay curto e com controles visíveis em 375 px.
 - GG-UI-002: a lista de primeiros passos não cobre a abertura do pack.
+- GG-UI-003: o time e a ordem continuam os mesmos depois da luta.
 
 LIMITES
 - Produção só com OK do dono, a cada vez, para escrever ou ler.
@@ -30,5 +30,5 @@ PRONTO QUANDO
 
 AO TERMINAR
 Atualize roadmap.json, rode npm run roadmap, atualize docs/PROJECT_STATUS.md e reescreva este arquivo
-para GG-UI-003 e GG-BATTLE-001. Diga o que não foi testado.
+para GG-BATTLE-001 e GG-BATTLE-002. Diga o que não foi testado.
 ```
