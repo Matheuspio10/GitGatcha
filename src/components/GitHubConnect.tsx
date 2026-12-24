@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { signIn } from 'next-auth/react';
 import { Check, Copy, GithubLogo, Sparkle } from '@phosphor-icons/react';
 import { claimShareBonus, copyText } from './ShareButtons';
+import { measure } from '@/lib/measure';
 import { CardDownloadButton, cardImagePath } from './CardDownloadButton';
 import { useTranslations } from 'next-intl';
 
@@ -134,6 +135,7 @@ function SignatureReadme({ login, name }: { login: string; name: string }) {
     await copyText(markdown, t('copyPrompt'));
     setCopied(true);
     setTimeout(() => setCopied(false), 2500);
+    measure('share_clicked', { kind: 'readme', channel: 'copy' });
     claimShareBonus(bits => tShare('firstShareBonus', { bits }));
   };
 

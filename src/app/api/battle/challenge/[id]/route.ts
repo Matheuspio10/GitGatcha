@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { resolveFriendBattle } from '@/lib/battleService';
 import { advanceMissionsSafe } from '@/lib/economyService';
+import { track } from '@/lib/productEventService';
 import { battleEvents } from '@/lib/missionUtils';
 import { syncAchievementsSafe } from '@/lib/achievementService';
 import { getServerSession } from 'next-auth';
@@ -111,6 +112,8 @@ export async function POST(
     // Both fought. The defender is whoever is answering: an open challenge had none when it was loaded
     await advanceMissionsSafe(battle.challengerId, battleEvents(result.challengerTeam, result.winnerSide === 'CHALLENGER'));
     await advanceMissionsSafe(userId, battleEvents(dTeamCards, result.winnerSide === 'DEFENDER'));
+    // Only who is answering is here: the challenger acted when they sent it
+    await track('battle_finished', { mode: 'CHALLENGE', won: result.winnerSide === 'DEFENDER' }, userId);
 
     // Both players may reach achievement tiers; the defender (this request) gets the toasts,
     // the challenger's are paid now and shown on their profile. Never throws.

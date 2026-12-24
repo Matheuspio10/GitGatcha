@@ -6,6 +6,7 @@ import toast from 'react-hot-toast';
 import { CardProps, Card } from '@/components/Card';
 import { CaretLeft, CaretRight, Star, ListDashes, SquaresFour, GithubLogo, X, Lightning, Fire, BookOpenText, ShareNetwork } from '@phosphor-icons/react';
 import { claimShareBonus, copyText } from '@/components/ShareButtons';
+import { measure } from '@/lib/measure';
 import { calculateCurrentStamina } from '@/lib/staminaUtils';
 import { TRAINING_BONUS_PER_LEVEL } from '@/lib/training';
 import { TrainingPanel } from '@/components/TrainingPanel';
@@ -620,6 +621,7 @@ export default function CollectionClient({ initialCards, profileHref }: { initia
                    onClick={async () => {
                      await copyText(`${window.location.origin}/card/${selectedCard.githubUsername}`, tShare('copyPrompt'));
                      toast.success(t('dialog.linkCopied'));
+                     measure('share_clicked', { kind: 'card', channel: 'copy' });
                      claimShareBonus(bits => tShare('firstShareBonus', { bits }));
                    }}
                    className="flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold rounded-xl transition-all text-sm"

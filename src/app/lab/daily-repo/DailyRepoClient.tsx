@@ -7,6 +7,7 @@ import { ArrowSquareOut, Check, Copy, FilmStrip, Lightbulb, Sword } from '@phosp
 import { useReducedMotion } from 'framer-motion';
 import { useLocale, useTranslations } from 'next-intl';
 import { copyText } from '@/components/ShareButtons';
+import { measure } from '@/lib/measure';
 import {
   attemptSquares, billOf, costNow, explain, forecast, isValidLineup, LOOK_AHEAD, MAX_ATTEMPTS, PHASES, runLineup, shareGrid, squaresText, TEAM_SIZE,
   type Attempt, type DailyRepoChallenge, type Standing,
@@ -189,6 +190,8 @@ function Board({ challenge, faces, onCounting, nav }: {
     else {
       if (!reduceMotion) onCounting(true);
       saveAttempt(challenge.id, picks);
+      const used = attempts.length + 1;
+      if (attempt.won || used >= MAX_ATTEMPTS) measure('daily_finished', { challenge: challenge.id, solved: attempt.won, attempts: used });
     }
     toTop();
   };
@@ -382,6 +385,7 @@ function Finished({ challenge, attempts, repoName }: { challenge: DailyRepoChall
   const grid = shareGrid(t('share.title', { repo: repoName }), attempts);
   const copy = async () => {
     await copyText(grid, t('result.copyPrompt'));
+    measure('share_clicked', { kind: 'daily', channel: 'copy' });
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };

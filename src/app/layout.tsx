@@ -9,6 +9,8 @@ import { SetupProfileModal } from "@/components/SetupProfileModal";
 import { WelcomeModal } from "@/components/WelcomeModal";
 import { OnboardingChecklist } from "@/components/OnboardingChecklist";
 import { ReferralCapture } from "@/components/ReferralCapture";
+import { Measure } from "@/components/Measure";
+import Link from "next/link";
 import { buildEarnGuide } from "@/lib/earnGuide";
 import { getPackById } from "@/lib/packDefinitions";
 import { STARTER_PACK_ID } from "@/lib/onboarding";
@@ -61,6 +63,7 @@ export default async function RootLayout({
           <LevelUpModal />
           <SetupProfileModal />
           {!user && <ReferralCapture />}
+          <Measure signedIn={!!user} />
           {user?.onboarding && !user.onboarding.welcomeSeen && (
             <WelcomeModal
               username={user.username}
@@ -72,6 +75,11 @@ export default async function RootLayout({
           {user?.onboarding && <OnboardingChecklist />}
           <main className="container mx-auto px-4 pt-8 pb-[calc(2rem+var(--bottom-nav-h))]">
             {children}
+            {!user && (
+              <footer className="mt-12 text-center text-xs">
+                <Link href="/privacy" className="inline-block px-3 py-3 text-slate-400 underline hover:text-white">{(await getTranslations('privacy'))('footer')}</Link>
+              </footer>
+            )}
           </main>
         </NextAuthProvider>
         </NextIntlClientProvider>

@@ -1,0 +1,52 @@
+{
+  "metaTitle": "Privacy · GitGacha",
+  "title": "Privacy",
+  "intro": "What the game keeps about you, what it is for and for how long.",
+  "updated": "Last updated: December 24, 2026",
+  "leave": "Are you on a card and would rather not be? <link>Leave the game</link>, no reason needed.",
+  "cards": {
+    "title": "If you are on a card",
+    "a": "Cards use only what your GitHub profile already shows to everyone: name, login, photo, bio, followers, stars, repositories and languages.",
+    "b": "The Dev League counts your public contributions of the week: commits, pull requests, reviews, issues and active days.",
+    "c": "We never read private repositories, your e-mail or the text of your commits.",
+    "d": "If you change your profile on GitHub, the card follows it on the next update."
+  },
+  "account": {
+    "title": "If you play",
+    "a": "Your account keeps your e-mail, username, photo and, if you sign in with GitHub or Google, the authorization they gave the game. If you signed up with a password, we keep only a scrambled version that can't be undone.",
+    "b": "The game keeps your cards, teams, battles, BITS and progress, because it can't work without them.",
+    "c": "What you write or upload on your profile is public.",
+    "d": "Your IP address is used to stop abuse and is erased after about a day."
+  },
+  "measure": {
+    "title": "How we measure the use of the game",
+    "a": "We count a few actions, to know whether people come back: visits, sign-ups, packs, battles, daily challenges, shares and requests refused by a limit. The totals also count the battles and BITS movements the game already keeps.",
+    "b": "Each one is saved with the time and short codes, such as “phone” or “came from Reddit”. Never your IP, what you type or the exact page you came from.",
+    "c": "Without an account, you get a random number in a cookie called gg_anon. With an account, each action is linked to it, and so are the visits you made before signing in.",
+    "d": "Everything is erased after {days} days, and we only look at totals. Backups still hold what was erased for up to 30 days."
+  },
+  "never": {
+    "title": "What we don't do",
+    "a": "We don't sell data about anyone.",
+    "b": "There are no ads and no advertising trackers.",
+    "c": "We don't send this measurement to other companies: it stays in the game's own database.",
+    "d": "We don't use cards to judge or recommend anyone for a job."
+  },
+  "who": {
+    "title": "Who helps run the game",
+    "a": "Vercel hosts the site.",
+    "b": "Neon hosts the database.",
+    "c": "GitHub provides the public profiles, sign-in and encrypted backups, which are kept for 30 days.",
+    "d": "Google is an optional way to sign in."
+  },
+  "choice": {
+    "loading": "Checking your choice…",
+    "on": "The measurement is on. Turning it off lasts a year in this browser and, if you're signed in, covers your account on every device.",
+    "off": "The measurement is off, and what it knew about you was erased.",
+    "browser": "Your browser asks sites not to track you, so we don't record what you do in it. To erase what was measured before and leave the totals, turn it off here too.",
+    "turnOff": "Turn off and erase",
+    "turnOn": "Turn on again",
+    "failed": "Couldn't change it. Try again in a minute."
+  },
+  "footer": "Privacy"
+}

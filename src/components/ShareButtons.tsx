@@ -6,6 +6,8 @@ const noSubscribe = () => () => {};
 import { toast } from 'react-hot-toast';
 import { Check, Copy, ShareNetwork, XLogo } from '@phosphor-icons/react';
 import { useTranslations } from 'next-intl';
+import { measure } from '@/lib/measure';
+import type { ShareKind } from '@/lib/productEvents';
 
 /**
  * Copies `text`; when the browser refuses the clipboard (permissions, old
@@ -39,7 +41,7 @@ export function claimShareBonus(bonusMessage?: (bits: number) => string) {
 }
 
 /** Copy link · post on X · the phone's share sheet (when available). */
-export function ShareButtons({ url, text, extra }: { url: string; text: string; extra?: React.ReactNode }) {
+export function ShareButtons({ url, text, kind, extra }: { url: string; text: string; kind: ShareKind; extra?: React.ReactNode }) {
   const [copied, setCopied] = useState(false);
   const t = useTranslations('common.share');
   const bonusMessage = (bits: number) => t('firstShareBonus', { bits });
@@ -50,12 +52,14 @@ export function ShareButtons({ url, text, extra }: { url: string; text: string; 
     await copyText(url, t('copyPrompt'));
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+    measure('share_clicked', { kind, channel: 'copy' });
     claimShareBonus(bonusMessage);
   };
 
   const nativeShare = async () => {
     try {
       await navigator.share({ title: 'GitGacha', text, url });
+      measure('share_clicked', { kind, channel: 'native' });
       claimShareBonus(bonusMessage);
     } catch { /* cancelled */ }
   };
@@ -68,7 +72,7 @@ export function ShareButtons({ url, text, extra }: { url: string; text: string; 
       <button onClick={copy} className={button}>
         {copied ? <Check size={16} className="text-commit" /> : <Copy size={16} />} {copied ? t('copied') : t('copyLink')}
       </button>
-      <a href={xUrl} target="_blank" rel="noreferrer" onClick={() => claimShareBonus(bonusMessage)} className={button}>
+      <a href={xUrl} target="_blank" rel="noreferrer" onClick={() => { measure('share_clicked', { kind, channel: 'x' }); claimShareBonus(bonusMessage); }} className={button}>
         <XLogo size={16} /> {t('postOnX')}
       </a>
       {canNativeShare && (

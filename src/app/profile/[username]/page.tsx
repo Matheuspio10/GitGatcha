@@ -20,6 +20,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import type { AchievementView } from '@/lib/achievementUtils';
 import { useNotifyAchievements } from '@/lib/achievementToast';
 import { claimShareBonus, copyText } from '@/components/ShareButtons';
+import { measure } from '@/lib/measure';
 import { RankBadge } from '@/components/RankBadge';
 import { AvatarFrame, PlayerTitle } from '@/components/PlayerCosmetics';
 import { CosmeticsPicker } from '@/components/CosmeticsPicker';
@@ -260,6 +261,7 @@ export default function ProfilePage() {
     copyText(`${window.location.origin}/u/${encodeURIComponent(profileUsername)}`, tShare('copyPrompt'));
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+    measure('share_clicked', { kind: 'player', channel: 'copy' });
     claimShareBonus(bits => tShare('firstShareBonus', { bits }));
   };
 

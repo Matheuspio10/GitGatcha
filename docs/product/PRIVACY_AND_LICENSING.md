@@ -9,7 +9,8 @@
 - **Qualquer dev pode sair,** sem precisar explicar o motivo: página [`/remove-my-card`](../../src/app/remove-my-card/page.tsx) do jogo.
 - **Dados de pessoas não são vendidos.** A proposta em D-10, ainda sem resposta, é que nenhum item pago use o nome ou o rosto de um dev.
 - **Projeto independente.** Não é afiliado, patrocinado nem aprovado pelo GitHub.
-- **Próximas entregas:** página de privacidade, termos, exclusão de conta e canal de contato (GG-SEC-002).
+- **No ar:** página [`/privacy`](../../src/app/privacy/page.tsx), nos dois idiomas.
+- **Próximas entregas:** responsável e canal de contato na página de privacidade, termos e exclusão de conta (GG-SEC-002).
 
 ## Princípios
 
@@ -49,6 +50,7 @@ As fotos do GitHub são carregadas dos servidores do próprio GitHub.
 | Coleção, times, batalhas, BITS e progresso | Funcionamento do jogo |
 | Bio e imagens que a pessoa coloca no perfil | Perfil público |
 | Endereço IP, por cerca de um dia | Limitar excesso de pedidos |
+| Visitas e poucas ações, por 180 dias, com um número aleatório para quem não tem conta | Saber se as pessoas voltam. Pode ser desligado em `/privacy` |
 
 ### O que o jogo não usa
 
@@ -58,7 +60,7 @@ As fotos do GitHub são carregadas dos servidores do próprio GitHub.
 - Dados sensíveis, como saúde, religião ou opinião política.
 - Anúncios ou rastreadores de publicidade.
 
-Se a medição de uso entrar no jogo (GG-ANALYTICS-001), ela seguirá os mesmos princípios. Ver [ANALYTICS.md](ANALYTICS.md).
+A medição de uso segue os mesmos princípios: fica no banco do jogo, respeita o pedido de não rastrear e some com a conta. Ver [ANALYTICS.md](ANALYTICS.md).
 
 ### Quem ajuda a operar
 

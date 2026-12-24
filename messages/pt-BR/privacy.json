@@ -1,0 +1,52 @@
+{
+  "metaTitle": "Privacidade · GitGacha",
+  "title": "Privacidade",
+  "intro": "O que o jogo guarda sobre você, para quê e por quanto tempo.",
+  "updated": "Última atualização: 24 de dezembro de 2026",
+  "leave": "Você está numa carta e prefere não estar? <link>Saia do jogo</link>, sem precisar explicar.",
+  "cards": {
+    "title": "Se você está numa carta",
+    "a": "As cartas usam só o que o seu perfil do GitHub já mostra para todo mundo: nome, login, foto, bio, seguidores, estrelas, repositórios e linguagens.",
+    "b": "A Liga Dev conta as suas contribuições públicas da semana: commits, pull requests, revisões, issues e dias ativos.",
+    "c": "Nunca lemos repositórios privados, o seu e-mail nem o texto dos seus commits.",
+    "d": "Se você mudar o perfil no GitHub, a carta acompanha na próxima atualização."
+  },
+  "account": {
+    "title": "Se você joga",
+    "a": "A sua conta guarda e-mail, nome de usuário, foto e, se você entra com GitHub ou Google, a autorização que eles deram ao jogo. Se você se cadastrou com senha, guardamos só uma versão embaralhada, que não dá para desfazer.",
+    "b": "O jogo guarda as suas cartas, times, batalhas, BITS e progresso, porque não funciona sem isso.",
+    "c": "O que você escreve ou envia no perfil é público.",
+    "d": "O seu endereço IP serve para barrar abuso e é apagado depois de cerca de um dia."
+  },
+  "measure": {
+    "title": "Como medimos o uso do jogo",
+    "a": "Contamos poucas ações, para saber se as pessoas voltam: visitas, cadastros, packs, batalhas, desafios do dia, compartilhamentos e pedidos barrados por limite. Os totais também contam as batalhas e os movimentos de BITS que o jogo já guarda.",
+    "b": "Cada uma é guardada com o horário e códigos curtos, como “celular” ou “veio do Reddit”. Nunca o seu IP, o que você digita ou a página exata de onde veio.",
+    "c": "Sem conta, você recebe um número aleatório num cookie chamado gg_anon. Com conta, cada ação fica ligada a ela, e as visitas que você fez antes de entrar também.",
+    "d": "Tudo é apagado depois de {days} dias, e só olhamos os totais. Cópias de segurança ainda guardam o que foi apagado por até 30 dias."
+  },
+  "never": {
+    "title": "O que não fazemos",
+    "a": "Não vendemos dados de ninguém.",
+    "b": "Não há anúncios nem rastreadores de publicidade.",
+    "c": "Não enviamos esta medição a outras empresas: ela fica no banco de dados do próprio jogo.",
+    "d": "Não usamos as cartas para avaliar nem indicar ninguém para emprego."
+  },
+  "who": {
+    "title": "Quem ajuda a manter o jogo",
+    "a": "A Vercel hospeda o site.",
+    "b": "A Neon hospeda o banco de dados.",
+    "c": "O GitHub fornece os perfis públicos, o login e a guarda das cópias de segurança cifradas, que ficam por 30 dias.",
+    "d": "O Google é uma forma opcional de entrar."
+  },
+  "choice": {
+    "loading": "Conferindo a sua escolha…",
+    "on": "A medição está ligada. Desligar vale para este navegador por um ano e, se você entrou, para a sua conta em qualquer aparelho.",
+    "off": "A medição está desligada, e o que ela sabia sobre você foi apagado.",
+    "browser": "O seu navegador pede aos sites que não rastreiem você, então não registramos o que você faz por ele. Para apagar o que foi medido antes e sair dos totais, desligue também aqui.",
+    "turnOff": "Desligar e apagar",
+    "turnOn": "Ligar de novo",
+    "failed": "Não deu para mudar. Tente de novo em um minuto."
+  },
+  "footer": "Privacidade"
+}
