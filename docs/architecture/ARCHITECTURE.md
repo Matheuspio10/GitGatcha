@@ -166,7 +166,7 @@ O dinheiro não é o problema: esse dia custaria menos de US$ 2 a mais no plano 
 2. **GG-INFRA-002.** Encher a reserva dos packs de entrada nos 7 dias anteriores, com o mesmo sorteio uniforme. Meta: 1.500 a 2.000 sorteios, que cobrem de 300 a 400 packs de 5 cartas.
 3. **GG-INFRA-003.** Cache de borda em carta, imagem e replay, com invalidação quando um dev pede para sair.
 4. **GG-INFRA-003.** Sino a cada 60 s e parado com a aba oculta.
-5. **GG-ADMIN-001.** Aviso de erro, reserva vazia e falha do cron.
+5. **GG-ADMIN-001.** Aviso de erro, reserva vazia e falha do cron. Feito em 24/12/2026 ([`alerts.md`](../alerts.md)).
 6. **GG-GROWTH-004.** Planos pagos e alerta de gasto ligados antes do primeiro post.
 7. Chaves de emergência para visitante, sorteio ao vivo e imagem dinâmica. Para o soft launch, variáveis de ambiente bastam. A versão completa é a GG-ADMIN-003.
 

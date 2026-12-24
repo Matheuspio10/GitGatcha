@@ -45,6 +45,6 @@ export async function POST(req: Request) {
     });
     return NextResponse.json({ success: true, fragments });
   } catch (err) {
-    return routeError(err, 'forge.exchangeFailed', 'Exchange error');
+    return routeError(err, 'forge.exchangeFailed', 'POST /api/forge/exchange');
   }
 }

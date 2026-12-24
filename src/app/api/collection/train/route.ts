@@ -75,6 +75,6 @@ export async function POST(req: Request) {
     });
     return NextResponse.json({ success: true, ...result });
   } catch (err) {
-    return routeError(err, 'collection.trainingFailed', 'Training error');
+    return routeError(err, 'collection.trainingFailed', 'POST /api/collection/train');
   }
 }

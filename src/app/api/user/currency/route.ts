@@ -2,7 +2,7 @@ import { after, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { prisma } from '@/lib/prisma';
 import { authOptions } from '@/lib/auth';
-import { apiError } from '@/lib/apiResponse';
+import { apiError, routeError } from '@/lib/apiResponse';
 import { refreshLivingCards } from '@/lib/livingCardService';
 
 export async function GET() {
@@ -24,7 +24,6 @@ export async function GET() {
 
     return NextResponse.json({ currency: user.currency });
   } catch (error) {
-    console.error('Error fetching currency:', error);
-    return apiError('common.internal', 500);
+    return routeError(error, 'common.internal', 'GET /api/user/currency');
   }
 }

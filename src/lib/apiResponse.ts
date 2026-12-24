@@ -9,6 +9,7 @@ import { NextResponse } from 'next/server';
 import { getTranslations } from 'next-intl/server';
 import type { z } from 'zod';
 import { MESSAGES } from '../i18n/messages';
+import { alertRouteFailureLater } from './failureAlertService';
 import { UserFacingError } from './userLock';
 import { parseBody, type ApiErrorCode, type ErrorValues } from './validation';
 
@@ -65,10 +66,13 @@ export async function readBody<S extends z.ZodType>(
 
 /**
  * The catch-all of a route: a UserFacingError becomes its translated message
- * and status; anything else is logged under `label` and answered with `fallback` (500).
+ * and status; anything else is a failure of ours: logged, told to the owner and
+ * answered with `fallback`. `route` is the method and the path as written in the
+ * code ("POST /api/trades/[id]"): it goes in the message, so no ids or names.
  */
-export async function routeError(err: unknown, fallback: ApiErrorCode, label: string) {
+export async function routeError(err: unknown, fallback: ApiErrorCode, route: string, status = 500) {
   if (err instanceof UserFacingError) return apiError(err.code, err.status, err.values);
-  console.error(`${label}:`, err);
-  return apiError(fallback, 500);
+  console.error(`${route} failed:`, err);
+  alertRouteFailureLater(route, status, err);
+  return apiError(fallback, status);
 }

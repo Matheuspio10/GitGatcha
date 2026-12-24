@@ -94,6 +94,6 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ success: true, user: updated });
   } catch (error) {
-    return routeError(error, 'common.internal', 'Error updating profile');
+    return routeError(error, 'common.internal', 'POST /api/profile/update');
   }
 }

@@ -1,3 +1,4 @@
+import { describeError } from './failureAlert';
 import { prisma } from './prisma';
 import { rateLimit } from './rateLimit';
 import { fetchGitHubUserStats, GitHubAuthError, GitHubUnavailableError } from './githubService';
@@ -40,6 +41,8 @@ export interface LivingRefreshReport {
   /** Developers whose GitHub profile now belongs to another rarity: stats kept (see livingCards.ts). */
   drifted: string[];
   missing: string[];
+  /** What stopped the batch, unless it was only GitHub's quota. */
+  failure: string | null;
 }
 
 /**
@@ -48,7 +51,7 @@ export interface LivingRefreshReport {
  * across all instances; the daily cron skips the slot.
  */
 export async function refreshLivingCards({ batch = LIVING_CARD_BATCH, useSlot = true } = {}): Promise<LivingRefreshReport | null> {
-  const report: LivingRefreshReport = { refreshed: 0, changed: [], drifted: [], missing: [] };
+  const report: LivingRefreshReport = { refreshed: 0, changed: [], drifted: [], missing: [], failure: null };
   try {
     if (useSlot) {
       if (Date.now() - lastLocalAttempt < LOCAL_THROTTLE_MS) return null;
@@ -81,6 +84,7 @@ export async function refreshLivingCards({ batch = LIVING_CARD_BATCH, useSlot = 
     }
   } catch (err) {
     // Out of GitHub quota or a bad token: try again on a later slot
+    if (!(err instanceof GitHubUnavailableError)) report.failure = describeError(err);
     if (!(err instanceof GitHubUnavailableError || err instanceof GitHubAuthError)) {
       console.error('[Living cards] refresh failed:', err);
     }

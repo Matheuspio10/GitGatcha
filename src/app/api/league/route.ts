@@ -12,6 +12,6 @@ export async function GET() {
   try {
     return NextResponse.json(await getLeagueState(userId));
   } catch (err) {
-    return routeError(err, 'league.loadFailed', 'League state error');
+    return routeError(err, 'league.loadFailed', 'GET /api/league');
   }
 }

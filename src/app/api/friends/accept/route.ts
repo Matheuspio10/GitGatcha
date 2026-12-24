@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { prisma } from '@/lib/prisma';
-import { apiError, readBody } from '@/lib/apiResponse';
+import { apiError, readBody, routeError } from '@/lib/apiResponse';
 import { idSchema } from '@/lib/validation';
 import { z } from 'zod';
 
@@ -56,7 +56,6 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ success: true, friendship: updatedFriendship });
   } catch (error) {
-    console.error('Error accepting friend request:', error);
-    return apiError('common.internal', 500);
+    return routeError(error, 'common.internal', 'POST /api/friends/accept');
   }
 }

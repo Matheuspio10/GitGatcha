@@ -20,6 +20,6 @@ export async function POST(req: Request) {
     const mission = await rerollDailyMission(userId, userMissionId);
     return NextResponse.json({ success: true, mission });
   } catch (err) {
-    return routeError(err, 'missions.swapFailed', 'Mission reroll error');
+    return routeError(err, 'missions.swapFailed', 'POST /api/missions/reroll');
   }
 }

@@ -50,6 +50,7 @@ export function ensureMinimumRarity(rarities: string[], minRarity: string): stri
 
 /** No card could be drawn or granted. Thrown before anything reached the player. */
 export class EmptyPackError extends Error {
+  readonly name = 'EmptyPackError';
   constructor() {
     super('No cards could be drawn right now');
   }

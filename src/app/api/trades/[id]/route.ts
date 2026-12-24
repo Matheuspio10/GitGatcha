@@ -25,6 +25,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     const result = await respondTrade(userId, id, body.data.action);
     return NextResponse.json({ success: true, ...result });
   } catch (err) {
-    return routeError(err, 'trades.failed', 'Trade response error');
+    return routeError(err, 'trades.failed', 'POST /api/trades/[id]');
   }
 }

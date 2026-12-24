@@ -90,6 +90,6 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ success: true, card: newCardStats });
   } catch (error) {
-    return routeError(error, 'forge.invocationFailed', 'Invocation error');
+    return routeError(error, 'forge.invocationFailed', 'POST /api/forge/invoke');
   }
 }

@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { getAchievementViews, syncAchievementsSafe } from '@/lib/achievementService';
-import { apiError } from '@/lib/apiResponse';
+import { apiError, routeError } from '@/lib/apiResponse';
 
 /**
  * The viewer's achievements: first persists (and pays) any tier newly reached,
@@ -18,7 +18,6 @@ export async function GET() {
     const achievements = await getAchievementViews(userId);
     return NextResponse.json({ achievements, achievementsUnlocked });
   } catch (error) {
-    console.error('Achievements error:', error);
-    return apiError('achievements.loadFailed', 500);
+    return routeError(error, 'achievements.loadFailed', 'GET /api/achievements');
   }
 }

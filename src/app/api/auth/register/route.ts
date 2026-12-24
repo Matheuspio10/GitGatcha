@@ -4,7 +4,7 @@ import bcrypt from 'bcryptjs';
 import { randomInt, randomUUID } from 'node:crypto';
 import { enforceRateLimit } from '@/lib/rateLimit';
 import { STARTING_BITS } from '@/lib/onboarding';
-import { apiError, readBody } from '@/lib/apiResponse';
+import { apiError, readBody, routeError } from '@/lib/apiResponse';
 import { z } from 'zod';
 
 // Same rules as before (an e-mail and a password of 6+ characters), now bounded
@@ -64,7 +64,6 @@ export async function POST(req: Request) {
     return NextResponse.json({ success: true, user: { id: user.id, email: user.email } });
 
   } catch (error) {
-    console.error('Register error:', error);
-    return apiError('common.internal', 500);
+    return routeError(error, 'common.internal', 'POST /api/auth/register');
   }
 }

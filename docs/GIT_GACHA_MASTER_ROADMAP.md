@@ -170,7 +170,7 @@ flowchart LR
 
 #### GG-ADMIN-001
 
-**Ser avisado quando algo quebra** · P1 · READY · ops · tamanho P · Próximos 7 dias · agente
+**Ser avisado quando algo quebra** · P1 · TESTING · ops · tamanho P · Próximos 7 dias · agente
 
 - **Por quê:** Hoje, se os packs pararem de abrir à noite, ninguém fica sabendo; o cron responde sucesso mesmo com falha parcial.
 - **Para o jogador:** Problemas resolvidos em horas, não em semanas.
@@ -178,7 +178,7 @@ flowchart LR
 - **Alternativa:** Sentry no plano grátis (precisa de conta do dono).
 - **Arquivos:** `src/app/api/cron/rebuild-fallback-pool/route.ts`, `src/lib/apiResponse.ts`
 - **Pronto quando:** Falha de qualquer etapa do cron gera aviso e resposta de erro; Erro 500 em abertura de pack gera um aviso com a rota, sem dado pessoal.
-- **Testes:** Forçar uma falha em dev e receber o aviso.
+- **Testes:** failureAlert.test.ts e falhas provocadas em dev com um webhook de mentira: banco fora do ar, token do GitHub inválido e CRON_SECRET ausente. Falta um aviso real chegar ao Discord do dono.
 - **Métrica:** Tempo até saber de uma falha.
 - **Risco:** Excesso de avisos.
 - **Depende de:** — · **Libera:** —

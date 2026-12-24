@@ -20,7 +20,7 @@ export async function GET() {
   try {
     return NextResponse.json(await getTowerState(userId));
   } catch (err) {
-    return routeError(err, 'tower.loadFailed', 'Tower state error');
+    return routeError(err, 'tower.loadFailed', 'GET /api/tower');
   }
 }
 
@@ -41,6 +41,6 @@ export async function POST(req: Request) {
     const achievementsUnlocked = await syncAchievementsSafe(userId);
     return NextResponse.json({ success: true, ...result, achievementsUnlocked });
   } catch (err) {
-    return routeError(err, 'tower.fightFailed', 'Tower fight error');
+    return routeError(err, 'tower.fightFailed', 'POST /api/tower');
   }
 }

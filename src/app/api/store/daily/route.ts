@@ -4,7 +4,7 @@ import { authOptions } from '@/lib/auth';
 import { claimDailyReward, getDailyStatus } from '@/lib/economyService';
 import { enforceRateLimit } from '@/lib/rateLimit';
 import { syncAchievementsSafe } from '@/lib/achievementService';
-import { apiError, errorMessage } from '@/lib/apiResponse';
+import { apiError, errorMessage, routeError } from '@/lib/apiResponse';
 
 export async function GET() {
   try {
@@ -18,8 +18,7 @@ export async function GET() {
     // canClaim / remainingMs kept at the top level for older clients; `streak` drives the 7-day calendar
     return NextResponse.json({ canClaim: status.canClaim, remainingMs: status.remainingMs, streak: status });
   } catch (error) {
-    console.error('Daily status error:', error);
-    return apiError('store.dailyStatusFailed', 500);
+    return routeError(error, 'store.dailyStatusFailed', 'GET /api/store/daily');
   }
 }
 
@@ -43,7 +42,6 @@ export async function POST(req: Request) {
     return NextResponse.json({ ...result, achievementsUnlocked });
 
   } catch (error) {
-    console.error('Daily reward error:', error);
-    return apiError('store.dailyClaimFailed', 500);
+    return routeError(error, 'store.dailyClaimFailed', 'POST /api/store/daily');
   }
 }

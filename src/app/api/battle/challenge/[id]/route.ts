@@ -135,7 +135,7 @@ export async function POST(
     });
 
   } catch (error) {
-    return routeError(error, 'challenge.respondFailed', 'Challenge response error');
+    return routeError(error, 'challenge.respondFailed', 'POST /api/battle/challenge/[id]');
   }
 }
 
@@ -152,6 +152,6 @@ export async function DELETE(
     await cancelChallenge(id, userId);
     return NextResponse.json({ success: true });
   } catch (err) {
-    return routeError(err, 'challenge.cancelFailed', 'Challenge cancel error');
+    return routeError(err, 'challenge.cancelFailed', 'DELETE /api/battle/challenge/[id]');
   }
 }

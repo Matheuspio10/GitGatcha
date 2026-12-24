@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import { apiError } from '@/lib/apiResponse';
+import { apiError, routeError } from '@/lib/apiResponse';
 
 // GET: Fetch battle history for the current user
 export async function GET(req: Request) {
@@ -48,7 +48,6 @@ export async function GET(req: Request) {
     return NextResponse.json({ battles, total, hasMore: skip + take < total });
 
   } catch (error) {
-    console.error('Battle history error:', error);
-    return apiError('battle.historyFailed', 500);
+    return routeError(error, 'battle.historyFailed', 'GET /api/battle/history');
   }
 }

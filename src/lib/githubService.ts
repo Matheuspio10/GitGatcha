@@ -62,13 +62,16 @@ interface RestRepo {
 }
 
 export class GitHubUnavailableError extends Error {
+  readonly name = 'GitHubUnavailableError';
   constructor(message: string, public retryAt?: number) {
     super(message);
   }
 }
 
 /** A player's token was revoked or expired (401): callers fall back to the server token. */
-export class GitHubAuthError extends Error {}
+export class GitHubAuthError extends Error {
+  readonly name = 'GitHubAuthError';
+}
 
 // Search API: 30 requests/min per token and a secondary limit on bursts. Calls are
 // spaced out per token and instance, and once GitHub says stop we stop until it resets.
@@ -361,6 +364,8 @@ export async function fetchGitHubUserStats(username: string, token?: string): Pr
   } catch (err) {
     if ((err as AxiosError)?.response?.status === 404) return null;
     if (err instanceof GitHubUnavailableError || err instanceof GitHubAuthError) throw err;
+    // The server's own token was rejected: that says nothing about this developer
+    if ((err as AxiosError)?.response?.status === 401) throw err;
     console.error(`Error fetching user ${username}`, (err as Error).message);
     return null;
   }

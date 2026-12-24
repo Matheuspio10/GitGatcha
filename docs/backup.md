@@ -53,7 +53,7 @@ O segundo caso importa porque o GitHub desliga tarefas agendadas depois de 60 di
 2. No GitHub: Settings → Secrets and variables → Actions → **Secrets** → `ALERT_WEBHOOK_URL`.
 3. Na Vercel: Settings → Environment Variables → `ALERT_WEBHOOK_URL`, só em **Production**. Vale a partir do próximo deploy.
 
-As mensagens nunca levam dado de jogador.
+As mensagens nunca levam dado de jogador. O mesmo webhook avisa quando algo quebra no jogo: veja [`alerts.md`](alerts.md).
 
 ## Provar que o backup restaura (a cada 3 meses)
 

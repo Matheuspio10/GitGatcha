@@ -236,7 +236,7 @@
       "id": "GG-ADMIN-001",
       "phase": "F1",
       "priority": "P1",
-      "status": "READY",
+      "status": "TESTING",
       "type": "ops",
       "size": "P",
       "horizon": "7d",
@@ -255,7 +255,7 @@
       "player": "Problemas resolvidos em horas, não em semanas.",
       "solution": "Um webhook (Discord) para erro 500, falha de etapa do cron, reserva vazia e backup atrasado, com limite de repetição.",
       "alternatives": "Sentry no plano grátis (precisa de conta do dono).",
-      "tests": "Forçar uma falha em dev e receber o aviso.",
+      "tests": "failureAlert.test.ts e falhas provocadas em dev com um webhook de mentira: banco fora do ar, token do GitHub inválido e CRON_SECRET ausente. Falta um aviso real chegar ao Discord do dono.",
       "acceptance": [
         "Falha de qualquer etapa do cron gera aviso e resposta de erro",
         "Erro 500 em abertura de pack gera um aviso com a rota, sem dado pessoal"

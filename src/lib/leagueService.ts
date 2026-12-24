@@ -4,6 +4,7 @@ import { lockUser, UserFacingError } from './userLock';
 import { pushNotification } from './notifications';
 import { rankWithTies } from './sprints';
 import { fetchContributions } from './leagueGithub';
+import { describeError } from './failureAlert';
 import {
   LEAGUE_CLOSE_DELAY_HOURS,
   LEAGUE_FORM_WEEKS,
@@ -289,7 +290,7 @@ export async function maintainLeague(budgetMs: number, now = new Date()) {
     report.priced = prices.priced;
     report.unpriced = prices.remaining;
   } catch (err) {
-    report.error = (err as Error).message;
+    report.error = describeError(err);
     console.error('[League] maintenance failed:', err);
   }
   return report;

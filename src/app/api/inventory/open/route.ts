@@ -7,7 +7,7 @@ import { openBoosterPack, refillBoosterReserve, EmptyPackError } from '@/lib/boo
 import { advanceMissionsSafe } from '@/lib/economyService';
 import { grantXP, InventoryItem, XP_AMOUNTS } from '@/lib/xpService';
 import { syncAchievementsSafe } from '@/lib/achievementService';
-import { apiError, readBody } from '@/lib/apiResponse';
+import { apiError, readBody, routeError } from '@/lib/apiResponse';
 import { packIdSchema } from '@/lib/validation';
 import { z } from 'zod';
 
@@ -87,10 +87,7 @@ export async function POST(req: Request) {
       achievementsUnlocked,
     });
   } catch (error) {
-    console.error('Open pack error:', error);
-    if (error instanceof EmptyPackError) {
-      return apiError('inventory.emptyPack', 503);
-    }
-    return apiError('inventory.openFailed', 500);
+    if (error instanceof EmptyPackError) return routeError(error, 'inventory.emptyPack', 'POST /api/inventory/open', 503);
+    return routeError(error, 'inventory.openFailed', 'POST /api/inventory/open');
   }
 }
