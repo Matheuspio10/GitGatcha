@@ -13,7 +13,15 @@
     "roadmap": "node scripts/roadmap.mjs",
     "metrics": "node --env-file=.env.local --import tsx scripts/metrics.ts",
     "db:migrate": "prisma migrate deploy",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "central": "node --import tsx tools/dev-center/index.mjs serve",
+    "central:status": "node --import tsx tools/dev-center/index.mjs status",
+    "central:next": "node --import tsx tools/dev-center/index.mjs next",
+    "central:validate": "node --import tsx tools/dev-center/index.mjs validate",
+    "central:test": "node --import tsx --test tools/dev-center/test.mjs",
+    "central:report": "node --import tsx tools/dev-center/index.mjs report",
+    "central:backup": "node --import tsx tools/dev-center/index.mjs backup",
+    "central:cli": "node --import tsx tools/dev-center/index.mjs "
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.11.3",

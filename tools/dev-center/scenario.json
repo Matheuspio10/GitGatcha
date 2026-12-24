@@ -1,0 +1,9 @@
+{
+  "mode": "battle",
+  "params": {
+    "seed": 1234, "n": 100000,
+    "a": "Legendary", "b": "Rare",
+    "la": "Neutral", "lb": "Python",
+    "ta": 0, "tb": 0, "formula": "fame", "boost": 0
+  }
+}

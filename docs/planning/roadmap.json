@@ -1566,7 +1566,7 @@
       "id": "GG-ADMIN-002",
       "phase": "F8",
       "priority": "P3",
-      "status": "PLANNED",
+      "status": "TESTING",
       "type": "feature",
       "size": "M",
       "horizon": "6m",
@@ -1584,7 +1584,7 @@
       "why": "Ver prioridades, dependências e números num lugar só.",
       "player": "—",
       "solution": "Página local que lê e grava roadmap.json, fora do deploy público.",
-      "tests": "Validação do JSON.",
+      "tests": "Validar edição local e isolamento. Pendente conferir ausência no site publicado com autorização.",
       "acceptance": [
         "Editar na tela altera o arquivo",
         "Não existe no site publicado"
