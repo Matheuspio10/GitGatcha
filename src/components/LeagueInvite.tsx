@@ -17,7 +17,7 @@ function readHidden(roundId: string): boolean {
  * The store's card inviting players who have no Dev League lineup (see
  * leagueInvite in leagueService.ts). Hiding it lasts until the next round.
  */
-export function LeagueInvite({ roundId, startsAt, players }: { roundId: string; startsAt: string; players: number }) {
+export function LeagueInvite({ roundId, startsAt, players, needsGithub }: { roundId: string; startsAt: string; players: number; needsGithub: boolean }) {
   const t = useTranslations('league.invite');
   const locale = useLocale();
   // Hidden on the server render, so a card hidden earlier never flashes before storage is read
@@ -45,6 +45,7 @@ export function LeagueInvite({ roundId, startsAt, players }: { roundId: string; 
         <p className="text-xs text-emerald-200/80">
           {t('locks', { date: locks })}
           {players > 0 && <> · {t('players', { count: players })}</>}
+          {needsGithub && <> · {t('needsGithub')}</>}
         </p>
       </div>
       <Link href="/league" className="shrink-0 rounded-xl bg-emerald-600 px-5 py-2.5 text-center font-bold text-white transition-colors hover:bg-emerald-500">

@@ -4,7 +4,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import toast from 'react-hot-toast';
 import clsx from 'clsx';
-import { BookOpenText, Crown, MagnifyingGlass, Plus, Trophy, Users, X } from '@phosphor-icons/react';
+import { signIn } from 'next-auth/react';
+import { BookOpenText, Crown, GithubLogo, MagnifyingGlass, Plus, Trophy, Users, X } from '@phosphor-icons/react';
 import { useLocale, useTranslations } from 'next-intl';
 import { sizedAvatar } from '@/lib/avatarUrl';
 import { UserAvatar } from '@/components/UserAvatar';
@@ -42,7 +43,10 @@ interface LeagueState {
   next: { id: string; startsAt: string; lineup: LineupView | null };
   market: MarketDev[];
   marketComplete: boolean;
-  selfCardId: string | null;
+  /** Required to pick a team; without it the server refuses the lineup */
+  githubConnected: boolean;
+  /** The player themself: can't be picked */
+  ownCardIds: string[];
 }
 
 const RARITY_TEXT: Record<string, string> = {
@@ -97,7 +101,7 @@ export default function LeagueClient({ initialTab = 'lineup', joinCode }: { init
       // Start from the saved lineup, or this round's (it repeats if left alone)
       const base = data.next.lineup ?? data.running.lineup;
       const onMarket = new Set(data.market.map(m => m.id));
-      const ids = base ? base.cardIds.filter(id => onMarket.has(id)) : [];
+      const ids = base ? base.cardIds.filter(id => onMarket.has(id) && !data.ownCardIds.includes(id)) : [];
       setPicks(ids);
       setCaptain(base && ids.includes(base.captainId) ? base.captainId : null);
       setDirty(false);
@@ -167,7 +171,9 @@ export default function LeagueClient({ initialTab = 'lineup', joinCode }: { init
 
   const lastDay = new Date(new Date(state.running.endsAt).getTime() - 24 * 3600_000).toISOString();
   const nextStart = new Date(state.next.startsAt).toLocaleString(locale, { weekday: 'long', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-  const saveable = picks.length === LEAGUE_TEAM_SIZE && !!captain && left >= 0 && dirty;
+  // A lineup from before they connected GitHub, with themself in it: it can't repeat
+  const selfInLineup = !!(state.next.lineup ?? state.running.lineup)?.cardIds.some(id => state.ownCardIds.includes(id));
+  const saveable = picks.length === LEAGUE_TEAM_SIZE && !!captain && left >= 0 && dirty && state.githubConnected;
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 pb-12">
@@ -199,6 +205,10 @@ export default function LeagueClient({ initialTab = 'lineup', joinCode }: { init
           </button>
         ))}
       </div>
+
+      {tab === 'lineup' && !state.githubConnected && (
+        <ConnectGithub hasLineup={!!(state.next.lineup ?? state.running.lineup)} />
+      )}
 
       {tab === 'lineup' ? (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
@@ -242,14 +252,15 @@ export default function LeagueClient({ initialTab = 'lineup', joinCode }: { init
                     </div>
                     <button
                       onClick={() => { setCaptain(dev.id); setDirty(true); }}
+                      disabled={!state.githubConnected}
                       aria-pressed={isCaptain}
                       title={isCaptain ? t('builder.captain', { times: LEAGUE_CAPTAIN_MULTIPLIER }) : t('builder.makeCaptain', { name: dev.name })}
                       aria-label={isCaptain ? t('builder.captain', { times: LEAGUE_CAPTAIN_MULTIPLIER }) : t('builder.makeCaptain', { name: dev.name })}
-                      className={clsx('rounded-lg p-1.5', isCaptain ? 'text-amber-300' : 'text-slate-500 hover:text-amber-200')}
+                      className={clsx('rounded-lg p-1.5', isCaptain ? 'text-amber-300' : 'text-slate-500 enabled:hover:text-amber-200 disabled:opacity-40')}
                     >
                       <Crown size={18} weight={isCaptain ? 'fill' : 'regular'} />
                     </button>
-                    <button onClick={() => remove(dev.id)} aria-label={t('builder.remove', { name: dev.name })} className="rounded-lg p-1.5 text-slate-500 hover:text-rose-300">
+                    <button onClick={() => remove(dev.id)} disabled={!state.githubConnected} aria-label={t('builder.remove', { name: dev.name })} className="rounded-lg p-1.5 text-slate-500 enabled:hover:text-rose-300 disabled:opacity-40">
                       <X size={16} weight="bold" />
                     </button>
                   </li>
@@ -267,10 +278,11 @@ export default function LeagueClient({ initialTab = 'lineup', joinCode }: { init
                 {saving ? t('builder.saving') : t('builder.save')}
               </button>
               <span className={clsx('text-xs', dirty ? 'text-amber-300' : 'text-slate-500')}>
-                {dirty ? t('builder.unsaved') : state.next.lineup ? t('builder.savedState') : ''}
+                {dirty ? t('builder.unsaved') : state.next.lineup && !selfInLineup ? t('builder.savedState') : ''}
               </span>
             </div>
-            {!state.next.lineup && state.running.lineup && <p className="text-xs text-slate-500">{t('rounds.repeat')}</p>}
+            {selfInLineup ? <p className="text-xs text-amber-300">{t('rounds.selfInLineup')}</p>
+              : !state.next.lineup && state.running.lineup && state.githubConnected && <p className="text-xs text-slate-500">{t('rounds.repeat')}</p>}
           </section>
 
           {/* ── Market ── */}
@@ -315,9 +327,9 @@ export default function LeagueClient({ initialTab = 'lineup', joinCode }: { init
                   <ul className="divide-y divide-slate-800">
                     {market.slice(0, shown).map(m => {
                       const picked = picks.includes(m.id);
-                      const isSelf = m.id === state.selfCardId;
+                      const isSelf = state.ownCardIds.includes(m.id);
                       const tooExpensive = !picked && m.price > left;
-                      const disabled = picked || isSelf || full || tooExpensive;
+                      const disabled = picked || isSelf || full || tooExpensive || !state.githubConnected;
                       return (
                         <li key={m.id} className={clsx('flex items-center gap-3 py-2', picked && 'opacity-50')}>
                           <Avatar dev={m} size={36} />
@@ -336,7 +348,7 @@ export default function LeagueClient({ initialTab = 'lineup', joinCode }: { init
                           <button
                             onClick={() => add(m.id)}
                             disabled={disabled}
-                            title={isSelf ? t('market.you') : full && !picked ? t('market.full') : tooExpensive ? t('market.tooExpensive') : t('market.add', { name: m.name })}
+                            title={!state.githubConnected ? t('github.title') : isSelf ? t('market.you') : full && !picked ? t('market.full') : tooExpensive ? t('market.tooExpensive') : t('market.add', { name: m.name })}
                             aria-label={t('market.add', { name: m.name })}
                             className="rounded-lg border border-emerald-500/40 p-1.5 text-emerald-300 hover:bg-emerald-500/10 disabled:cursor-not-allowed disabled:border-slate-700 disabled:text-slate-600 disabled:hover:bg-transparent"
                           >
@@ -362,6 +374,28 @@ export default function LeagueClient({ initialTab = 'lineup', joinCode }: { init
         <LeagueGroups joinCode={joinCode} />
       )}
     </div>
+  );
+}
+
+/** Picking a team needs GitHub: it is how the league knows who the player is, so nobody fields themself. */
+function ConnectGithub({ hasLineup }: { hasLineup: boolean }) {
+  const t = useTranslations('league.github');
+  const [busy, setBusy] = useState(false);
+  return (
+    <section className="flex flex-col gap-4 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-5 sm:flex-row sm:items-center">
+      <div className="min-w-0 flex-1 space-y-1">
+        <h2 className="text-lg font-bold text-white">{t('title')}</h2>
+        <p className="text-sm text-slate-300">{t('text')}</p>
+        {hasLineup && <p className="text-sm text-amber-200">{t('saved')}</p>}
+      </div>
+      <button
+        onClick={() => { setBusy(true); signIn('github', { callbackUrl: '/league' }); }}
+        disabled={busy}
+        className="flex shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-5 py-2.5 font-bold text-slate-900 transition-colors hover:bg-slate-200 disabled:opacity-50"
+      >
+        <GithubLogo size={18} weight="fill" /> {busy ? t('connecting') : t('connect')}
+      </button>
+    </section>
   );
 }
 

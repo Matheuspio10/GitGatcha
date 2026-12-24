@@ -57,6 +57,7 @@ Esse time custa C$ 46 e, na semana medida, faria 96 (capitão ×2 = 192) + 100 +
 - **5 devs diferentes** e um **capitão**, que pontua em dobro.
 - **Sem posições** no MVP. Uma variação para depois seria exigir 3 linguagens diferentes, como a Liga Diversidade.
 - **Você não pode escalar a si mesmo** (a sua conta do GitHub). Senão bastaria fazer commits para pontuar.
+- **Escalar exige o GitHub conectado** (L13). É assim que o jogo sabe qual carta é você: pelo id da conta na foto da carta e pela carta Signature. Sem o GitHub, a escalação também não se repete. Ver o mercado, o ranking e as ligas privadas continua aberto a todos.
 
 ### Pontuação (fórmula candidata, usada nas amostras)
 
@@ -109,7 +110,8 @@ Os dados vêm do GraphQL do GitHub (`contributionsCollection`), 10 devs por cons
 | L6 | Escalar a si mesmo | **Não pode** | Pode, com o mesmo teto |
 | L7 | Escalar amigos que jogam | **Pode** | Não pode (evita combinar commits entre amigos) |
 | L8 | Capitão | **×2** | ×1,5; sem capitão |
-| L9 | Quem não mexe na escalação | **Repete a anterior** | Fica de fora da rodada |
+| L9 | Quem não mexe na escalação | **Repete a anterior** (com o GitHub conectado, ver L13) | Fica de fora da rodada |
 | L10 | Prêmios | **50 por participar; top 10 global com a escala do Sprint semanal** | Prêmio também para o 1º entre amigos; só ranking, sem BITS |
 | L11 | Nome no jogo | **"Liga Dev"** | "Cartola Dev", "Fantasy Dev", outro |
 | L12 | Escopo do MVP | **Global + amigos; ligas privadas com código na fase seguinte** | Ligas privadas já no MVP |
+| L13 | Quem pode escalar | **Só quem conectou o GitHub** (dono, 23/12/2026) | Todos, pagando só a participação a quem não conectou |

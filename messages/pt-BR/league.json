@@ -12,7 +12,15 @@
   "rounds": {
     "current": "Rodada de {start} a {end}",
     "nextStarts": "A próxima rodada começa {date}: a sua escalação fecha nessa hora.",
+    "selfInLineup": "Você está nesta escalação, então ela não se repete. Escolha outra pessoa e salve.",
     "repeat": "Se você não mexer, a escalação desta rodada se repete."
+  },
+  "github": {
+    "title": "Conecte o GitHub para escalar",
+    "text": "Neste modo, os pontos vêm do que os devs fazem no GitHub. Conectar mostra qual carta é você, para ninguém pontuar com a própria atividade.",
+    "saved": "Uma escalação que você já salvou ainda joga a rodada dela, mas só volta a se repetir depois de conectar.",
+    "connect": "Conectar GitHub",
+    "connecting": "Abrindo o GitHub…"
   },
   "builder": {
     "title": "Sua escalação para {date}",
@@ -126,6 +134,7 @@
     "locks": "As escalações fecham {date}",
     "players": "{count, plural, one {# jogador já escalou} other {# jogadores já escalaram}}",
     "cta": "Escalar meu time",
-    "hide": "Esconder até a próxima rodada"
+    "hide": "Esconder até a próxima rodada",
+    "needsGithub": "Precisa do GitHub conectado"
   }
 }

@@ -12,7 +12,15 @@
   "rounds": {
     "current": "Round {start} – {end}",
     "nextStarts": "Next round starts {date}: your lineup locks then.",
+    "selfInLineup": "You are in this lineup, so it won't repeat. Pick someone else and save.",
     "repeat": "If you don't change it, this round's lineup repeats."
+  },
+  "github": {
+    "title": "Connect GitHub to pick a team",
+    "text": "In this mode, points come from what developers do on GitHub. Connecting tells us which card is you, so nobody scores with their own activity.",
+    "saved": "A lineup you already saved still plays its round, but it won't repeat until you connect.",
+    "connect": "Connect GitHub",
+    "connecting": "Opening GitHub…"
   },
   "builder": {
     "title": "Your lineup for {date}",
@@ -126,6 +134,7 @@
     "locks": "Lineups lock {date}",
     "players": "{count, plural, one {# player has} other {# players have}} picked already",
     "cta": "Pick my team",
-    "hide": "Hide until the next round"
+    "hide": "Hide until the next round",
+    "needsGithub": "Needs GitHub connected"
   }
 }

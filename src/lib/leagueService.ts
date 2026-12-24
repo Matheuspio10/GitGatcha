@@ -12,10 +12,10 @@ import {
   currentAndNextRound,
   leagueRewardFor,
   lineupCost,
-  withoutOwnCard,
   lineupError,
   lineupPoints,
   priceFromForm,
+  repeatableLineups,
   roundEndOf,
   roundIdOf,
   scoreActivity,
@@ -29,7 +29,8 @@ import { storedText } from './storedText';
  * Timeline of round R (Monday to Monday, UTC):
  * - when R-1 starts, R's prices are set from the 3 full weeks before (priceRound);
  * - all through R-1, players edit their lineup for R (saveLineup);
- * - when R starts, lineups lock; players who didn't pick repeat their R-1 lineup (copyLineups);
+ * - when R starts, lineups lock; players who didn't pick repeat their R-1 lineup, with GitHub
+ *   connected and without themself in it (copyLineups);
  * - once a day the picked developers' points are refreshed (scoreRound);
  * - LEAGUE_CLOSE_DELAY_HOURS after R ends, the final points are read, ranked and paid once (closeDueRounds).
  * The daily cron runs it all (maintainLeague); everything is resumable and time-bounded.
@@ -156,8 +157,34 @@ export async function scoreRound(round: Round, staleBefore: Date, deadline: numb
 
 // ─── Lineups ────────────────────────────────────────────────────────────────
 
-/** Players who didn't pick for `round` repeat their previous lineup (L9). Idempotent. */
-async function copyLineups(round: Round) {
+/**
+ * The players in `userIds` with GitHub connected (required to play, L13), each
+ * with the cards that are themself (L6): matched by the GitHub id in the card's
+ * avatar, plus the Signature card, which also covers an account they swapped.
+ */
+async function ownCardsOf(userIds: string[]): Promise<Map<string, string[]>> {
+  if (userIds.length === 0) return new Map();
+  const rows = await prisma.$queryRaw<{ userId: string; cardId: string | null }[]>`
+    SELECT a."userId", c."id" AS "cardId" FROM "Account" a
+    LEFT JOIN "Card" c ON substring(c."avatarUrl" from 'avatars[.]githubusercontent[.]com/u/([0-9]+)') = a."providerAccountId"
+    WHERE a."provider" = 'github' AND a."userId" = ANY(${userIds})
+    UNION
+    SELECT a."userId", uc."cardId" FROM "Account" a
+    JOIN "UserCard" uc ON uc."userId" = a."userId" AND uc."edition" = 'signature'
+    WHERE a."provider" = 'github' AND a."userId" = ANY(${userIds})`;
+  const own = new Map<string, string[]>();
+  for (const r of rows) {
+    if (!own.has(r.userId)) own.set(r.userId, []);
+    if (r.cardId) own.get(r.userId)!.push(r.cardId);
+  }
+  return own;
+}
+
+/**
+ * Players who didn't pick for `round` repeat their previous lineup (L9), as long
+ * as they could still save it (L6, L13). Idempotent. Exported for the concurrency test.
+ */
+export async function copyLineups(round: { id: string; startsAt: Date }) {
   const previousId = roundIdOf(new Date(round.startsAt.getTime() - LEAGUE_ROUND_DAYS * DAY_MS));
   const [previous, prices] = await Promise.all([
     prisma.leagueLineup.findMany({
@@ -166,8 +193,7 @@ async function copyLineups(round: Round) {
     }),
     marketPrices(round.id),
   ]);
-  const signatures = await prisma.userCard.findMany({ where: { userId: { in: previous.map(l => l.userId) }, edition: 'signature' }, select: { userId: true, cardId: true } });
-  const repeated = withoutOwnCard(previous, signatures);
+  const repeated = repeatableLineups(previous, await ownCardsOf(previous.map(l => l.userId)));
   if (repeated.length === 0) return 0;
   // Kept as they were, even if the new prices pass the budget: nobody chose them again
   const { count } = await prisma.leagueLineup.createMany({
@@ -177,19 +203,15 @@ async function copyLineups(round: Round) {
   return count;
 }
 
-/** The player's own card (their GitHub account), which they can't pick (L6). */
-async function selfCardId(userId: string): Promise<string | null> {
-  const own = await prisma.userCard.findFirst({ where: { userId, edition: 'signature' }, select: { cardId: true } });
-  return own?.cardId ?? null;
-}
-
 /** Saves the player's lineup for the next round (the one that hasn't started). */
 export async function saveLineup(userId: string, cardIds: string[], captainId: string, now = new Date()) {
+  const own = (await ownCardsOf([userId])).get(userId);
+  if (!own) throw new UserFacingError('league.githubRequired', 403);
   const { next } = currentAndNextRound(now);
   const round = await ensureRound(next);
-  const [prices, self] = await Promise.all([marketPrices(round.id), selfCardId(userId)]);
+  const prices = await marketPrices(round.id);
   if (prices.size === 0) throw new UserFacingError('league.marketNotReady', 409);
-  const error = lineupError({ cardIds, captainId }, prices, self);
+  const error = lineupError({ cardIds, captainId }, prices, own);
   if (error) throw new UserFacingError(`league.${error}`, 400);
   const cost = lineupCost(cardIds, prices);
   await prisma.leagueLineup.upsert({
@@ -302,20 +324,22 @@ async function lastResult(userId: string) {
 
 /**
  * The store's invitation to the league, read-only (it runs on every store
- * visit): for players with no lineup in the running round nor the next one
- * (a lineup repeats by itself, so anyone who ever played is covered), once the
+ * visit): for players with no lineup in the next round and none in the running
+ * one that will repeat by itself (it needs GitHub connected), once the
  * next round's market is open. Null when there is nothing to invite to.
  */
 export async function leagueInvite(userId: string, now = new Date()) {
   const { current, next } = currentAndNextRound(now);
   const nextId = roundIdOf(next);
-  const [mine, market, players] = await Promise.all([
-    prisma.leagueLineup.count({ where: { userId, roundId: { in: [roundIdOf(current), nextId] } } }),
+  const [running, saved, market, players, github] = await Promise.all([
+    prisma.leagueLineup.count({ where: { userId, roundId: roundIdOf(current) } }),
+    prisma.leagueLineup.count({ where: { userId, roundId: nextId } }),
     prisma.leaguePrice.findFirst({ where: { roundId: nextId, price: { gt: 0 } }, select: { cardId: true } }),
     prisma.leagueLineup.count({ where: { roundId: nextId } }),
+    prisma.account.count({ where: { userId, provider: 'github' } }),
   ]);
-  if (mine > 0 || !market) return null;
-  return { roundId: nextId, startsAt: next.toISOString(), players };
+  if (saved > 0 || (running > 0 && github > 0) || !market) return null;
+  return { roundId: nextId, startsAt: next.toISOString(), players, needsGithub: github === 0 };
 }
 
 const cardSelect = { id: true, name: true, githubUsername: true, avatarUrl: true, rarity: true, primaryLanguage: true } as const;
@@ -325,14 +349,14 @@ export async function getLeagueState(userId: string, now = new Date()) {
   const { current, next } = currentAndNextRound(now);
   const [running, upcoming] = [await ensureRound(current), await ensureRound(next)];
 
-  const [prices, owned, self, mine, scores, top, players] = await Promise.all([
+  const [prices, owned, ownCards, mine, scores, top, players] = await Promise.all([
     prisma.leaguePrice.findMany({
       where: { roundId: upcoming.id, price: { gt: 0 } },
       select: { price: true, form: true, card: { select: cardSelect } },
       orderBy: [{ price: 'desc' }, { form: 'desc' }],
     }),
     prisma.userCard.findMany({ where: { userId }, select: { cardId: true, isShiny: true } }),
-    selfCardId(userId),
+    ownCardsOf([userId]),
     prisma.leagueLineup.findMany({ where: { userId, roundId: { in: [running.id, upcoming.id] } } }),
     prisma.leagueDevScore.findMany({ where: { roundId: running.id }, select: { cardId: true, points: true, commits: true, pullRequests: true, reviews: true, issues: true, activeDays: true, updatedAt: true } }),
     prisma.leagueLineup.findMany({
@@ -383,6 +407,7 @@ export async function getLeagueState(userId: string, now = new Date()) {
     next: { id: upcoming.id, startsAt: upcoming.startsAt, lineup: await lineupView(upcoming.id) },
     market: prices.map(p => ({ ...p.card, price: p.price, form: p.form, owned: ownership.get(p.card.id) ?? 'none' })),
     marketComplete: prices.length > 0 && (await prisma.leaguePrice.count({ where: { roundId: upcoming.id } })) >= totalCards,
-    selfCardId: self,
+    githubConnected: ownCards.has(userId),
+    ownCardIds: ownCards.get(userId) ?? [],
   };
 }

@@ -230,6 +230,7 @@
     "expired": "Esta proposta expirou"
   },
   "league": {
+    "githubRequired": "Conecte a sua conta do GitHub para escalar",
     "marketNotReady": "O mercado da próxima rodada ainda está abrindo. Tente de novo em algumas horas.",
     "teamSize": "Escolha exatamente 5 devs",
     "duplicate": "O mesmo dev não pode ser escolhido duas vezes",

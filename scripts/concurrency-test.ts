@@ -17,7 +17,8 @@ import { prisma } from '../src/lib/prisma';
 import { addBits } from '../src/lib/bitsLedger';
 import { ALL_PACKS } from '../src/lib/packDefinitions';
 import { GIFT_DAILY_SEND_LIMIT, GIFT_MIN_LEVEL } from '../src/lib/gifts';
-import { closeRound } from '../src/lib/leagueService';
+import { closeRound, copyLineups, saveLineup } from '../src/lib/leagueService';
+import { githubIdFromAvatar } from '../src/lib/devRemoval';
 import { TEAM_MISSION_POOL } from '../src/lib/missionUtils';
 import { LEAGUE_GROUP_CODE_ALPHABET, LEAGUE_GROUP_MAX_PER_PLAYER, LEAGUE_PARTICIPATION_BITS, leagueRewardFor } from '../src/lib/league';
 
@@ -433,6 +434,52 @@ async function testLeagueClose() {
   }
 }
 
+async function testLeagueGithub() {
+  console.log('\nDev League: who can field a lineup, and whose lineup repeats');
+  // Rounds long gone: the market made here is not the one of a real round
+  const now = new Date('2019-06-05T12:00:00Z');
+  const [first, second] = ['2019-06-10', '2019-06-17'];
+  await prisma.leagueRound.deleteMany({ where: { id: { in: [first, second] } } });
+  try {
+    const cards = await prisma.card.findMany({ where: { removedAt: null, avatarUrl: { contains: 'avatars.githubusercontent.com/u/' } }, select: { id: true, avatarUrl: true }, orderBy: { id: 'asc' }, take: 40 });
+    const linked = new Set((await prisma.account.findMany({ where: { provider: 'github' }, select: { providerAccountId: true } })).map(a => a.providerAccountId));
+    const [me, ...others] = cards.filter(c => !linked.has(String(githubIdFromAvatar(c.avatarUrl)))).slice(0, 7);
+    for (const id of [first, second]) {
+      const startsAt = new Date(`${id}T00:00:00Z`);
+      await prisma.leagueRound.create({ data: { id, startsAt, endsAt: new Date(startsAt.getTime() + 7 * 24 * 3600_000) } });
+      await prisma.leaguePrice.createMany({ data: [me, ...others].map(c => ({ roundId: id, cardId: c.id, price: 2, form: 0 })) });
+    }
+    const [none, dev, swapped] = await Promise.all([makePlayer('gh1', 0), makePlayer('gh2', 0), makePlayer('gh3', 0)]);
+    const without = others.slice(0, 5).map(c => c.id);
+    const withMe = [me.id, ...without.slice(1)];
+    const attempt = (p: Player, ids: string[]) => saveLineup(p.id, ids, ids[1], now).then(() => 'saved', (e: { code?: string; message: string }) => e.code ?? e.message);
+    const link = (p: Player, githubId: string) => prisma.account.create({ data: { userId: p.id, type: 'oauth', provider: 'github', providerAccountId: githubId } });
+
+    const http = await call(none, 'POST', '/api/league/lineup', { cardIds: without, captainId: without[0] });
+    check('the route refuses a player without GitHub (403)', http.status === 403, summary([http]));
+    check('without GitHub: refused', (await attempt(none, without)) === 'league.githubRequired');
+    // No Signature card: recognised by the GitHub id alone
+    await link(dev, String(githubIdFromAvatar(me.avatarUrl)));
+    const self = await attempt(dev, withMe);
+    check('fielding themself: refused', self === 'league.self', self);
+    check('with GitHub, someone else: saved', (await attempt(dev, without)) === 'saved');
+    // Holds the Signature of an account they swapped for another one
+    await link(swapped, `cc${RUN}`);
+    await prisma.userCard.create({ data: { userId: swapped.id, cardId: me.id, edition: 'signature' } });
+    check('an older account of theirs: refused', (await attempt(swapped, withMe)) === 'league.self');
+
+    // Lineups from before the rule
+    await prisma.leagueLineup.createMany({ data: [[none, without], [swapped, withMe]].map(([p, ids]) => ({ roundId: first, userId: (p as Player).id, cardIds: ids as string[], captainId: (ids as string[])[1], cost: 10 })) });
+    const round = { id: second, startsAt: new Date(`${second}T00:00:00Z`) };
+    await copyLineups(round);
+    const repeated = await prisma.leagueLineup.findMany({ where: { roundId: second }, select: { userId: true } });
+    check('only the valid lineup repeats', repeated.length === 1 && repeated[0].userId === dev.id, `${repeated.length} repeated`);
+    check('repeating again adds nothing', (await copyLineups(round)) === 0);
+  } finally {
+    await prisma.leagueRound.deleteMany({ where: { id: { in: [first, second] } } });
+  }
+}
+
 async function testLeagueGroupJoin() {
   console.log(`\nPrivate leagues: a player one short of the cap (${LEAGUE_GROUP_MAX_PER_PLAYER}) joins 3 leagues at once, one of them 3 times`);
   const [owner, p] = await Promise.all([makePlayer('go', 0), makePlayer('gp', 0)]);
@@ -470,6 +517,7 @@ async function main() {
     await testTradeAccept();
     await testTradeVersusGift();
     await testLeagueClose();
+    await testLeagueGithub();
     await testLeagueGroupJoin();
     await testTeamMissions();
     await testChallengeMissions();

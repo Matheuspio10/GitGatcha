@@ -230,6 +230,7 @@
     "expired": "This proposal expired"
   },
   "league": {
+    "githubRequired": "Connect your GitHub account to pick a team",
     "marketNotReady": "The market for the next round is still opening. Try again in a few hours.",
     "teamSize": "Pick exactly 5 developers",
     "duplicate": "The same developer can't be picked twice",

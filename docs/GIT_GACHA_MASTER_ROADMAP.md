@@ -10,7 +10,7 @@
 | Fase | Nome | Objetivo | Estado | Tarefas | Feitas |
 | --- | --- | --- | --- | ---: | ---: |
 | F0 | Auditoria | Saber o que existe, o que funciona e se alguém joga. | DONE | 1 | 1 |
-| F1 | Integridade e confiança | Nada que tenha prazo, risco de plataforma ou número enganoso continua aberto. | READY | 7 | 1 |
+| F1 | Integridade e confiança | Nada que tenha prazo, risco de plataforma ou número enganoso continua aberto. | READY | 7 | 2 |
 | F2 | Primeira sessão sem quebras | Um desconhecido vai da página inicial ao fim da primeira batalha no celular sem travar, sem perder o time e sem apanhar. | READY | 11 | 0 |
 | F3 | Porta de entrada: a sua carta | Digitar um @ e ver a própria carta em segundos, sem login, com uma história para contar. | PLANNED | 8 | 0 |
 | F4 | Repo do Dia | Um motivo de verdade para voltar amanhã: um repositório real por dia, igual para todos, vencível com time emprestado. | PLANNED | 3 | 1 |
@@ -39,7 +39,6 @@ flowchart LR
 | # | ID | Tarefa | Prior. | Tam. | Prazo | Depende de | Quem |
 | ---: | --- | --- | --- | --- | --- | --- | --- |
 | 3 | [GG-INFRA-001](#gg-infra-001) | Avisar se o backup falhar e testar uma restauração | P0 | P | 2027-02-21 | — | dono + agente |
-| 4 | [GG-GITHUB-001](#gg-github-001) | Trocar as missões de atividade no GitHub por missões dentro do jogo | P0 | P | Próximos 7 dias | — | agente |
 | 5 | [GG-ADMIN-001](#gg-admin-001) | Ser avisado quando algo quebra | P1 | P | Próximos 7 dias | — | agente |
 | 6 | [GG-ANALYTICS-001](#gg-analytics-001) | Medir pessoas, não pagamentos automáticos | P1 | M | Próximos 7 dias | — | agente |
 | 7 | [GG-ECON-001](#gg-econ-001) | Parar de pagar quem não joga | P1 | P | Próximos 7 dias | — | agente |
@@ -87,6 +86,7 @@ flowchart LR
 | D-11 | Repositório público | Continuar público, sem licença, ou fechar | Continuar público com licença escolhida e documentos sensíveis fora do git | PENDENTE | — |
 | D-12 | O que o visitante vê primeiro | Pack grátis ou desafio do dia | Pack grátis primeiro, desafio logo depois | APROVADA | Pack primeiro: o jogo é um gacha (dono, 23/12/2026) |
 | D-13 | Ordem do começo | F1 inteira primeiro, ou protótipo antes | Atualização de segurança, protótipo do Repo do Dia e então o resto da F1 | APROVADA | Segurança, protótipo, resto da F1 (dono, 23/12/2026) |
+| D-14 | Quem pode escalar na Liga Dev | Só quem conectou o GitHub, todos com prêmio só de participação, ou como estava | Só quem conectou o GitHub: garante que ninguém pontua com a própria atividade | APROVADA | Exigir GitHub conectado (dono, 23/12/2026) |
 
 ## Por prazo
 
@@ -155,7 +155,7 @@ flowchart LR
 
 #### GG-GITHUB-001
 
-**Trocar as missões de atividade no GitHub por missões dentro do jogo** · P0 · TESTING · feature · tamanho P · Próximos 7 dias · agente · decisão D-02
+**Trocar as missões de atividade no GitHub por missões dentro do jogo** · P0 · DONE · feature · tamanho P · Próximos 7 dias · agente · decisão D-02
 
 - **Por quê:** O jogo depende da API e do login do GitHub. Prêmio por atividade lá não combina com o espírito da plataforma e pode incomodar mantenedores.
 - **Para o jogador:** Missões que se cumprem jogando, como visitar o projeto de uma carta nova.
@@ -163,7 +163,7 @@ flowchart LR
 - **Alternativa:** Remover sem substituir.
 - **Arquivos:** `src/lib/missionUtils.ts`, `src/lib/economyService.ts`, `src/app/store/MissionsPanel.tsx`
 - **Pronto quando:** Nenhuma recompensa depende de commit, PR, issue, revisão, comentário ou estrela; Wiki e textos atualizados nos dois idiomas.
-- **Testes:** missionUtils.test.ts e dois cenários novos em concurrency-test.ts: paga uma vez só com batalhas ao mesmo tempo, troca a missão antiga aberta e preserva a que já foi paga. Falta uma decisão do dono sobre a Liga Dev, anotada na auditoria privada.
+- **Testes:** missionUtils.test.ts e dois cenários novos em concurrency-test.ts: paga uma vez só com batalhas ao mesmo tempo, troca a missão antiga aberta e preserva a que já foi paga. Na Liga Dev, escalar exige o GitHub conectado (D-14), para ninguém pontuar com a própria atividade: cenário testLeagueGithub.
 - **Métrica:** Recompensas por atividade externa: 0.
 - **Risco:** Perda de acesso à plataforma.
 - **Depende de:** — · **Libera:** `GG-GROWTH-004`

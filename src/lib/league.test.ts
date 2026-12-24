@@ -21,7 +21,7 @@ import {
   roundIdOf,
   roundStartOf,
   scoreActivity,
-  withoutOwnCard,
+  repeatableLineups,
 } from './league';
 
 const idle = { commits: 0, pullRequests: 0, reviews: 0, issues: 0, activeDays: 0 };
@@ -60,13 +60,13 @@ test('prices follow the form, from the minimum to the maximum', () => {
 test('a lineup has 5 different developers on the market, a captain among them and fits the budget', () => {
   const prices = new Map([['a', 17], ['b', 9], ['c', 9], ['d', 6], ['e', 5], ['f', 20], ['me', 2]]);
   const ok = { cardIds: ['a', 'b', 'c', 'd', 'e'], captainId: 'a' };
-  assert.strictEqual(lineupError(ok, prices, null), null);
-  assert.strictEqual(lineupError({ ...ok, cardIds: ['a', 'b', 'c', 'd'] }, prices, null), 'teamSize');
-  assert.strictEqual(lineupError({ ...ok, cardIds: ['a', 'a', 'c', 'd', 'e'] }, prices, null), 'duplicate');
-  assert.strictEqual(lineupError({ ...ok, cardIds: ['a', 'b', 'c', 'd', 'zz'] }, prices, null), 'notOnMarket');
-  assert.strictEqual(lineupError({ cardIds: ['a', 'b', 'c', 'd', 'me'], captainId: 'a' }, prices, 'me'), 'self');
-  assert.strictEqual(lineupError({ ...ok, captainId: 'f' }, prices, null), 'captain');
-  assert.strictEqual(lineupError({ cardIds: ['a', 'b', 'c', 'f', 'e'], captainId: 'a' }, prices, null), 'budget');
+  assert.strictEqual(lineupError(ok, prices, []), null);
+  assert.strictEqual(lineupError({ ...ok, cardIds: ['a', 'b', 'c', 'd'] }, prices, []), 'teamSize');
+  assert.strictEqual(lineupError({ ...ok, cardIds: ['a', 'a', 'c', 'd', 'e'] }, prices, []), 'duplicate');
+  assert.strictEqual(lineupError({ ...ok, cardIds: ['a', 'b', 'c', 'd', 'zz'] }, prices, []), 'notOnMarket');
+  assert.strictEqual(lineupError({ cardIds: ['a', 'b', 'c', 'd', 'me'], captainId: 'a' }, prices, ['old', 'me']), 'self');
+  assert.strictEqual(lineupError({ ...ok, captainId: 'f' }, prices, []), 'captain');
+  assert.strictEqual(lineupError({ cardIds: ['a', 'b', 'c', 'f', 'e'], captainId: 'a' }, prices, []), 'budget');
 });
 
 test('the captain doubles and owning the card adds 10% (20% Shiny)', () => {
@@ -126,8 +126,10 @@ test('league tables: by this round or overall, ties share the place, no lineup g
   assert.deepStrictEqual(round.map(r => [r.userId, r.position]), [['c', 1], ['a', 2], ['d', 3], ['b', 4]]);
 });
 
-test('a repeated lineup leaves out who fields their own card, and only them', () => {
-  const lineups = [{ userId: 'a', cardIds: ['x', 'y'] }, { userId: 'b', cardIds: ['x', 'z'] }, { userId: 'c', cardIds: ['z'] }];
-  assert.deepStrictEqual(withoutOwnCard(lineups, [{ userId: 'a', cardId: 'x' }, { userId: 'b', cardId: 'q' }]).map(l => l.userId), ['b', 'c']);
-  assert.deepStrictEqual(withoutOwnCard(lineups, []), lineups);
+test('a lineup repeats only for players with GitHub connected who are not in it', () => {
+  const lineups = [{ userId: 'a', cardIds: ['x', 'y'] }, { userId: 'b', cardIds: ['x', 'z'] }, { userId: 'c', cardIds: ['z'] }, { userId: 'd', cardIds: ['z'] }];
+  // a fields themself, b is another developer, c has no card of their own, d never connected
+  const own = new Map([['a', ['q', 'x']], ['b', ['q']], ['c', []]]);
+  assert.deepStrictEqual(repeatableLineups(lineups, own).map(l => l.userId), ['b', 'c']);
+  assert.deepStrictEqual(repeatableLineups(lineups, new Map()), []);
 });
