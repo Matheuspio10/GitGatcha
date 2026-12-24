@@ -797,14 +797,14 @@ flowchart LR
 
 #### GG-ADMIN-002
 
-**Central de Desenvolvimento** · P3 · PLANNED · feature · tamanho M · Próximos 6 meses · agente
+**Central de Desenvolvimento** · P3 · TESTING · feature · tamanho M · Próximos 6 meses · agente
 
 - **Por quê:** Ver prioridades, dependências e números num lugar só.
 - **Para o jogador:** —
 - **Solução:** Página local que lê e grava roadmap.json, fora do deploy público.
 - **Arquivos:** `docs/architecture/DEV_CENTER.md`, `docs/planning/roadmap.json`
 - **Pronto quando:** Editar na tela altera o arquivo; Não existe no site publicado.
-- **Testes:** Validação do JSON.
+- **Testes:** Validar edição local e isolamento. Pendente conferir ausência no site publicado com autorização.
 - **Depende de:** — · **Libera:** —
 
 #### GG-ADMIN-003

@@ -49,3 +49,7 @@ Vale para qualquer agente ou modelo que trabalhe neste repositório. Converse co
 | `npm run test:concurrency` | Corridas reais, só na branch `dev` |
 | `npm run roadmap` | Valida o plano e gera o Markdown |
 | `node --import tsx scripts/balance-sim.ts` | Relatório de equilíbrio |
+
+## Central local
+
+Após as leituras iniciais, veja [o manual](tools/dev-center/README.md). Rode `npm run central:status`, `npm run central:next` e `npm run central:cli -- show ID` para conferir decisões e dependências. Consulte sistemas com `npm run central:cli -- docs`. A central é opcional e o JSON continua oficial. Use o patch com revisão do manual ou edite o plano e regenere o Markdown. Registre evidências públicas, atualize a documentação e confira `npm run central:validate`. Bugs, descobertas privadas e a próxima ação ficam nos registros locais ou em `npm run central:cli -- note ID "texto"`. Nunca publique relatórios privados. Ao mudar a central rode também `npm run central:test`.

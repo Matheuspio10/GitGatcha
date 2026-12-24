@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| **No ar** | git-gacha.vercel.app, na PR #88 (24/12/2026) |
+| **No ar** | git-gacha.vercel.app, na PR #89 (24/12/2026) |
 | **Fase** | F0 concluída. **F1** pronta, fora dois passos do dono (webhook e restauração). Em andamento: **F2**, a primeira sessão no celular |
 | **Jogadores** | 20 contas de março. 1 conta com ação voluntária desde outubro. 0 cadastros novos |
 | **Testes** | 337 passam. Tipos e lint limpos |
@@ -46,6 +46,7 @@ As decisões D-01 a D-14 estão na tabela do [Master Roadmap](GIT_GACHA_MASTER_R
 
 | Data | O quê |
 |---|---|
+| 23/12/2026 | [Central local](../tools/dev-center/README.md) em TESTING por solicitação do dono. Abra com `npm run central`. F1 e o portão F5 continuam na mesma ordem |
 | 23/12/2026 | Missões de atividade no GitHub trocadas por uma missão de time por dia (D-02) |
 | 23/12/2026 | PR #82: backup que avisa quando falha e confere se carrega |
 | 23/12/2026 | PR #81: Repo do Dia em `/lab/daily-repo`, fora do menu. O dono recusou a primeira versão e aprovou a segunda |
