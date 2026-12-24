@@ -28,6 +28,8 @@
     "pause": "Pausar",
     "play": "Continuar",
     "toggleSpeed": "Mudar velocidade",
+    "skipShort": "Pular",
+    "closeLog": "Fechar o log da batalha",
     "skip": "Pular para o fim"
   },
   "results": {

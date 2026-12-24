@@ -358,7 +358,7 @@
       "id": "GG-UI-001",
       "phase": "F2",
       "priority": "P1",
-      "status": "READY",
+      "status": "DONE",
       "type": "bug",
       "size": "P",
       "horizon": "7d",
@@ -375,7 +375,7 @@
       "why": "Em 375 px, pausar, velocidade e pular ficam fora da tela. O log aberto cobre 280 dos 375 px.",
       "player": "Dá para ver a luta e pular quando quiser.",
       "solution": "Barra em duas linhas ou com os controles fixos à direita, log fechado por padrão no celular e \"Pular\" sempre visível.",
-      "tests": "Conferir em 320, 375 e 430 px.",
+      "tests": "Medido no navegador em 320x460, 320x568, 375x667, 430x932, 667x375 e 1280x800, com cliques reais em 320 px. Falta um aparelho físico (GG-QA-001).",
       "acceptance": [
         "Pausar, velocidade e pular tocáveis em 320 px",
         "As duas cartas em luta visíveis sem fechar nada"

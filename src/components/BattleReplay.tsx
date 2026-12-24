@@ -6,7 +6,7 @@ import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import clsx from 'clsx';
 import {
   Sword, Lightning, Trophy, Clock,
-  ArrowClockwise, ArrowCounterClockwise, X, Skull, Sparkle, ArrowRight, Star, ChartBar, BookOpenText } from '@phosphor-icons/react';
+  ArrowClockwise, ArrowCounterClockwise, X, Skull, Sparkle, ArrowRight, Star, ChartBar, BookOpenText, Pause, Play } from '@phosphor-icons/react';
 import { useTranslations } from 'next-intl';
 import { useBattleAudio } from '@/app/battle/useBattleAudio';
 import { useNotifyAchievements, AchievementUnlockNotice } from '@/lib/achievementToast';
@@ -76,12 +76,12 @@ function PassiveBanner({ message }: { message: string }) {
       animate={{ opacity: 1, scaleY: 1 }}
       exit={{ opacity: 0, scaleY: 0 }}
       transition={{ duration: 0.2 }}
-      className="absolute top-1/2 left-0 right-0 -mt-8 h-16 bg-gradient-to-r from-transparent via-purple-900/90 to-transparent z-50 flex items-center justify-center border-y border-purple-500/50 backdrop-blur-sm"
+      className="absolute top-1/2 left-0 right-0 -mt-8 min-h-16 px-4 py-2 bg-gradient-to-r from-transparent via-purple-900/90 to-transparent z-50 flex items-center justify-center border-y border-purple-500/50 backdrop-blur-sm"
     >
       <div className="flex items-center gap-3">
-        <Sparkle weight="fill" className="text-purple-400 animate-pulse" size={24} />
-        <span className="text-xl font-black text-white tracking-wider glow-text-purple uppercase">{message}</span>
-        <Sparkle weight="fill" className="text-purple-400 animate-pulse" size={24} />
+        <Sparkle weight="fill" className="hidden shrink-0 text-purple-400 animate-pulse sm:block" size={24} />
+        <span className="text-center text-sm font-black uppercase tracking-wide text-white glow-text-purple sm:text-xl sm:tracking-wider">{message}</span>
+        <Sparkle weight="fill" className="hidden shrink-0 text-purple-400 animate-pulse sm:block" size={24} />
       </div>
     </motion.div>
   );
@@ -114,7 +114,18 @@ function KoBurst({ rarity }: { rarity: string }) {
   );
 }
 
-// Active Card on battlefield — self-contained with all stats inside
+/** A phone on its side: too short for one card above the other, so they stand side by side. */
+const sideways = {
+  row: '[@media(max-height:480px)_and_(min-width:560px)]:flex-row',
+  divider: '[@media(max-height:480px)_and_(min-width:560px)]:h-full [@media(max-height:480px)_and_(min-width:560px)]:w-10',
+  hidden: '[@media(max-height:480px)_and_(min-width:560px)]:hidden',
+};
+
+/**
+ * Active card on the battlefield, with all its stats inside. It fits the height
+ * of its field (a size container): shorter art first, and on a short screen the
+ * art goes beside the numbers.
+ */
 function BattleFieldCard({ card, hp, maxHp, side, defeated, onFire, isAttacking, isDefending }: {
   card: TeamCard; hp: number; maxHp: number; side: 'top' | 'bottom'; defeated?: boolean; onFire?: number;
   isAttacking?: boolean; isDefending?: boolean;
@@ -134,7 +145,8 @@ function BattleFieldCard({ card, hp, maxHp, side, defeated, onFire, isAttacking,
   };
 
   return (
-    <motion.div layout className="relative">
+    // Same grid cell for all: the next card comes in where the fallen one fades, not beside it
+    <motion.div layout className="relative [grid-area:1/1]">
     <motion.div
       initial={{ opacity: 0, y: isTop ? -60 : 60, scale: 0.9 }}
       animate={{
@@ -170,14 +182,15 @@ function BattleFieldCard({ card, hp, maxHp, side, defeated, onFire, isAttacking,
 
       {/* Card Container — fixed size, overflow hidden, everything inside */}
       <div className={clsx(
-        'w-44 h-[250px] rounded-xl overflow-hidden border-2 bg-slate-900 flex flex-col relative',
+        'w-[min(11rem,calc(100cqw-12px))] h-[min(250px,calc(100cqh-16px))] rounded-xl overflow-hidden border-2 bg-slate-900 flex flex-col relative',
+        '[@container_(max-height:215px)]:h-[min(116px,calc(100cqh-8px))] [@container_(max-height:215px)]:w-[min(300px,calc(100cqw-24px))] [@container_(max-height:215px)]:flex-row',
         rarityBorder[card.rarity] || 'border-slate-600',
         defeated && 'border-red-900/40',
         !defeated && lowHp && 'ring-2 ring-red-500/60 animate-pulse',
         !defeated && onFire && onFire > 0 && '!border-orange-500 shadow-[0_0_25px_rgba(249,115,22,0.6)]'
       )}>
         {/* Art */}
-        <div className="relative h-[100px] w-full bg-slate-800 shrink-0">
+        <div className="relative min-h-0 w-full flex-1 bg-slate-800 [@container_(max-height:215px)]:w-24 [@container_(max-height:215px)]:flex-none">
           {card.avatarUrl ? (
             <img src={sizedAvatar(card.avatarUrl, 176)} alt={card.name} className="w-full h-full object-cover object-top" />
           ) : (
@@ -197,6 +210,7 @@ function BattleFieldCard({ card, hp, maxHp, side, defeated, onFire, isAttacking,
           <div className="absolute bottom-0 inset-x-0 h-8 bg-gradient-to-t from-slate-900 to-transparent" />
         </div>
 
+        <div className="flex min-w-0 shrink-0 flex-col [@container_(max-height:215px)]:flex-1">
         {/* Name */}
         <div className="px-2 pt-1 text-center shrink-0">
           <h3 className="text-sm font-black text-white leading-tight truncate">{card.name}</h3>
@@ -221,7 +235,7 @@ function BattleFieldCard({ card, hp, maxHp, side, defeated, onFire, isAttacking,
         </div>
 
         {/* HP Bar — always at bottom, INSIDE the card */}
-        <div className="px-2 pb-2 mt-auto">
+        <div className="px-2 pt-1.5 pb-2 mt-auto">
           <div className="flex items-center justify-between mb-0.5">
             <span className="text-[9px] text-emerald-400 font-bold uppercase">HP</span>
             <span className="text-xs font-mono font-black text-white">{Math.max(0, hp)}<span className="text-slate-500">/{maxHp}</span></span>
@@ -243,6 +257,8 @@ function BattleFieldCard({ card, hp, maxHp, side, defeated, onFire, isAttacking,
           </div>
         </div>
 
+        </div>
+
         {/* Rarity shimmer for Epic/Legendary */}
         {(card.rarity === 'Epic' || card.rarity === 'Legendary') && !defeated && (
           <div className={clsx(
@@ -256,6 +272,9 @@ function BattleFieldCard({ card, hp, maxHp, side, defeated, onFire, isAttacking,
     </motion.div>
   );
 }
+
+/** A replay control: a full finger wide. */
+const control = 'flex h-11 min-w-11 items-center justify-center rounded-lg transition-all';
 
 // Battle Log Entry color
 /** Two-letter badge of a player name in the replay's top bar. */
@@ -363,7 +382,7 @@ export function BattleReplay({
   
   // Audio system
   const { playSound, isMuted, toggleMuted } = useBattleAudio();
-  const logEndRef = useRef<HTMLDivElement>(null);
+  const logListRef = useRef<HTMLDivElement>(null);
   const dmgIdRef = useRef(0);
 
   // HP trackers
@@ -524,7 +543,9 @@ export function BattleReplay({
   /* eslint-enable react-hooks/set-state-in-effect */
 
   useEffect(() => {
-    logEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    // Only the list: scrollIntoView would also drag the arena sideways to show a closed log on a phone
+    const list = logListRef.current;
+    list?.scrollTo({ top: list.scrollHeight, behavior: 'smooth' });
   }, [currentTurn, subseqIdx]);
 
   const handleSkip = () => {
@@ -781,7 +802,7 @@ export function BattleReplay({
             exit={{ opacity: 0 }}
             className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-black/70 backdrop-blur-sm"
           >
-            <h2 className={clsx('font-black drop-shadow-[0_0_30px_currentColor] mb-4 text-center px-4', spectator ? 'text-5xl' : 'text-7xl', bottomWon || spectator ? 'text-yellow-400' : 'text-red-500')}>
+            <h2 className={clsx('font-black drop-shadow-[0_0_30px_currentColor] mb-4 text-center px-4', spectator ? 'text-4xl sm:text-5xl' : 'text-5xl sm:text-7xl', bottomWon || spectator ? 'text-yellow-400' : 'text-red-500')}>
               {spectator ? t('results.winnerIs', { name: winnerName }) : bottomWon ? t('replay.victory') : t('replay.defeat')}
             </h2>
             <div className="text-5xl">{bottomWon || spectator ? '🏆✨' : '💀🔥'}</div>
@@ -800,15 +821,15 @@ export function BattleReplay({
         )}
       </AnimatePresence>
 
-      {/* ═══ Z1: TOP BAR (60px) ═══ */}
-      <div className="h-[60px] shrink-0 flex items-center justify-between px-4 relative z-20 bg-black/40 border-b border-slate-800/50 backdrop-blur-sm">
+      {/* ═══ Z1: TOP BAR (60px, plus the phone's status bar) ═══ */}
+      <div className="h-[calc(60px+env(safe-area-inset-top))] pt-[env(safe-area-inset-top)] shrink-0 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 px-3 sm:px-4 relative z-20 bg-black/40 border-b border-slate-800/50 backdrop-blur-sm">
         {/* Opponent Info */}
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-red-600 to-orange-600 flex items-center justify-center text-sm font-black text-white border-2 border-red-400 shadow-[0_0_12px_rgba(220,38,38,0.4)]">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="hidden w-10 h-10 shrink-0 rounded-full bg-gradient-to-br from-red-600 to-orange-600 sm:flex items-center justify-center text-sm font-black text-white border-2 border-red-400 shadow-[0_0_12px_rgba(220,38,38,0.4)]">
             {names ? badge(names.top) : t('replay.oppBadge')}
           </div>
-          <div>
-            <p className="text-sm font-bold text-white max-w-[30vw] truncate">{names?.top ?? t('replay.opponent')}</p>
+          <div className="min-w-0">
+            <p className="text-sm font-bold text-white truncate">{names?.top ?? t('replay.opponent')}</p>
             <div className="flex gap-1 mt-0.5">
               {defenderTeam.map((card) => {
                 const cardHp = dHpTracker[card.id] ?? card.maxHp;
@@ -830,8 +851,8 @@ export function BattleReplay({
         </div>
 
         {/* Score Pill */}
-        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center bg-black/60 px-6 py-1.5 rounded-full border border-slate-700/60 backdrop-blur-md shadow-xl">
-          <div className="flex items-center gap-4">
+        <div className="flex flex-col items-center bg-black/60 px-4 py-1.5 sm:px-6 rounded-full border border-slate-700/60 backdrop-blur-md shadow-xl">
+          <div className="flex items-center gap-2.5 sm:gap-4">
             <span className="text-2xl font-mono font-black text-blue-400">{cScore}</span>
             <span className="text-lg text-slate-500 font-bold">–</span>
             <span className="text-2xl font-mono font-black text-red-400">{dScore}</span>
@@ -840,9 +861,9 @@ export function BattleReplay({
         </div>
 
         {/* Player Info */}
-        <div className="flex items-center gap-3">
-          <div className="text-right">
-            <p className="text-sm font-bold text-white max-w-[30vw] truncate">{names?.bottom ?? t('replay.you')}</p>
+        <div className="flex min-w-0 items-center justify-end gap-3">
+          <div className="min-w-0 text-right">
+            <p className="text-sm font-bold text-white truncate">{names?.bottom ?? t('replay.you')}</p>
             <div className="flex gap-1 justify-end mt-0.5">
               {challengerTeam.map((card) => {
                 const cardHp = cHpTracker[card.id] ?? card.maxHp;
@@ -861,7 +882,7 @@ export function BattleReplay({
               })}
             </div>
           </div>
-          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-sm font-black text-white border-2 border-blue-400 shadow-[0_0_12px_rgba(79,70,229,0.4)]">
+          <div className="hidden w-10 h-10 shrink-0 rounded-full bg-gradient-to-br from-blue-600 to-indigo-600 sm:flex items-center justify-center text-sm font-black text-white border-2 border-blue-400 shadow-[0_0_12px_rgba(79,70,229,0.4)]">
             {names ? badge(names.bottom) : t('replay.youBadge')}
           </div>
         </div>
@@ -870,10 +891,10 @@ export function BattleReplay({
       {/* ═══ MAIN ARENA (Z2 + Z3 + Z4 + Battle Log) ═══ */}
       <div className="flex-1 flex overflow-hidden relative min-h-0">
         {/* Card Arena (left of log) */}
-        <div className="flex-1 flex flex-col min-h-0 sm:mr-[280px]">
+        <div className={clsx('flex-1 flex flex-col min-h-0 sm:mr-[280px]', sideways.row)}>
 
           {/* Z2: Opponent Field */}
-          <div className="flex-[35] flex items-center justify-center relative min-h-0">
+          <div className="flex-[35] grid place-items-center relative min-h-0 min-w-0 [container-type:size]">
             <AnimatePresence>
               {defenderTeam.map(card => {
                 if (card.id !== activeDCardId) return null;
@@ -904,7 +925,7 @@ export function BattleReplay({
           </div>
 
           {/* Z3: Center Divider (40px) */}
-          <div className="h-10 shrink-0 flex items-center justify-center relative z-10">
+          <div className={clsx('h-10 shrink-0 flex items-center justify-center relative z-10', sideways.divider)}>
             <div className="absolute inset-x-0 top-1/2 h-px bg-gradient-to-r from-transparent via-orange-500/30 to-transparent" />
             <div className="relative bg-gradient-to-br from-orange-600 to-red-700 w-10 h-10 rounded-full flex items-center justify-center text-white font-black text-sm border-2 border-orange-400 shadow-[0_0_20px_rgba(234,88,12,0.4)]">
               VS
@@ -924,7 +945,7 @@ export function BattleReplay({
           </div>
 
           {/* Z4: Player Field */}
-          <div className="flex-[35] flex items-center justify-center relative min-h-0">
+          <div className="flex-[35] grid place-items-center relative min-h-0 min-w-0 [container-type:size]">
             <AnimatePresence>
               {challengerTeam.map(card => {
                 if (card.id !== activeCCardId) return null;
@@ -957,16 +978,16 @@ export function BattleReplay({
 
         {/* Battle Log Panel (280px right column) */}
         <div className={clsx(
-          "absolute right-0 top-0 bottom-0 w-[280px] bg-black/60 border-l border-orange-500/20 flex flex-col backdrop-blur-md z-30 transition-transform duration-300",
-          isLogOpenMobile ? "translate-x-0" : "translate-x-full sm:translate-x-0"
+          "absolute right-0 top-0 bottom-0 w-[280px] bg-black/60 border-l border-orange-500/20 flex flex-col backdrop-blur-md z-30 transition-[transform,visibility] duration-300",
+          isLogOpenMobile ? "translate-x-0" : "invisible translate-x-full sm:visible sm:translate-x-0"
         )}>
           <div className="px-4 py-3 border-b border-slate-800/80 bg-gradient-to-r from-slate-900/80 to-slate-900/60 flex justify-between items-center">
             <p className="text-xs uppercase tracking-widest text-orange-400 font-bold flex items-center gap-2">
               <Sword size={14} weight="fill" /> {t('replay.log')}
             </p>
-            <button className="sm:hidden text-slate-500 hover:text-white transition-colors" onClick={() => setIsLogOpenMobile(false)}>✕</button>
+            <button className="-my-3 -mr-3 flex h-11 w-11 items-center justify-center text-slate-400 transition-colors hover:text-white sm:hidden" onClick={() => setIsLogOpenMobile(false)} aria-label={t('replay.closeLog')}><X size={16} weight="bold" /></button>
           </div>
-          <div className="flex-1 overflow-y-auto p-3 space-y-1.5 scrollbar-thin scrollbar-thumb-slate-700">
+          <div ref={logListRef} className="flex-1 overflow-y-auto p-3 space-y-1.5 scrollbar-thin scrollbar-thumb-slate-700">
             {log.slice(0, currentTurn + 1).map((turn, ti) =>
               turn.events.filter((_, idx) => ti < currentTurn || idx <= subseqIdx).map((ev, ei) => (
                 <motion.div
@@ -980,15 +1001,15 @@ export function BattleReplay({
                 </motion.div>
               ))
             )}
-            <div ref={logEndRef} className="h-4" />
+            <div className="h-4" />
           </div>
         </div>
       </div>
 
-      {/* ═══ Z5: BOTTOM BENCH BAR (120px) ═══ */}
-      <div className="h-[120px] shrink-0 flex items-center justify-between px-4 gap-4 bg-black/50 border-t border-slate-800/50 backdrop-blur-sm relative z-20">
+      {/* ═══ Z5: BOTTOM BAR: the bench beside the controls, or above them on a phone ═══ */}
+      <div className="shrink-0 flex flex-col items-stretch gap-2 px-3 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] sm:min-h-[120px] sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-4 [@media(max-height:480px)_and_(min-width:560px)]:min-h-0 [@media(max-height:480px)_and_(min-width:560px)]:justify-end bg-black/50 border-t border-slate-800/50 backdrop-blur-sm relative z-20">
         {/* Player Bench Cards */}
-        <div className="flex gap-3 items-end">
+        <div className={clsx('flex justify-center gap-2 items-end sm:justify-start sm:gap-3', sideways.hidden)}>
           {challengerTeam.map((card) => {
             const cardHp = cHpTracker[card.id] ?? card.maxHp;
             const hpPct = Math.max(0, (cardHp / card.maxHp) * 100);
@@ -999,7 +1020,7 @@ export function BattleReplay({
             return (
               <div key={card.id} className={clsx('flex flex-col items-center gap-1 transition-all', isDefeated && 'opacity-40')}>
                 <div className={clsx(
-                  'w-20 h-[90px] rounded-lg overflow-hidden border-2 relative bg-slate-800 transition-all',
+                  'w-16 h-10 rounded-lg sm:w-20 sm:h-[90px] overflow-hidden border-2 relative bg-slate-800 transition-all',
                   isActive && !isDefeated ? 'border-blue-400 shadow-[0_0_15px_rgba(59,130,246,0.5)] scale-105' : isDefeated ? 'border-slate-700 grayscale' : 'border-slate-700 hover:border-slate-600'
                 )}>
                   {card.avatarUrl ? (
@@ -1016,50 +1037,53 @@ export function BattleReplay({
                     <div className="absolute top-1 right-1 w-2 h-2 rounded-full bg-blue-400 animate-pulse shadow-[0_0_6px_rgba(59,130,246,0.8)]" />
                   )}
                 </div>
-                <div className="w-20 h-1.5 bg-black rounded-full overflow-hidden border border-slate-700">
+                <div className="w-16 h-1.5 sm:w-20 bg-black rounded-full overflow-hidden border border-slate-700">
                   <div className={clsx('h-full rounded-full transition-all', rarityColor[card.rarity] || 'bg-slate-500')} style={{ width: `${hpPct}%` }} />
                 </div>
-                <div className="w-1.5 h-1.5 rounded-full bg-green-400/60" />
+                <div className="hidden w-1.5 h-1.5 rounded-full bg-green-400/60 sm:block" />
               </div>
             );
           })}
         </div>
 
-        {/* Controls Cluster */}
-        <div className="flex items-center gap-1.5 bg-black/70 px-3 py-2 rounded-xl border border-slate-700/60 backdrop-blur-sm shadow-lg">
-          <button className="sm:hidden p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-all" onClick={() => setIsLogOpenMobile(true)} title={t('replay.log')}>
-            <Clock size={18} />
+        {/* Controls: each at least 44 px, and all of them inside a 320 px screen */}
+        <div className="flex items-center justify-between gap-1 rounded-xl border border-slate-700/60 bg-black/70 p-1 shadow-lg backdrop-blur-sm sm:justify-start sm:gap-1.5 sm:px-3">
+          <button className={clsx(control, 'text-slate-400 hover:bg-slate-800 hover:text-white sm:hidden')} onClick={() => setIsLogOpenMobile(o => !o)} aria-expanded={isLogOpenMobile} title={t('replay.log')} aria-label={t('replay.log')}>
+            <Clock size={20} />
           </button>
           <button
             onClick={toggleMuted}
-            className={clsx('p-2 rounded-lg transition-all', isMuted ? 'text-slate-500 hover:text-white hover:bg-slate-800' : 'text-orange-400 hover:bg-orange-500/10')}
+            className={clsx(control, isMuted ? 'text-slate-500 hover:text-white hover:bg-slate-800' : 'text-orange-400 hover:bg-orange-500/10')}
             title={isMuted ? t('replay.unmute') : t('replay.mute')}
             aria-label={isMuted ? t('replay.unmuteSounds') : t('replay.muteSounds')}
             aria-pressed={isMuted}
           >
             {isMuted ? '🔇' : '🔊'}
           </button>
-          <div className="w-px h-6 bg-slate-700" />
+          <div className="hidden w-px h-6 bg-slate-700 sm:block" />
           <button
             onClick={() => setPlaying(p => !p)}
-            className="p-2 hover:bg-slate-800 rounded-lg text-slate-300 hover:text-white transition-all"
+            className={clsx(control, 'text-slate-300 hover:bg-slate-800 hover:text-white')}
             title={playing ? t('replay.pause') : t('replay.play')}
+            aria-label={playing ? t('replay.pause') : t('replay.play')}
           >
-            {playing ? '⏸' : '▶'}
+            {playing ? <Pause size={20} weight="fill" /> : <Play size={20} weight="fill" />}
           </button>
           <button
             onClick={() => setSpeed(s => s === 'normal' ? 'fast' : 'normal')}
-            className={clsx('p-2 rounded-lg transition-all font-mono font-bold text-sm', speed === 'fast' ? 'bg-orange-500/20 text-orange-400' : 'hover:bg-slate-800 text-slate-400 hover:text-white')}
+            className={clsx(control, 'font-mono font-bold text-sm', speed === 'fast' ? 'bg-orange-500/20 text-orange-400' : 'hover:bg-slate-800 text-slate-300 hover:text-white')}
             title={t('replay.toggleSpeed')}
+            aria-label={t('replay.toggleSpeed')}
+            aria-pressed={speed === 'fast'}
           >
             {speed === 'fast' ? '2×' : '1×'}
           </button>
           <button
             onClick={handleSkip}
-            className="p-2 hover:bg-slate-800 rounded-lg text-slate-300 hover:text-white transition-all"
+            className={clsx(control, 'gap-1.5 bg-slate-800 px-3 text-sm font-bold text-white hover:bg-slate-700')}
             title={t('replay.skip')}
           >
-            <ArrowRight size={18} />
+            {t('replay.skipShort')} <ArrowRight size={18} weight="bold" />
           </button>
         </div>
       </div>

@@ -11,7 +11,7 @@
 | --- | --- | --- | --- | ---: | ---: |
 | F0 | Auditoria | Saber o que existe, o que funciona e se alguém joga. | DONE | 1 | 1 |
 | F1 | Integridade e confiança | Nada que tenha prazo, risco de plataforma ou número enganoso continua aberto. | READY | 7 | 4 |
-| F2 | Primeira sessão sem quebras | Um desconhecido vai da página inicial ao fim da primeira batalha no celular sem travar, sem perder o time e sem apanhar. | READY | 11 | 0 |
+| F2 | Primeira sessão sem quebras | Um desconhecido vai da página inicial ao fim da primeira batalha no celular sem travar, sem perder o time e sem apanhar. | READY | 11 | 1 |
 | F3 | Porta de entrada: a sua carta | Digitar um @ e ver a própria carta em segundos, sem login, com uma história para contar. | PLANNED | 8 | 0 |
 | F4 | Repo do Dia | Um motivo de verdade para voltar amanhã: um repositório real por dia, igual para todos, vencível com time emprestado. | PLANNED | 3 | 1 |
 | F5 | Teste com pessoas e decisão | Descobrir se alguém volta antes de construir mais. | PLANNED | 2 | 0 |
@@ -40,7 +40,6 @@ flowchart LR
 | ---: | --- | --- | --- | --- | --- | --- | --- |
 | 3 | [GG-INFRA-001](#gg-infra-001) | Avisar se o backup falhar e testar uma restauração | P0 | P | 2027-02-21 | — | dono + agente |
 | 5 | [GG-ADMIN-001](#gg-admin-001) | Ser avisado quando algo quebra | P1 | P | Próximos 7 dias | — | agente |
-| 8 | [GG-UI-001](#gg-ui-001) | Replay utilizável no celular | P1 | P | Próximos 7 dias | — | agente |
 | 9 | [GG-UI-002](#gg-ui-002) | Primeiros passos não podem cobrir o pack | P1 | P | Próximos 7 dias | — | agente |
 | 10 | [GG-UI-003](#gg-ui-003) | Manter o time e a ordem | P1 | P | Próximos 7 dias | — | agente |
 | 11 | [GG-QA-001](#gg-qa-001) | Playtest com 5 a 8 pessoas | P1 | P | Próximos 30 dias | GG-PVE-001, GG-UI-001, GG-UI-002, GG-UI-003 | dono |
@@ -234,14 +233,14 @@ flowchart LR
 
 #### GG-UI-001
 
-**Replay utilizável no celular** · P1 · READY · bug · tamanho P · Próximos 7 dias · agente
+**Replay utilizável no celular** · P1 · DONE · bug · tamanho P · Próximos 7 dias · agente
 
 - **Por quê:** Em 375 px, pausar, velocidade e pular ficam fora da tela. O log aberto cobre 280 dos 375 px.
 - **Para o jogador:** Dá para ver a luta e pular quando quiser.
 - **Solução:** Barra em duas linhas ou com os controles fixos à direita, log fechado por padrão no celular e "Pular" sempre visível.
 - **Arquivos:** `src/components/BattleReplay.tsx`
 - **Pronto quando:** Pausar, velocidade e pular tocáveis em 320 px; As duas cartas em luta visíveis sem fechar nada.
-- **Testes:** Conferir em 320, 375 e 430 px.
+- **Testes:** Medido no navegador em 320x460, 320x568, 375x667, 430x932, 667x375 e 1280x800, com cliques reais em 320 px. Falta um aparelho físico (GG-QA-001).
 - **Métrica:** Batalhas terminadas no celular.
 - **Depende de:** — · **Libera:** `GG-QA-001`
 

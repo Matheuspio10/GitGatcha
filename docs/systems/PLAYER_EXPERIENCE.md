@@ -43,7 +43,7 @@ Caminho mais curto por e-mail, pulando tudo o que dá para pular. Medido no cód
 | 14 | Menu, Batalha | 14 | Nada na revelação aponta para o próximo passo |
 | 15 a 17 | Escolher 3 cartas | 17 | No celular, a primeira carta começa em 1.754 px. Não há sugestão de time |
 | 18 e 19 | "Batalha aleatória" e "Batalhar!" | 19 | Confirmação para uma luta sem custo em BITS |
-| 20 | Pular o replay | **20** | Impossível no celular |
+| 20 | Pular o replay | **20** | Um toque, desde 24/12/2026 |
 
 **Total: 20 toques, 2 campos e 4 janelas.** Depois de enviar o cadastro são 14 toques, contando o apelido. Virando e guardando carta por carta, o total chega a 40.
 
@@ -216,7 +216,7 @@ Hoje cada pack custa 5 toques no inventário ou 7 comprando. A meta da GG-PACK-0
 | Vida e placar | Mudam antes do golpe | Mudam no impacto |
 | Saldo no topo | No playtest, subiu no turno 3 e revelou a vitória | Só muda no resultado |
 | Resultado | Dano, passivas e momentum por carta | Causa, carta decisiva e próximo passo |
-| No celular | Três botões essenciais fora da tela | Todos visíveis em 320 px |
+| No celular | Todos os botões visíveis em 320 px, desde 24/12/2026 (GG-UI-001) | Cumprida. Falta um aparelho físico |
 
 ### Como caber em 35 segundos
 
@@ -246,8 +246,8 @@ A base é boa: barra de abas com área segura, instalação como aplicativo, zoo
 
 | Tela | Medido em 375 px | Meta |
 |---|---|---|
-| Replay | Pausar começa em 400 px, velocidade em 444 e pular em 484 | Duas linhas: banco de cartas em cima, controles embaixo |
-| Log da batalha | Aberto, cobre 280 dos 375 px | Fechado por padrão. Abre de baixo, até metade da tela |
+| Replay | **Feito em 24/12/2026 (GG-UI-001).** Botões de 44 px inteiros na tela a partir de 320 px | Duas linhas: banco de cartas em cima, controles embaixo. As cartas em luta encolhem com a altura da tela |
+| Log da batalha | **Feito em 24/12/2026.** Fechado por padrão; aberto, cobre 280 px até a pessoa fechar | Abrir de baixo, até metade da tela |
 | Montar time | Primeira carta em 1.754 px e botão de lutar em 723 px | Três espaços lado a lado, cartas logo abaixo e botão fixo no rodapé |
 | Loja | Primeiro pack em 840 px, fora de uma tela de 812 | Um pack inteiro visível sem rolar |
 | Coleção | Abre em tabela de 9 colunas | Grade de 2 colunas, com a escolha guardada |
