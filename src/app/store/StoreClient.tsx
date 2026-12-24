@@ -13,6 +13,8 @@ import { PITY_THRESHOLD } from '@/lib/pity';
 import { formatSeasonLeft } from '@/lib/seasons';
 import { PackOdds } from '@/components/PackOdds';
 import { LeagueInvite } from '@/components/LeagueInvite';
+import { StoredPrizes } from '@/components/StoredPrizes';
+import type { PrizeView } from '@/lib/storedPrizes';
 import { MissionsPanel, type MissionInfo } from './MissionsPanel';
 import { pressable, useDialog } from '@/lib/useDialog';
 import {
@@ -318,11 +320,14 @@ export default function StoreClient({
   weeklyResetInMs,
   canRerollMission,
   leagueInvite,
+  prizes,
 }: { 
   userCurrency: number;
   initialMissions: MissionInfo[];
   weeklyResetInMs: number;
   canRerollMission: boolean;
+  /** Waiting to be claimed (storedPrizeService.ts) */
+  prizes: PrizeView[];
   /** The Dev League card for players with no lineup (null: nothing to show) */
   leagueInvite?: { roundId: string; startsAt: string; players: number; needsGithub: boolean } | null;
   /**
@@ -569,6 +574,8 @@ export default function StoreClient({
         onCancel={() => setConfirmPack(null)}
         onBuy={openNow => confirmPack && handlePurchasePack(confirmPack, openNow)}
       />
+
+      <StoredPrizes prizes={prizes} onClaimed={balance => { setCurrency(balance); refreshBits(); router.refresh(); }} />
 
       {leagueInvite && <LeagueInvite {...leagueInvite} />}
 

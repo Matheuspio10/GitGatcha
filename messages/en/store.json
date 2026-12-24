@@ -1,4 +1,13 @@
 {
+  "prizes": {
+    "title": "{count, plural, one {You have # prize waiting} other {You have # prizes waiting}}",
+    "text": "{count, plural, one {From competitions and your saved team. Claim it by {date}.} other {From competitions and your saved team. The first one can be claimed until {date}.}}",
+    "claim": "Claim {bits} BITS",
+    "details": "See what you won",
+    "until": "until {date}",
+    "claimed": "+{bits} BITS claimed!",
+    "failed": "Couldn't claim your prizes. Try again."
+  },
   "header": {
     "title": "The Repository",
     "subtitle": "Summon new developers to your team."

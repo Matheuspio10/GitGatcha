@@ -1,7 +1,7 @@
 # Retenção e social
 
 > Por que alguém voltaria amanhã, na semana que vem e daqui a meses, e o que fica escondido até haver gente. 23/12/2026.
-> Tarefas: GG-ECON-001, GG-UI-005, GG-PVE-002, GG-EVENT-001, GG-SOCIAL-001 e GG-PVP-001 em [`roadmap.json`](../planning/roadmap.json). As decisões D-03, D-04 e D-05 ainda esperam o dono.
+> Tarefas: GG-ECON-001, GG-UI-005, GG-PVE-002, GG-EVENT-001, GG-SOCIAL-001 e GG-PVP-001 em [`roadmap.json`](../planning/roadmap.json). As decisões D-03 e D-04 foram aprovadas; a D-05 ainda espera o dono.
 
 ## Veredito
 
@@ -82,7 +82,7 @@ O retrato de carta entra cedo por um motivo simples: data que não foi guardada 
 
 - **A sequência pausa.** Quem falta um dia continua de onde parou. O jogo não vende conserto de sequência.
 - **O calendário perdoa.** Resgate depois de 16 horas, com janela de 60 horas. Dia UTC não serve: ele vira às 21h de Brasília, no horário em que muita gente joga.
-- **O prêmio espera.** Sprint, Liga e temporada guardam o valor por 7 dias. Ele só entra no saldo quando a pessoa abre o jogo e resgata (GG-ECON-001, D-03).
+- **O prêmio espera (no ar desde 24/12/2026).** Sprint, Liga e temporada guardam o valor por 7 dias. Ele só entra no saldo quando a pessoa abre o jogo e resgata (GG-ECON-001, D-03).
 - **A volta tem uma tela só.** Ela mostra o repositório de hoje, o que ficou guardado e um botão para jogar. Não mostra o que a pessoa perdeu.
 - **Sem contagem regressiva para comprar.** O único prazo do dia é o do próprio desafio.
 

@@ -98,7 +98,7 @@
     "crits": "Só cartas C# dão acertos críticos; fora isso, o dano varia com os tipos, as passivas e o Momentum."
   },
   "leagues": {
-    "intro": "As batalhas de liga são contra um time do computador que segue as mesmas restrições que o seu e nunca mudam o seu rating. A Ranked é a exceção: o oponente é o time salvo de um jogador com rating perto do seu (ele não precisa estar online), e o rating dos dois muda. Um time salvo que resiste rende {defenseBits} BITS ao dono. Elos: {ranks}. As temporadas duram um mês do calendário (UTC): a primeira vez que você chega a um elo na temporada paga {promotions} BITS e, no fim, todo mundo que jogou PvP ganha BITS pelo maior elo alcançado ({seasonRewards}) antes de todo rating voltar metade do caminho até {startingRating}. Suas primeiras {placementBattles} batalhas valendo rating em cada temporada são de colocação: mexem {placementMult}× mais no seu rating, para você chegar rápido ao seu nível.",
+    "intro": "As batalhas de liga são contra um time do computador que segue as mesmas restrições que o seu e nunca mudam o seu rating. A Ranked é a exceção: o oponente é o time salvo de um jogador com rating perto do seu (ele não precisa estar online), e o rating dos dois muda. Um time salvo que resiste rende {defenseBits} BITS ao dono. Esse prêmio, os elos que o time salvo alcança sem você e o prêmio de fim de temporada esperam {prizeDays} dias na Loja para você resgatar. Elos: {ranks}. As temporadas duram um mês do calendário (UTC): a primeira vez que você chega a um elo na temporada paga {promotions} BITS e, no fim, todo mundo que jogou PvP ganha BITS pelo maior elo alcançado ({seasonRewards}) antes de todo rating voltar metade do caminho até {startingRating}. Suas primeiras {placementBattles} batalhas valendo rating em cada temporada são de colocação: mexem {placementMult}× mais no seu rating, para você chegar rápido ao seu nível.",
     "rewards": "Vitória: {winBits} BITS + {winXp} XP | Derrota: {lossBits} BITS + {lossXp} XP",
     "entryFee": "| Entrada: {fee} BITS (saldo de {net} na vitória, -{loss} na derrota)",
     "friendTitle": "Desafios entre amigos (PvP)",
@@ -109,7 +109,7 @@
     "towerTitle": "A Torre",
     "towerText": "{floors} andares de times do computador cada vez mais difíceis, com um mini-chefe no andar {miniBossFloor} e um chefe Legendary no andar {finalFloor}. Toda segunda-feira (UTC) a torre ganha uma linguagem de tema e times novos, iguais para todo mundo; você vê os próximos oponentes antes de lutar. A primeira vez que você passa de cada andar na semana paga {rewards} BITS. O ranking semanal ordena os jogadores pelo andar mais alto e depois pelo menor número de tentativas.",
     "sprintsTitle": "Sprints",
-    "sprintsText": "Duas competições com tema, sem nada para configurar: quando uma termina, cada jogador recebe uma pontuação pelo poder (ATK + DEF + HP) das suas {teamSize} cartas mais fortes do tema. Só contam as cartas que você tinha antes do fim, e pontuações empatadas dividem a posição (1, 1, 3). Veja em Rankings → Sprints.",
+    "sprintsText": "Duas competições com tema, sem nada para configurar: quando uma termina, cada jogador recebe uma pontuação pelo poder (ATK + DEF + HP) das suas {teamSize} cartas mais fortes do tema. Só contam as cartas que você tinha antes do fim, e pontuações empatadas dividem a posição (1, 1, 3). Veja em Rankings → Sprints. O prêmio espera {prizeDays} dias na Loja para você resgatar.",
     "dailySprint": "<b>{name}</b> (de meia-noite a meia-noite UTC): uma linguagem, em rodízio ({languages}). BITS: {legend}.",
     "weeklySprint": "<b>{name}</b> (de segunda a segunda UTC): uma família de linguagens ({families}). BITS: {legend}.",
     "eventsTitle": "Eventos semanais",
@@ -295,12 +295,12 @@
   },
   "devLeague": {
     "intro": "A <link>Liga Dev</link> é um jogo semanal no estilo Cartola com devs de verdade: escale 5, e eles pontuam com o que fizeram de fato no GitHub naquela semana.",
-    "round": "<b>Rodadas:</b> de segunda a segunda (UTC). Você monta a escalação da próxima rodada durante a atual; ela fecha quando a rodada começa e, se você não mexer, a última se repete enquanto o seu GitHub estiver conectado. As parciais são atualizadas uma vez por dia; a rodada fecha e paga {hours} horas depois do fim (o GitHub pode mostrar a atividade com atraso).",
+    "round": "<b>Rodadas:</b> de segunda a segunda (UTC). Você monta a escalação da próxima rodada durante a atual; ela fecha quando a rodada começa e, se você não mexer, a última se repete enquanto o seu GitHub estiver conectado, por até {repeats} rodadas sem você abrir o jogo. As parciais são atualizadas uma vez por dia; a rodada fecha e paga {hours} horas depois do fim (o GitHub pode mostrar a atividade com atraso).",
     "market": "<b>Mercado:</b> todo dev que é carta no jogo. Os preços vão de C$ {min} a C$ {max}: C$ {min} mais 1 a cada {step} pontos da forma média semanal das últimas {weeks} semanas (a raridade não conta; ela vem de seguidores, não de atividade). {size} devs diferentes, orçamento de C$ {budget}. Para escalar, é preciso conectar o GitHub, e você não pode escalar a si mesmo.",
     "scoring": "<b>Pontos por dev por semana:</b> {rules}. No máximo {max} por dev. O trabalho privado só conta pelos dias ativos.",
     "rule": "{what} {points} (até {cap})",
     "captain": "<b>Capitão e coleção:</b> os pontos do capitão contam {times}×. Ter a carta de um dev escalado soma {owned}% aos pontos dele ({shiny}% se for Shiny).",
-    "prizes": "<b>Prêmios:</b> {participation} BITS por escalação, mais o top global: {top} (empatados dividem a posição e o prêmio).",
+    "prizes": "<b>Prêmios:</b> {participation} BITS por escalação, mais o top global: {top} (empatados dividem a posição e o prêmio). Os prêmios esperam {prizeDays} dias na Loja.",
     "groups": "<b>Ligas privadas:</b> crie uma e passe o código ou o link de convite. Os membros são ranqueados pelas escalações que já jogam: na rodada e no geral, desde a criação da liga. Não pagam BITS a mais. Até {members} jogadores por liga; você pode estar em {perPlayer} e ser dono de {owned}.",
     "data": "<b>Dados:</b> as contagens de contribuição do próprio GitHub (commits no branch padrão, sem forks). Uma conta que não existe mais faz 0 e sai do mercado.",
     "stats": {

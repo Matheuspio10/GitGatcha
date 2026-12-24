@@ -1,4 +1,13 @@
 {
+  "prizes": {
+    "title": "{count, plural, one {Você tem # prêmio guardado} other {Você tem # prêmios guardados}}",
+    "text": "{count, plural, one {Das competições e do seu time salvo. Resgate até {date}.} other {Das competições e do seu time salvo. O primeiro pode ser resgatado até {date}.}}",
+    "claim": "Resgatar {bits} BITS",
+    "details": "Ver o que você ganhou",
+    "until": "até {date}",
+    "claimed": "+{bits} BITS resgatados!",
+    "failed": "Não deu para resgatar os prêmios. Tente de novo."
+  },
   "header": {
     "title": "O Repositório",
     "subtitle": "Invoque novos devs para o seu time."

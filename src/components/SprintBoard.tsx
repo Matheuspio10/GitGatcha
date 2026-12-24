@@ -178,7 +178,7 @@ export function SprintBoard({ sprint, now, viewerId, event }: { sprint: SprintSt
           {sprint.last.winners.length > 0
             ? t('wonBy', { names: sprint.last.winners.map(w => w.username).join(', '), score: String(sprint.last.winners[0].score) })
             : t('nobody')}
-          {sprint.last.you && <> · {t('youFinished', { position: String(sprint.last.you.position) })}{sprint.last.you.rewardBits > 0 ? ` (+${sprint.last.you.rewardBits} BITS)` : ''}</>}
+          {sprint.last.you && <> · {t('youFinished', { position: String(sprint.last.you.position) })}{sprint.last.you.rewardBits > 0 ? ` (${t('prizeOf', { bits: sprint.last.you.rewardBits })})` : ''}</>}
         </p>
       )}
     </section>

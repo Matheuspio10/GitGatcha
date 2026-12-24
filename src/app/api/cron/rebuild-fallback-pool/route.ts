@@ -11,6 +11,7 @@ import { checkBackup } from '@/lib/backupHealth';
 import { usableReserve } from '@/lib/boosterReserve';
 import { sendAlert } from '@/lib/alertService';
 import { purgeOldEvents } from '@/lib/productEventService';
+import { purgeOldPrizes } from '@/lib/storedPrizeService';
 import { alertOnce } from '@/lib/failureAlertService';
 import { cronFailureText, describeError, reserveAlertText, type StepFailure } from '@/lib/failureAlert';
 
@@ -73,6 +74,7 @@ export async function GET(req: Request) {
   const sprintsClosed = await step('Sprints', maintainSprints);
   // Draws the Dev of the Week on the week's first run (otherwise the first visit does)
   await step('Dev da Semana', getFeaturedDevLogin);
+  const prizesPurged = await step('Limpeza dos prêmios', purgeOldPrizes);
   const eventsPurged = await step('Limpeza da medição', purgeOldEvents);
   // Living cards: a batch every day even without traffic (never throws)
   const livingCards = await refreshLivingCards({ batch: LIVING_CARD_CRON_BATCH, useSlot: false });
@@ -93,6 +95,7 @@ export async function GET(req: Request) {
     backup,
     seasonsClosed,
     sprintsClosed,
+    prizesPurged,
     eventsPurged,
     livingCards: livingCards && { refreshed: livingCards.refreshed, changed: livingCards.changed.length, missing: livingCards.missing.length },
     league,

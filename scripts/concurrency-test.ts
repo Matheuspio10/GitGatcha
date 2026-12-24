@@ -17,7 +17,12 @@ import { prisma } from '../src/lib/prisma';
 import { addBits } from '../src/lib/bitsLedger';
 import { ALL_PACKS } from '../src/lib/packDefinitions';
 import { GIFT_DAILY_SEND_LIMIT, GIFT_MIN_LEVEL } from '../src/lib/gifts';
-import { closeRound, copyLineups, saveLineup } from '../src/lib/leagueService';
+import { closeRound, copyLineups, noteLeagueVisit, saveLineup } from '../src/lib/leagueService';
+import { recordSeasonProgress } from '../src/lib/seasonService';
+import { closeDueSprints } from '../src/lib/sprintService';
+import { getStoredPrizes, purgeOldPrizes, storePrize } from '../src/lib/storedPrizeService';
+import { storedText } from '../src/lib/storedText';
+import { withUserLock } from '../src/lib/userLock';
 import { githubIdFromAvatar } from '../src/lib/devRemoval';
 import { TEAM_MISSION_POOL } from '../src/lib/missionUtils';
 import { LEAGUE_GROUP_CODE_ALPHABET, LEAGUE_GROUP_MAX_PER_PLAYER, LEAGUE_PARTICIPATION_BITS, leagueRewardFor } from '../src/lib/league';
@@ -424,7 +429,10 @@ async function testLeagueClose() {
     const lineups = await prisma.leagueLineup.findMany({ where: { roundId }, select: { userId: true, position: true, rewardBits: true } });
     const pos = (p: Player) => lineups.find(l => l.userId === p.id)?.position;
     check('ranked with ties', pos(players[0]) === 1 && pos(players[1]) === 2 && pos(players[2]) === 2);
+    check('nobody is paid by the close', await prisma.bitsTransaction.count({ where: { userId: { in: players.map(p => p.id) } } }) === 0);
     for (const [i, p] of players.entries()) {
+      const claims = await burst(4, () => call(p, 'POST', '/api/rewards/stored'));
+      check(`1 of 4 parallel claims pays (${p.username.slice(-2)})`, claims.filter(ok200).length === 1 && no500(claims), summary(claims));
       const rows = await prisma.bitsTransaction.findMany({ where: { userId: p.id, reason: 'league_reward' }, select: { amount: true } });
       const expected = LEAGUE_PARTICIPATION_BITS + leagueRewardFor(i === 0 ? 1 : 2);
       check(`paid once, ${expected} BITS (${p.username.slice(-2)})`, rows.length === 1 && rows[0].amount === expected, JSON.stringify(rows));
@@ -441,7 +449,8 @@ async function testLeagueGithub() {
   // Rounds long gone: the market made here is not the one of a real round
   const now = new Date('2019-06-05T12:00:00Z');
   const [first, second] = ['2019-06-10', '2019-06-17'];
-  await prisma.leagueRound.deleteMany({ where: { id: { in: [first, second] } } });
+  const more = ['2019-06-24', '2019-07-01'];
+  await prisma.leagueRound.deleteMany({ where: { id: { in: [first, second, ...more] } } });
   try {
     const cards = await prisma.card.findMany({ where: { removedAt: null, avatarUrl: { contains: 'avatars.githubusercontent.com/u/' } }, select: { id: true, avatarUrl: true }, orderBy: { id: 'asc' }, take: 40 });
     const linked = new Set((await prisma.account.findMany({ where: { provider: 'github' }, select: { providerAccountId: true } })).map(a => a.providerAccountId));
@@ -477,8 +486,70 @@ async function testLeagueGithub() {
     const repeated = await prisma.leagueLineup.findMany({ where: { roundId: second }, select: { userId: true } });
     check('only the valid lineup repeats', repeated.length === 1 && repeated[0].userId === dev.id, `${repeated.length} repeated`);
     check('repeating again adds nothing', (await copyLineups(round)) === 0);
+
+    // dev never opens the game: 2 repeats in all, then it stops, unless they visit
+    const next = (id: string) => ({ id, startsAt: new Date(`${id}T00:00:00Z`) });
+    const has = (id: string) => prisma.leagueLineup.count({ where: { roundId: id, userId: dev.id } });
+    for (const id of more) await prisma.leagueRound.create({ data: { id, startsAt: next(id).startsAt, endsAt: new Date(next(id).startsAt.getTime() + 7 * 24 * 3600_000) } });
+    await copyLineups(next(more[0]));
+    await copyLineups(next(more[1]));
+    check('without a visit it repeats twice and stops', await has(more[0]) === 1 && await has(more[1]) === 0);
+    await noteLeagueVisit(dev.id, new Date(`${more[1]}T12:00:00Z`));
+    await copyLineups(next(more[1]));
+    check('a visit after the round started does not put it back', await has(more[1]) === 0);
+    await noteLeagueVisit(dev.id, new Date(`${more[1]}T03:00:00Z`));
+    await copyLineups(next(more[1]));
+    check('a visit in time lets it go on', await has(more[1]) === 1);
   } finally {
-    await prisma.leagueRound.deleteMany({ where: { id: { in: [first, second] } } });
+    await prisma.leagueRound.deleteMany({ where: { id: { in: [first, second, ...more] } } });
+  }
+}
+
+async function testStoredPrizes() {
+  console.log('\nStored prizes: an absent player gets nothing until they claim');
+  // A Sprint from before anyone here had a card: only the players made below take part
+  const sprintId = 'daily:2019-06-05';
+  await prisma.sprint.deleteMany({ where: { id: sprintId } });
+  const theme = await prisma.sprint.findFirst({ where: { kind: 'daily' }, orderBy: { startsAt: 'desc' }, select: { theme: true } });
+  const language = theme!.theme.replace(/^lang:/, '');
+  const card = await prisma.card.findFirst({ where: { primaryLanguage: language }, select: { id: true } });
+  const [winner, late] = await Promise.all([makePlayer('pa', 0), makePlayer('pb', 0)]);
+  try {
+    if (!card) { check(`a ${language} card exists`, false); return; }
+    await prisma.userCard.create({ data: { userId: winner.id, cardId: card.id, createdAt: new Date('2019-01-01T00:00:00Z') } });
+    await prisma.sprint.create({ data: { id: sprintId, kind: 'daily', theme: theme!.theme, startsAt: new Date('2019-06-05T00:00:00Z'), endsAt: new Date('2019-06-06T00:00:00Z') } });
+    await Promise.all([1, 2, 3].map(() => closeDueSprints(new Date('2019-06-06T01:00:00Z'))));
+    const row = await prisma.storedPrize.findMany({ where: { userId: winner.id } });
+    check('3 parallel closes store one prize, for 7 days', row.length === 1 && row[0].expiresAt.toISOString() === '2019-06-13T12:00:00.000Z', `${row.length}`);
+    check('the balance did not move', (await ledgerMatches(winner)).ok && await prisma.bitsTransaction.count({ where: { userId: winner.id } }) === 0);
+    check('expired: not shown', (await getStoredPrizes(winner.id)).length === 0);
+    const expired = await call(winner, 'POST', '/api/rewards/stored');
+    check('expired: not paid', expired.status === 404, summary([expired]));
+    await prisma.storedPrize.updateMany({ where: { userId: winner.id }, data: { expiresAt: new Date(Date.now() - 29 * 86_400_000) } });
+    await purgeOldPrizes();
+    check('kept for 30 days after expiring', await prisma.storedPrize.count({ where: { userId: winner.id } }) === 1);
+    await prisma.storedPrize.updateMany({ where: { userId: winner.id }, data: { expiresAt: new Date(Date.now() - 31 * 86_400_000) } });
+    await purgeOldPrizes();
+    check('then forgotten', await prisma.storedPrize.count({ where: { userId: winner.id } }) === 0);
+
+    // The saved team climbs while its owner is away; the same rise in their own battle is paid at once
+    await withUserLock(late.id, tx => recordSeasonProgress(tx, late.id, 1250, true));
+    const promoted = await getStoredPrizes(late.id);
+    check('a promotion won while away waits', promoted.length > 0 && promoted.every(p => p.reason === 'rank_promotion') && await prisma.bitsTransaction.count({ where: { userId: late.id } }) === 0, `${promoted.length}`);
+    await withUserLock(winner.id, tx => recordSeasonProgress(tx, winner.id, 1250));
+    check('the same promotion in their own battle is paid at once', await prisma.bitsTransaction.count({ where: { userId: winner.id, reason: 'rank_promotion' } }) === promoted.length);
+
+    // Storing and claiming at the same time: nothing lost, nothing twice
+    await Promise.all([
+      ...Array.from({ length: 6 }, (_, i) => withUserLock(late.id, tx => storePrize(tx, `cc${RUN}:${i % 3}`, late.id, 100, 'battle_reward', storedText('openChallengeDetail')))),
+      ...Array.from({ length: 3 }, () => call(late, 'POST', '/api/rewards/stored')),
+    ]);
+    await call(late, 'POST', '/api/rewards/stored');
+    const total = promoted.reduce((sum, p) => sum + p.amount, 0) + 300;
+    const user = await prisma.user.findUnique({ where: { id: late.id }, select: { currency: true } });
+    check('claims and new prizes at once add up', user?.currency === total && (await ledgerMatches(late)).ok, `${user?.currency} of ${total}`);
+  } finally {
+    await prisma.sprint.deleteMany({ where: { id: sprintId } });
   }
 }
 
@@ -593,6 +664,7 @@ async function main() {
     await testTradeVersusGift();
     await testLeagueClose();
     await testLeagueGithub();
+    await testStoredPrizes();
     await testLeagueGroupJoin();
     await testTeamMissions();
     await testChallengeMissions();

@@ -98,7 +98,7 @@
     "crits": "Only C# cards land critical hits; otherwise damage varies through types, passives and Momentum."
   },
   "leagues": {
-    "intro": "League battles are against a computer team that follows the same restrictions as yours and never change your rating. Ranked is the exception: your opponent is the saved team of a player near your rating (they don't need to be online), and both ratings move. A saved team that holds earns its owner {defenseBits} BITS. Ranks: {ranks}. Seasons last a calendar month (UTC): the first time you reach a rank in a season pays {promotions} BITS, and at the end everyone who played PvP gets BITS for their peak rank ({seasonRewards}) before every rating moves halfway back to {startingRating}. Your first {placementBattles} rated battles of each season are placement battles: they move your rating {placementMult}× as much, so you quickly land where you belong.",
+    "intro": "League battles are against a computer team that follows the same restrictions as yours and never change your rating. Ranked is the exception: your opponent is the saved team of a player near your rating (they don't need to be online), and both ratings move. A saved team that holds earns its owner {defenseBits} BITS. That, the ranks your saved team reaches without you and the end-of-season prize wait {prizeDays} days in the Store for you to claim. Ranks: {ranks}. Seasons last a calendar month (UTC): the first time you reach a rank in a season pays {promotions} BITS, and at the end everyone who played PvP gets BITS for their peak rank ({seasonRewards}) before every rating moves halfway back to {startingRating}. Your first {placementBattles} rated battles of each season are placement battles: they move your rating {placementMult}× as much, so you quickly land where you belong.",
     "rewards": "Win: {winBits} BITS + {winXp} XP | Loss: {lossBits} BITS + {lossXp} XP",
     "entryFee": "| Entry fee: {fee} BITS (net {net} on a win, -{loss} on a loss)",
     "friendTitle": "Friend Challenges (PvP)",
@@ -109,7 +109,7 @@
     "towerTitle": "The Tower",
     "towerText": "{floors} floors of computer teams that get harder, with a mini-boss on floor {miniBossFloor} and a Legendary boss on floor {finalFloor}. Every Monday (UTC) the tower gets a language theme and new teams, the same for everyone; you see the next opponents before you fight. The first clear of each floor in a week pays {rewards} BITS. The weekly ranking orders players by highest floor, then fewest attempts.",
     "sprintsTitle": "Sprints",
-    "sprintsText": "Two competitions with a theme, with nothing to set up: when one ends, every player is scored by the power (ATK + DEF + HP) of their {teamSize} strongest cards of the theme. Only cards you had before the end count, and tied scores share the place (1, 1, 3). See them in Rankings → Sprints.",
+    "sprintsText": "Two competitions with a theme, with nothing to set up: when one ends, every player is scored by the power (ATK + DEF + HP) of their {teamSize} strongest cards of the theme. Only cards you had before the end count, and tied scores share the place (1, 1, 3). See them in Rankings → Sprints. Prizes wait {prizeDays} days in the Store for you to claim.",
     "dailySprint": "<b>{name}</b> (midnight to midnight UTC): one language, in rotation ({languages}). BITS: {legend}.",
     "weeklySprint": "<b>{name}</b> (Monday to Monday UTC): a family of languages ({families}). BITS: {legend}.",
     "eventsTitle": "Weekly events",
@@ -295,12 +295,12 @@
   },
   "devLeague": {
     "intro": "The <link>Dev League</link> is a weekly fantasy game with real developers: pick 5, and they score with what they actually did on GitHub that week.",
-    "round": "<b>Rounds:</b> Monday to Monday (UTC). You build next round's lineup during the current one; it locks when the round starts, and if you don't change it, the last one repeats while your GitHub is connected. Partial points update once a day; the round closes and pays {hours} hours after it ends (GitHub can show activity late).",
+    "round": "<b>Rounds:</b> Monday to Monday (UTC). You build next round's lineup during the current one; it locks when the round starts, and if you don't change it, the last one repeats while your GitHub is connected, for up to {repeats} rounds without you opening the game. Partial points update once a day; the round closes and pays {hours} hours after it ends (GitHub can show activity late).",
     "market": "<b>Market:</b> every developer who is a card in the game. Prices go from C$ {min} to C$ {max}: C$ {min} plus 1 for every {step} points of average weekly form over the last {weeks} weeks (rarity doesn't matter; it comes from followers, not activity). {size} different developers, budget C$ {budget}. Picking a team needs a connected GitHub account, and you can't pick yourself.",
     "scoring": "<b>Points per developer per week:</b> {rules}. At most {max} per developer. Private work only counts through active days.",
     "rule": "{what} {points} (up to {cap})",
     "captain": "<b>Captain and collection:</b> the captain's points count {times}×. Owning the card of a developer you picked adds {owned}% to their points ({shiny}% if it's Shiny).",
-    "prizes": "<b>Prizes:</b> {participation} BITS for every lineup, plus the global top: {top} (tied players share the place and the prize).",
+    "prizes": "<b>Prizes:</b> {participation} BITS for every lineup, plus the global top: {top} (tied players share the place and the prize). They wait {prizeDays} days in the Store.",
     "groups": "<b>Private leagues:</b> create one and share its code or invite link. Members are ranked on the lineups they already play: this round, and overall since the league began. They pay no extra BITS. Up to {members} players per league; you can be in {perPlayer} and run {owned}.",
     "data": "<b>Data:</b> GitHub's own contribution counts (commits on default branches, no forks). An account that no longer exists scores 0 and leaves the market.",
     "stats": {

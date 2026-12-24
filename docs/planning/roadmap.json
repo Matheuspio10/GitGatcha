@@ -295,7 +295,7 @@
       "id": "GG-ECON-001",
       "phase": "F1",
       "priority": "P1",
-      "status": "READY",
+      "status": "DONE",
       "type": "feature",
       "size": "P",
       "horizon": "7d",
@@ -315,7 +315,7 @@
       "player": "O prêmio vira motivo de volta: \"você tem 2 prêmios guardados, resgate\".",
       "solution": "O prêmio fica guardado por 7 dias e só entra no saldo quando a pessoa abre o jogo e resgata. Escalação da Liga repete no máximo 2 rodadas sem visita. Vale também para o que a defesa automática ganha.",
       "alternatives": "Exigir uma batalha na semana para pontuar.",
-      "tests": "Fechamento idempotente, resgate único e expiração.",
+      "tests": "storedPrizes.test.ts e o cenário testStoredPrizes em concurrency-test.ts: fechamento guarda uma vez, resgate paga uma vez, prêmio vence em 7 dias, escalação para depois de 2 repetições. Continuam imediatos o desafio que a pessoa mandou e o convite aceito.",
       "acceptance": [
         "Conta sem visita não recebe BITS",
         "Resgate paga uma vez",
@@ -1971,8 +1971,8 @@
       "topic": "Prêmio automático de Sprint, Liga e temporada",
       "options": "Automático ou por resgate",
       "recommendation": "Guardar 7 dias e pagar no resgate",
-      "status": "PENDENTE",
-      "answer": null
+      "status": "APROVADA",
+      "answer": "Guardar 7 dias e pagar no resgate (dono, 24/12/2026)"
     },
     {
       "id": "D-04",

@@ -3,6 +3,8 @@ import { Unbounded, Chakra_Petch, JetBrains_Mono, Caveat } from "next/font/googl
 import "./globals.css";
 import { Navbar } from "@/components/Navbar";
 import { getCurrentUser } from "@/lib/session";
+import { noteLeagueVisit } from "@/lib/leagueService";
+import { after } from "next/server";
 import { NextAuthProvider } from "@/components/Providers";
 import { LevelUpModal } from "@/components/LevelUpModal";
 import { SetupProfileModal } from "@/components/SetupProfileModal";
@@ -53,6 +55,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const [user, locale] = await Promise.all([getCurrentUser(), getLocale()]);
+  if (user) after(() => noteLeagueVisit(user.id));
 
   return (
     <html lang={locale} className="dark">

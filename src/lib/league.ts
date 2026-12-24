@@ -87,6 +87,8 @@ export function priceFromForm(form: number): number {
 // ─── Lineup ─────────────────────────────────────────────────────────────────
 
 export const LEAGUE_TEAM_SIZE = 5;
+/** A lineup nobody touches repeats this many rounds without a visit to the game, then stops. */
+export const LEAGUE_MAX_REPEATS = 2;
 /** The captain's points count this many times (L8). */
 export const LEAGUE_CAPTAIN_MULTIPLIER = 2;
 /** Owning the card of a picked developer (L3): +10%, +20% when it is Shiny. */

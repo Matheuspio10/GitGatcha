@@ -28,7 +28,7 @@ test('an automatic payment never counts as an action', () => {
 });
 
 test('opening a page is a visit, not an action', () => {
-  assert.deepStrictEqual([...ACTION_EVENTS].sort(), ['battle_finished', 'daily_finished', 'guest_pack_opened', 'pack_opened', 'share_clicked']);
+  assert.deepStrictEqual([...ACTION_EVENTS].sort(), ['battle_finished', 'daily_finished', 'guest_pack_opened', 'pack_opened', 'prize_claimed', 'share_clicked']);
   const panel = computePanel({ ...none, events: [ev('a:1', '2026-12-21', 'session_start'), ev('a:1', '2026-12-22', 'landing_view', 'x')] }, TODAY, 1);
   assert.strictEqual(panel.weeks[0].active, 0);
   assert.strictEqual(panel.funnel.visited, 1);

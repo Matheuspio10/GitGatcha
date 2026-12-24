@@ -73,7 +73,7 @@
     "friends": "Among friends",
     "noPlayers": "Nobody is playing this round yet.",
     "you": "you",
-    "last": "Last round ({date}): {points} pts, #{position} of {players}. +{bits} BITS."
+    "last": "Last round ({date}): {points} pts, #{position} of {players}. Prize: {bits} BITS."
   },
   "groups": {
     "intro": "Play against your friends: a private league ranks its members on the lineups they already play. No extra BITS, just bragging rights.",

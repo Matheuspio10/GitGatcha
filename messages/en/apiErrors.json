@@ -132,6 +132,7 @@
     "swapFailed": "Could not swap the mission"
   },
   "rewards": {
+    "nothingStored": "There is nothing waiting to be claimed",
     "claimFailed": "Failed to claim rewards"
   },
   "guest": {

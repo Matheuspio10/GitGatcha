@@ -10,7 +10,7 @@
 | Fase | Nome | Objetivo | Estado | Tarefas | Feitas |
 | --- | --- | --- | --- | ---: | ---: |
 | F0 | Auditoria | Saber o que existe, o que funciona e se alguém joga. | DONE | 1 | 1 |
-| F1 | Integridade e confiança | Nada que tenha prazo, risco de plataforma ou número enganoso continua aberto. | READY | 7 | 3 |
+| F1 | Integridade e confiança | Nada que tenha prazo, risco de plataforma ou número enganoso continua aberto. | READY | 7 | 4 |
 | F2 | Primeira sessão sem quebras | Um desconhecido vai da página inicial ao fim da primeira batalha no celular sem travar, sem perder o time e sem apanhar. | READY | 11 | 0 |
 | F3 | Porta de entrada: a sua carta | Digitar um @ e ver a própria carta em segundos, sem login, com uma história para contar. | PLANNED | 8 | 0 |
 | F4 | Repo do Dia | Um motivo de verdade para voltar amanhã: um repositório real por dia, igual para todos, vencível com time emprestado. | PLANNED | 3 | 1 |
@@ -40,7 +40,6 @@ flowchart LR
 | ---: | --- | --- | --- | --- | --- | --- | --- |
 | 3 | [GG-INFRA-001](#gg-infra-001) | Avisar se o backup falhar e testar uma restauração | P0 | P | 2027-02-21 | — | dono + agente |
 | 5 | [GG-ADMIN-001](#gg-admin-001) | Ser avisado quando algo quebra | P1 | P | Próximos 7 dias | — | agente |
-| 7 | [GG-ECON-001](#gg-econ-001) | Parar de pagar quem não joga | P1 | P | Próximos 7 dias | — | agente |
 | 8 | [GG-UI-001](#gg-ui-001) | Replay utilizável no celular | P1 | P | Próximos 7 dias | — | agente |
 | 9 | [GG-UI-002](#gg-ui-002) | Primeiros passos não podem cobrir o pack | P1 | P | Próximos 7 dias | — | agente |
 | 10 | [GG-UI-003](#gg-ui-003) | Manter o time e a ordem | P1 | P | Próximos 7 dias | — | agente |
@@ -74,7 +73,7 @@ flowchart LR
 | --- | --- | --- | --- | --- | --- |
 | D-01 | Nome público | Manter com risco, pedir permissão ou trocar antes de divulgar | Escolher um nome novo antes do soft launch | PENDENTE | — |
 | D-02 | Missões por atividade no GitHub | Remover, trocar ou manter | Trocar por missões dentro do jogo | APROVADA | Trocar por missões dentro do jogo (23/12/2026) |
-| D-03 | Prêmio automático de Sprint, Liga e temporada | Automático ou por resgate | Guardar 7 dias e pagar no resgate | PENDENTE | — |
+| D-03 | Prêmio automático de Sprint, Liga e temporada | Automático ou por resgate | Guardar 7 dias e pagar no resgate | APROVADA | Guardar 7 dias e pagar no resgate (dono, 24/12/2026) |
 | D-04 | Mecânica central | Repo do Dia, Hackathon, Liga Dev ou coleção | Repo do Dia, com o Hackathon como expansão | APROVADA | Repo do Dia (dono, 23/12/2026) |
 | D-05 | Sistemas sem uso | Remover, esconder por progresso ou manter | Esconder sem apagar dados: Forja, Ranked e Torre por progresso; Liga Dev, trocas, presentes e Sprints até haver população | PENDENTE | — |
 | D-06 | Portão do soft launch | Qual resultado manda seguir, iterar ou parar | Seguir com D1 ≥ 20% e D7 ≥ 6%; iterar uma vez se D1 ficar entre 10 e 20% ou se D7 ficar abaixo de 6%; com D1 abaixo de 10%, parar de adicionar recursos | PENDENTE | — |
@@ -199,7 +198,7 @@ flowchart LR
 
 #### GG-ECON-001
 
-**Parar de pagar quem não joga** · P1 · READY · feature · tamanho P · Próximos 7 dias · agente · decisão D-03
+**Parar de pagar quem não joga** · P1 · DONE · feature · tamanho P · Próximos 7 dias · agente · decisão D-03
 
 - **Por quê:** Desde 13/10 os Sprints pagaram 68.050 BITS em 654 prêmios a 13 contas, quase todas paradas. É nove vezes o saldo inicial de todos os jogadores.
 - **Para o jogador:** O prêmio vira motivo de volta: "você tem 2 prêmios guardados, resgate".
@@ -207,7 +206,7 @@ flowchart LR
 - **Alternativa:** Exigir uma batalha na semana para pontuar.
 - **Arquivos:** `src/lib/sprintService.ts`, `src/lib/leagueService.ts`, `src/lib/seasonService.ts`
 - **Pronto quando:** Conta sem visita não recebe BITS; Resgate paga uma vez; Mensagem de retorno mostra o que ficou guardado.
-- **Testes:** Fechamento idempotente, resgate único e expiração.
+- **Testes:** storedPrizes.test.ts e o cenário testStoredPrizes em concurrency-test.ts: fechamento guarda uma vez, resgate paga uma vez, prêmio vence em 7 dias, escalação para depois de 2 repetições. Continuam imediatos o desafio que a pessoa mandou e o convite aceito.
 - **Métrica:** BITS pagos a contas sem visita: 0.
 - **Risco:** Perder o efeito de surpresa.
 - **Depende de:** — · **Libera:** —

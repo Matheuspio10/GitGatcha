@@ -56,6 +56,7 @@
     "last": "{kind, select, daily {Última sprint diária} other {Última sprint semanal}} ({theme}):",
     "wonBy": "vencida por {names} ({score})",
     "nobody": "ninguém participou",
+    "prizeOf": "prêmio: {bits} BITS",
     "youFinished": "você terminou em #{position}"
   },
   "anonymous": "Anônimo"
