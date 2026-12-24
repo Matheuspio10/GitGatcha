@@ -4,7 +4,7 @@ import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { fetchGitHubUserStats } from '@/lib/githubService';
 import { getInvocationCost } from '@/lib/forgeService';
-import { apiError, readBody } from '@/lib/apiResponse';
+import { apiError, readBody, routeError } from '@/lib/apiResponse';
 import { z } from 'zod';
 import { isDevRemoved } from '@/lib/devRemovalService';
 
@@ -73,8 +73,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ success: true, wishlist });
   } catch (error) {
-    console.error('Wishlist POST error:', error);
-    return apiError('forge.wishlistAddFailed', 500);
+    return routeError(error, 'forge.wishlistAddFailed', 'POST /api/forge/wishlist');
   }
 }
 
@@ -102,7 +101,6 @@ export async function DELETE(req: Request) {
 
     return NextResponse.json({ success: true, wishlist });
   } catch (error) {
-    console.error('Wishlist DELETE error:', error);
-    return apiError('forge.wishlistRemoveFailed', 500);
+    return routeError(error, 'forge.wishlistRemoveFailed', 'DELETE /api/forge/wishlist');
   }
 }

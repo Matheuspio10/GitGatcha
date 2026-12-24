@@ -4,7 +4,7 @@ import { prisma } from '@/lib/prisma';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { withUserLock } from '@/lib/userLock';
-import { apiError, readBody } from '@/lib/apiResponse';
+import { apiError, readBody, routeError } from '@/lib/apiResponse';
 import { idSchema } from '@/lib/validation';
 import { z } from 'zod';
 
@@ -53,7 +53,6 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ success: true, updatedUserCard });
   } catch (error) {
-    console.error('Instant recover error:', error);
-    return apiError('common.internal', 500);
+    return routeError(error, 'common.internal', 'POST /api/collection/recover');
   }
 }

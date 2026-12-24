@@ -128,6 +128,6 @@ export async function POST(req: Request) {
   } catch (error) {
     if (error instanceof NoOpponentError) return apiError('battle.noOpponent', 503);
     if (error instanceof NoRankedOpponentError) return apiError('battle.noRankedOpponent', 503);
-    return routeError(error, 'battle.startFailed', 'Battle error');
+    return routeError(error, 'battle.startFailed', 'POST /api/battle');
   }
 }

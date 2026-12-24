@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import { apiError, readBody } from '@/lib/apiResponse';
+import { apiError, readBody, routeError } from '@/lib/apiResponse';
 import { z } from 'zod';
 
 /** The team builder's slots (global cardIds, up to 3; an empty team is fine). */
@@ -37,8 +37,7 @@ export async function GET() {
 
     return NextResponse.json({ activeCards });
   } catch (error) {
-    console.error('Fetch active team error:', error);
-    return apiError('team.fetchFailed', 500);
+    return routeError(error, 'team.fetchFailed', 'GET /api/team');
   }
 }
 
@@ -71,7 +70,6 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error('Update active team error:', error);
-    return apiError('team.updateFailed', 500);
+    return routeError(error, 'team.updateFailed', 'POST /api/team');
   }
 }

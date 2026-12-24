@@ -8,7 +8,7 @@ import { getPackById } from '@/lib/packDefinitions';
 import { InventoryItem } from '@/lib/xpService';
 import { enforceRateLimit } from '@/lib/rateLimit';
 import { activeEventPackId, isEventPackId } from '@/lib/weeklyEvents';
-import { apiError, readBody } from '@/lib/apiResponse';
+import { apiError, readBody, routeError } from '@/lib/apiResponse';
 import { packIdSchema } from '@/lib/validation';
 import { z } from 'zod';
 import { gameName, storedText } from '@/lib/storedText';
@@ -69,7 +69,6 @@ export async function POST(req: Request) {
       packId: pack.id,
     });
   } catch (error) {
-    console.error('Purchase error:', error);
-    return apiError('store.purchaseFailed', 500);
+    return routeError(error, 'store.purchaseFailed', 'POST /api/store/booster');
   }
 }

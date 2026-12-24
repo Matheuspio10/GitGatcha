@@ -18,7 +18,7 @@ export async function GET(req: Request) {
   try {
     return NextResponse.json(await giftOptions(userId, parsed.data));
   } catch (err) {
-    return routeError(err, 'gifts.loadFailed', 'Gift options error');
+    return routeError(err, 'gifts.loadFailed', 'GET /api/gifts');
   }
 }
 
@@ -44,6 +44,6 @@ export async function POST(req: Request) {
     const result = await sendGift(userId, body.data.cardId, body.data.toUsername);
     return NextResponse.json({ success: true, ...result });
   } catch (err) {
-    return routeError(err, 'gifts.failed', 'Gift error');
+    return routeError(err, 'gifts.failed', 'POST /api/gifts');
   }
 }

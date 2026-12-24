@@ -6,7 +6,7 @@ import { Prisma } from '@prisma/client';
 import { getSerializablePacks } from '@/lib/packDefinitions';
 import { InventoryItem } from '@/lib/xpService';
 import { withUserLock, asArray } from '@/lib/userLock';
-import { apiError } from '@/lib/apiResponse';
+import { apiError, routeError } from '@/lib/apiResponse';
 
 const LEGACY_ID_MAP: Record<string, string> = {
   'the-go-gophers': 'go-gophers',
@@ -83,7 +83,6 @@ export async function GET() {
 
     return NextResponse.json({ inventory: enrichedInventory });
   } catch (error) {
-    console.error('Inventory error:', error);
-    return apiError('inventory.fetchFailed', 500);
+    return routeError(error, 'inventory.fetchFailed', 'GET /api/inventory');
   }
 }

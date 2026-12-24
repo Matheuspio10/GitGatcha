@@ -1,13 +1,13 @@
 # Estado do projeto
 
-> Uma página para quem chega agora. Atualizar ao fim de cada rodada. Última atualização: **23/12/2026**.
+> Uma página para quem chega agora. Atualizar ao fim de cada rodada. Última atualização: **24/12/2026**.
 
 | | |
 |---|---|
-| **No ar** | git-gacha.vercel.app, na PR #83 (23/12/2026) |
+| **No ar** | git-gacha.vercel.app, na PR #84 (24/12/2026) |
 | **Fase** | F0 concluída. Em andamento: **F1**, com o protótipo do Repo do Dia adiantado (D-13) |
 | **Jogadores** | 20 contas de março. 1 conta com ação voluntária desde outubro. 0 cadastros novos |
-| **Testes** | 311 passam. Tipos e lint limpos |
+| **Testes** | 319 passam. Tipos e lint limpos |
 | **Prazo mais próximo** | **21/02/2027:** sem commits novos, o GitHub pode desativar o backup agendado |
 
 ## O que estamos tentando provar
@@ -17,7 +17,7 @@ Que alguém volta no dia seguinte por vontade própria. A aposta é o [Repo do D
 ## Próximas cinco tarefas
 
 1. **GG-INFRA-001:** backup que avisa quando falha. **Em teste:** falta o dono ligar o webhook e restaurar um backup com a chave dele ([`backup.md`](backup.md)).
-2. **GG-ADMIN-001:** aviso quando algo quebra. O envio já existe (`src/lib/alertService.ts`).
+2. **GG-ADMIN-001:** aviso quando algo quebra ([`alerts.md`](alerts.md)). **Em teste:** falta o dono ligar o webhook e um aviso real chegar.
 3. **GG-ANALYTICS-001:** medir quem volta.
 4. **GG-ECON-001:** conta sem visita não recebe BITS.
 5. **GG-UI-001:** replay utilizável no celular.

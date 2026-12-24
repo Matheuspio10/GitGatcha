@@ -77,6 +77,6 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ success: true, username, starterPack, guestCards });
   } catch (error) {
-    return routeError(error, 'user.setupFailed', 'Error setting username');
+    return routeError(error, 'user.setupFailed', 'POST /api/user/setup');
   }
 }

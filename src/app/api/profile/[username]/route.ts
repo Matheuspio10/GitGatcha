@@ -5,7 +5,7 @@ import { authOptions } from '@/lib/auth';
 import { getAchievementViews, syncAchievementsSafe } from '@/lib/achievementService';
 import { collectionProgress } from '@/lib/collections';
 import { equippedCosmetics } from '@/lib/cosmeticsService';
-import { apiError } from '@/lib/apiResponse';
+import { apiError, routeError } from '@/lib/apiResponse';
 import { isReplayLog, knockouts } from '@/lib/battleReplay';
 
 function computeWinStreak(battles: { winnerId: string | null }[], userId: string): number {
@@ -276,7 +276,6 @@ export async function GET(
         hasLegendaryBondPrestige,
     });
   } catch (error) {
-    console.error('Error fetching user profile:', error);
-    return apiError('common.internal', 500);
+    return routeError(error, 'common.internal', 'GET /api/profile/[username]');
   }
 }

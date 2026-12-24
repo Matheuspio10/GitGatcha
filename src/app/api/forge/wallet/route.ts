@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
-import { apiError } from '@/lib/apiResponse';
+import { apiError, routeError } from '@/lib/apiResponse';
 
 export async function GET() {
   try {
@@ -28,7 +28,6 @@ export async function GET() {
       wishlist: user.wishlist || []
     });
   } catch (error) {
-    console.error('Wallet fetch error:', error);
-    return apiError('forge.walletFailed', 500);
+    return routeError(error, 'forge.walletFailed', 'GET /api/forge/wallet');
   }
 }

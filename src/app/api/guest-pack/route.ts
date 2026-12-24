@@ -4,7 +4,7 @@ import { getCurrentUser } from '@/lib/session';
 import { enforceRateLimit, rateLimit, tooManyRequests } from '@/lib/rateLimit';
 import { refillBoosterReserve } from '@/lib/boosterService';
 import { GUEST_COOKIE, GUEST_PACK_ID, GUEST_PULL_TTL_DAYS, drawGuestPack, getGuestPull } from '@/lib/guestPack';
-import { apiError } from '@/lib/apiResponse';
+import { apiError, routeError } from '@/lib/apiResponse';
 
 // Covers a live draw on GitHub plus the reserve refill after the response
 export const maxDuration = 120;
@@ -43,7 +43,6 @@ export async function POST(req: Request) {
     after(() => refillBoosterReserve(null, GUEST_PACK_ID));
     return NextResponse.json({ pull, alreadyOpened: false });
   } catch (error) {
-    console.error('Guest pack error:', error);
-    return apiError('guest.openFailed', 503);
+    return routeError(error, 'guest.openFailed', 'POST /api/guest-pack', 503);
   }
 }

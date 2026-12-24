@@ -32,6 +32,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     if (!body.data?.userId) return apiError('leagueGroups.memberRequired');
     return NextResponse.json({ success: true, ...await removeMember(userId, id, body.data.userId) });
   } catch (err) {
-    return routeError(err, 'leagueGroups.failed', 'League group action error');
+    return routeError(err, 'leagueGroups.failed', 'POST /api/league/groups/[id]');
   }
 }

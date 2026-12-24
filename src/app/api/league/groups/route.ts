@@ -15,7 +15,7 @@ export async function GET() {
   try {
     return NextResponse.json(await listGroups(userId));
   } catch (err) {
-    return routeError(err, 'leagueGroups.loadFailed', 'League groups list error');
+    return routeError(err, 'leagueGroups.loadFailed', 'GET /api/league/groups');
   }
 }
 
@@ -40,6 +40,6 @@ export async function POST(req: Request) {
     const result = await createGroup(userId, name);
     return NextResponse.json({ success: true, ...result });
   } catch (err) {
-    return routeError(err, 'leagueGroups.failed', 'League group create error');
+    return routeError(err, 'leagueGroups.failed', 'POST /api/league/groups');
   }
 }

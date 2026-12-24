@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { prisma } from '@/lib/prisma';
-import { apiError } from '@/lib/apiResponse';
+import { apiError, routeError } from '@/lib/apiResponse';
 
 export const dynamic = 'force-dynamic';
 
@@ -86,7 +86,6 @@ export async function GET() {
       }
     });
   } catch (error) {
-    console.error('Error fetching friends:', error);
-    return apiError('common.internal', 500);
+    return routeError(error, 'common.internal', 'GET /api/friends');
   }
 }

@@ -80,3 +80,13 @@ export async function purgeStaleReserve(): Promise<number> {
     WHERE "createdAt" < NOW() - make_interval(days => ${RESERVE_MAX_AGE_DAYS}::int)
        OR "stats"->>'statVersion' IS DISTINCT FROM ${STAT_VERSION}`;
 }
+
+/** Draws ready to be handed out, in every booster. */
+export async function usableReserve(): Promise<number> {
+  return prisma.boosterReserve.count({
+    where: {
+      createdAt: { gt: new Date(Date.now() - RESERVE_MAX_AGE_DAYS * 86_400_000) },
+      stats: { path: ['statVersion'], equals: STAT_VERSION },
+    },
+  });
+}

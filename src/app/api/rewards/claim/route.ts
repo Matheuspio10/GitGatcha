@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { withUserLock } from '@/lib/userLock';
 import { authOptions } from '@/lib/auth';
-import { apiError } from '@/lib/apiResponse';
+import { apiError, routeError } from '@/lib/apiResponse';
 
 export async function POST() {
   try {
@@ -25,7 +25,6 @@ export async function POST() {
     return NextResponse.json({ success: true, message: 'Rewards claimed' });
 
   } catch (error) {
-    console.error('Error claiming rewards:', error);
-    return apiError('rewards.claimFailed', 500);
+    return routeError(error, 'rewards.claimFailed', 'POST /api/rewards/claim');
   }
 }

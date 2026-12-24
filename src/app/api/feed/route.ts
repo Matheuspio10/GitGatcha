@@ -12,6 +12,6 @@ export async function GET() {
   try {
     return NextResponse.json({ events: await getFriendsFeed(userId) });
   } catch (err) {
-    return routeError(err, 'friends.feedFailed', 'Feed error');
+    return routeError(err, 'friends.feedFailed', 'GET /api/feed');
   }
 }

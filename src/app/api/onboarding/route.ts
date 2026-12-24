@@ -57,6 +57,6 @@ export async function POST(req: Request) {
     }
     return NextResponse.json({ success: true, onboarding: await getOnboardingStatus(userId) });
   } catch (error) {
-    return routeError(error, 'onboarding.failed', 'Onboarding error');
+    return routeError(error, 'onboarding.failed', 'POST /api/onboarding');
   }
 }

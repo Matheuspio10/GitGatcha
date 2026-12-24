@@ -171,7 +171,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ success: true, battle });
 
   } catch (error) {
-    return routeError(error, 'challenge.createFailed', 'Challenge creation error');
+    return routeError(error, 'challenge.createFailed', 'POST /api/battle/challenge');
   }
 }
 
@@ -212,7 +212,6 @@ export async function GET() {
     return NextResponse.json({ incoming, outgoing });
 
   } catch (error) {
-    console.error('Challenge fetch error:', error);
-    return apiError('challenge.fetchFailed', 500);
+    return routeError(error, 'challenge.fetchFailed', 'GET /api/battle/challenge');
   }
 }

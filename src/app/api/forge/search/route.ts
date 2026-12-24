@@ -6,7 +6,7 @@ import { getSerializablePacks, storePacks } from '@/lib/packDefinitions';
 import { forgeCostFor, isFeaturedDev } from '@/lib/weeklyEvents';
 import { getFeaturedDevLogin } from '@/lib/weeklyEventService';
 import { enforceRateLimit } from '@/lib/rateLimit';
-import { apiError } from '@/lib/apiResponse';
+import { apiError, routeError } from '@/lib/apiResponse';
 import { isDevRemoved } from '@/lib/devRemovalService';
 
 export async function GET(req: Request) {
@@ -39,7 +39,6 @@ export async function GET(req: Request) {
 
     return NextResponse.json({ stats, cost, fullCost, featured, recommendedPacks });
   } catch (error) {
-    console.error('Search error:', error);
-    return apiError('forge.searchFailed', 500);
+    return routeError(error, 'forge.searchFailed', 'GET /api/forge/search');
   }
 }

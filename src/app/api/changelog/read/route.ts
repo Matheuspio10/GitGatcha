@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { prisma } from '@/lib/prisma';
 import { authOptions } from '@/lib/auth';
-import { apiError, readBody } from '@/lib/apiResponse';
+import { apiError, readBody, routeError } from '@/lib/apiResponse';
 import { idSchema } from '@/lib/validation';
 import { z } from 'zod';
 
@@ -43,7 +43,6 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ success: true, seenChangelogs: newSeen });
   } catch (error) {
-    console.error('Error marking changelogs as read:', error);
-    return apiError('common.internal', 500);
+    return routeError(error, 'common.internal', 'POST /api/changelog/read');
   }
 }

@@ -15,7 +15,7 @@ export async function GET() {
   try {
     return NextResponse.json(await listTrades(userId));
   } catch (err) {
-    return routeError(err, 'trades.loadFailed', 'Trades list error');
+    return routeError(err, 'trades.loadFailed', 'GET /api/trades');
   }
 }
 
@@ -42,6 +42,6 @@ export async function POST(req: Request) {
     const result = await proposeTrade(userId, body.data.toUsername, body.data.offered ?? [], body.data.requested ?? []);
     return NextResponse.json({ success: true, ...result });
   } catch (err) {
-    return routeError(err, 'trades.failed', 'Trade proposal error');
+    return routeError(err, 'trades.failed', 'POST /api/trades');
   }
 }

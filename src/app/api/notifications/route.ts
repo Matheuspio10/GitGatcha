@@ -6,7 +6,7 @@ import { asArray, asJson, withUserLock } from '@/lib/userLock';
 import { pruneNotifications, type StoredNotification } from '@/lib/notifications';
 import { playerName, storedText } from '@/lib/storedText';
 import { englishText } from '@/lib/storedTextEnglish';
-import { apiError, readBody } from '@/lib/apiResponse';
+import { apiError, readBody, routeError } from '@/lib/apiResponse';
 import { z } from 'zod';
 
 // The bell sends { notificationId, markAll }: one notification, or all of them
@@ -95,8 +95,7 @@ export async function GET() {
       pendingRewards: dbUser.pendingRewards || [] 
     });
   } catch (error) {
-    console.error('Error fetching notifications:', error);
-    return apiError('common.internal', 500);
+    return routeError(error, 'common.internal', 'GET /api/notifications');
   }
 }
 
@@ -141,7 +140,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ success: true, count: updatedNotifications.filter(n => !n.read).length });
 
   } catch (error) {
-    console.error('Error updating notifications:', error);
-    return apiError('notifications.updateFailed', 500);
+    return routeError(error, 'notifications.updateFailed', 'POST /api/notifications');
   }
 }

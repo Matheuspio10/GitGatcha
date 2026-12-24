@@ -28,6 +28,6 @@ export async function POST(req: Request) {
     const result = await saveLineup(userId, body.data.cardIds, body.data.captainId);
     return NextResponse.json({ success: true, ...result });
   } catch (err) {
-    return routeError(err, 'league.saveFailed', 'League lineup error');
+    return routeError(err, 'league.saveFailed', 'POST /api/league/lineup');
   }
 }

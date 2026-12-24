@@ -16,7 +16,7 @@ export async function GET(req: Request) {
     if (limited) return limited;
     return NextResponse.json(await devRemovalStatus(session.user.id));
   } catch (error) {
-    return routeError(error, 'common.internal', 'Dev removal status error');
+    return routeError(error, 'common.internal', 'GET /api/dev-removal');
   }
 }
 
@@ -37,6 +37,6 @@ export async function POST(req: Request) {
     const { login } = await removeDevForUser(session.user.id);
     return NextResponse.json({ success: true, login });
   } catch (error) {
-    return routeError(error, 'common.internal', 'Dev removal error');
+    return routeError(error, 'common.internal', 'POST /api/dev-removal');
   }
 }

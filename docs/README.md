@@ -39,6 +39,7 @@
 | [`architecture/DEV_CENTER.md`](architecture/DEV_CENTER.md) | Central de Desenvolvimento |
 | [`testing/QA_AND_PLAYTESTS.md`](testing/QA_AND_PLAYTESTS.md) | Testes, invariantes, roteiro de playtest |
 | [`backup.md`](backup.md) | Backup e restauração |
+| [`alerts.md`](alerts.md) | Avisos de falha para o dono |
 | [`i18n.md`](i18n.md) | Idiomas |
 
 ## Negócio
