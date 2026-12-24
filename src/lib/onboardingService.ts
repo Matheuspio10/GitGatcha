@@ -11,7 +11,9 @@ import {
   OnboardingStepId,
   OnboardingView,
   STARTER_PACK_ID,
+  STARTER_PACK_SOURCE,
   buildOnboardingView,
+  isStarterOpened,
   isStepDone,
   parseOnboardingState,
 } from './onboarding';
@@ -31,7 +33,7 @@ export async function startOnboarding(tx: Tx, userId: string): Promise<boolean> 
   const pack = getPackById(STARTER_PACK_ID);
   const inventory = asArray<InventoryItem>(user.inventory);
   if (pack) {
-    inventory.push({ packId: pack.id, packName: pack.name, acquiredAt: new Date().toISOString(), source: 'starter' });
+    inventory.push({ packId: pack.id, packName: pack.name, acquiredAt: new Date().toISOString(), source: STARTER_PACK_SOURCE });
   }
   const state: OnboardingState = { startedAt: new Date().toISOString(), claimed: [] };
   await tx.user.update({ select: { id: true }, where: { id: userId }, data: { inventory: asJson(inventory), onboarding: asJson(state) } });
@@ -39,12 +41,13 @@ export async function startOnboarding(tx: Tx, userId: string): Promise<boolean> 
 }
 
 async function readProgress(userId: string, state: OnboardingState) {
-  const [boosterCards, activeTeamCards, battles] = await Promise.all([
+  const [user, cards, activeTeamCards, battles] = await Promise.all([
+    prisma.user.findUnique({ where: { id: userId }, select: { inventory: true } }),
     prisma.userCard.count({ where: { userId, edition: { not: SIGNATURE_EDITION } } }),
     prisma.userCard.count({ where: { userId, inActiveTeam: true } }),
     prisma.battle.count({ where: { OR: [{ challengerId: userId }, { defenderId: userId }], status: 'COMPLETED' } }),
   ]);
-  return { boosterCards, activeTeamCards, battles, collectionSeen: !!state.collectionSeen };
+  return { starterOpened: isStarterOpened(asArray<InventoryItem>(user?.inventory), cards), activeTeamCards, battles, collectionSeen: !!state.collectionSeen };
 }
 
 export interface OnboardingStatus extends OnboardingView {

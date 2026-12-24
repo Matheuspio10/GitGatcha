@@ -68,6 +68,26 @@ body {
   }
 }
 
+/* Full attention (useFullAttention.ts): a pack is being opened, nothing else on the screen */
+body[data-focus] {
+  --bottom-nav-h: 0px;
+}
+body[data-focus] .hide-on-focus {
+  display: none;
+}
+/* A phone on its side: the site's header goes too, the height is all for the pack */
+@media (max-height: 480px) {
+  body[data-focus] header {
+    display: none;
+  }
+}
+@media (max-width: 767.98px), (max-height: 480px) {
+  body[data-focus] main {
+    padding-top: 0.25rem;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
 /* App background: near-black ink with two soft brand glows */
 .app-bg {
   background:

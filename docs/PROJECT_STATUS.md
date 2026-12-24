@@ -4,10 +4,10 @@
 
 | | |
 |---|---|
-| **No ar** | git-gacha.vercel.app, na PR #87 (24/12/2026) |
+| **No ar** | git-gacha.vercel.app, na PR #88 (24/12/2026) |
 | **Fase** | F0 concluída. **F1** pronta, fora dois passos do dono (webhook e restauração). Em andamento: **F2**, a primeira sessão no celular |
 | **Jogadores** | 20 contas de março. 1 conta com ação voluntária desde outubro. 0 cadastros novos |
-| **Testes** | 336 passam. Tipos e lint limpos |
+| **Testes** | 337 passam. Tipos e lint limpos |
 | **Prazo mais próximo** | **21/02/2027:** sem commits novos, o GitHub pode desativar o backup agendado |
 
 ## O que estamos tentando provar
@@ -18,9 +18,9 @@ Que alguém volta no dia seguinte por vontade própria. A aposta é o [Repo do D
 
 1. **GG-INFRA-001:** backup que avisa quando falha. **Em teste:** falta o dono ligar o webhook e restaurar um backup com a chave dele ([`backup.md`](backup.md)).
 2. **GG-ADMIN-001:** aviso quando algo quebra ([`alerts.md`](alerts.md)). **Em teste:** falta o dono ligar o webhook e um aviso real chegar.
-3. **GG-UI-002:** primeiros passos não cobrem o pack.
-4. **GG-UI-003:** manter o time e a ordem.
-5. **GG-BATTLE-001:** primeiras batalhas vencíveis.
+3. **GG-UI-003:** manter o time e a ordem.
+4. **GG-BATTLE-001:** primeiras batalhas vencíveis.
+5. **GG-BATTLE-002:** stamina que não pune quem quer jogar mais.
 
 Quem volta agora é medido por um comando: [`ANALYTICS.md`](product/ANALYTICS.md#9-painel-semanal).
 

@@ -155,7 +155,7 @@ export function Navbar({ username, currency: initialCurrency, userImage }: { use
       {username && (
         <nav
           aria-label={t('tabs.main')}
-          className="xl:hidden fixed inset-x-0 bottom-0 z-50 border-t border-white/[0.08] bg-ink-0/95 backdrop-blur pb-[env(safe-area-inset-bottom)]"
+          className="hide-on-focus xl:hidden fixed inset-x-0 bottom-0 z-50 border-t border-white/[0.08] bg-ink-0/95 backdrop-blur pb-[env(safe-area-inset-bottom)]"
         >
           <ul className="grid h-16 grid-cols-5">
             {TAB_BAR.map(tab => {

@@ -8,6 +8,8 @@ import { motion, AnimatePresence, animate, useReducedMotion, useMotionValue, use
 import { Sparkle, CaretLeft, CaretRight, FastForward } from '@phosphor-icons/react';
 import clsx from 'clsx';
 import { useTranslations } from 'next-intl';
+import { useFitHeight } from '@/lib/useFitHeight';
+import { useFullAttention } from '@/lib/useFullAttention';
 import {
   playCardFling,
   playCardReveal,
@@ -731,6 +733,9 @@ function StackCard({
 
 type Stage = 'pack' | 'tearing' | 'cards' | 'summary';
 
+/** Height of the pack and of the pile, with room for the cards under the top one. */
+const STAGE_HEIGHT = 440;
+
 export function BoosterReveal({
   cards,
   packDropFragments,
@@ -778,6 +783,11 @@ export function BoosterReveal({
   useEffect(() => clearTimers, [clearTimers]);
 
   useEffect(() => { preloadBoosterSounds(); }, []);
+
+  // Nothing over the pack, and the buttons on the screen without scrolling
+  useFullAttention();
+  const { rootRef, stageRef, scale } = useFitHeight<HTMLDivElement, HTMLDivElement>(STAGE_HEIGHT, stage === 'summary');
+  useEffect(() => { if (stage === 'summary') window.scrollTo({ top: 0 }); }, [stage]);
 
   const total = sortedCards.length;
   const currentCard = sortedCards[currentIndex] as RevealCard | undefined;
@@ -918,13 +928,14 @@ export function BoosterReveal({
       <motion.div
         initial={{ opacity: 0, y: 50 }}
         animate={{ opacity: 1, y: 0 }}
-        className="w-full max-w-7xl mx-auto space-y-12 z-20 pb-20 pt-10 px-4"
+        className="w-full max-w-7xl mx-auto space-y-6 sm:space-y-12 z-20 sm:pb-20 pt-6 sm:pt-10 px-4"
       >
         <div className="text-center">
-          <h2 className="text-5xl font-black text-white tracking-tight drop-shadow-[0_0_15px_rgba(255,255,255,0.5)] mb-3 uppercase">
+          <h2 className="text-3xl sm:text-5xl font-black text-white tracking-tight drop-shadow-[0_0_15px_rgba(255,255,255,0.5)] mb-3 uppercase">
             {t('summary.title')}
           </h2>
           <p className="text-slate-300 uppercase tracking-widest text-sm font-semibold">{t('summary.subtitle')}</p>
+          <p className="mt-3 font-bold text-yellow-500">+50 XP</p>
         </div>
 
         {packDropFragments && (
@@ -966,12 +977,12 @@ export function BoosterReveal({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: sortedCards.length * 0.1 + 0.3 }}
-          className="text-center pt-8"
+          // Always at hand: five cards are several phone screens tall
+          className="pointer-events-none sticky bottom-0 z-[60] -mx-4 bg-gradient-to-t from-ink-0 via-ink-0/85 to-transparent px-4 pt-10 pb-[calc(1rem+env(safe-area-inset-bottom))] text-center"
         >
-          <div className="mb-6 font-bold text-yellow-500">+50 XP</div>
           <button
             onClick={onComplete}
-            className="px-10 py-4 rounded-2xl bg-slate-100 hover:bg-white border border-white text-slate-900 font-extrabold tracking-[0.15em] text-sm uppercase transition-all shadow-[0_4px_20px_rgba(255,255,255,0.3),inset_0_2px_4px_rgba(255,255,255,1)] hover:shadow-[0_8px_30px_rgba(255,255,255,0.5)] hover:-translate-y-1 active:translate-y-0 active:shadow-md"
+            className="pointer-events-auto whitespace-nowrap px-6 py-3.5 sm:px-10 sm:py-4 rounded-2xl bg-slate-100 hover:bg-white border border-white text-slate-900 font-extrabold tracking-[0.15em] text-sm uppercase transition-all shadow-[0_4px_20px_rgba(255,255,255,0.3),inset_0_2px_4px_rgba(255,255,255,1)] hover:shadow-[0_8px_30px_rgba(255,255,255,0.5)] hover:-translate-y-1 active:translate-y-0 active:shadow-md"
           >
             {completeLabel ?? t('summary.addToCollection')}
           </button>
@@ -1003,7 +1014,7 @@ export function BoosterReveal({
       : null;
 
   return (
-    <div className="relative w-full max-w-5xl mx-auto flex flex-col items-center gap-5 py-4 overscroll-none">
+    <div ref={rootRef} className="relative w-full max-w-5xl mx-auto flex flex-col items-center gap-2 py-2 sm:gap-5 sm:py-4 [@media(max-height:480px)]:gap-2 [@media(max-height:480px)]:py-1 overscroll-none">
       {/* Legendary charge: dim the page */}
       <AnimatePresence>
         {suspense?.rarity === 'Legendary' && (
@@ -1046,7 +1057,8 @@ export function BoosterReveal({
       </div>
 
       {/* Stage */}
-      <div className="relative z-10 w-full min-h-[440px] flex items-center justify-center">
+      <div ref={stageRef} className="relative z-10 w-full" style={{ height: STAGE_HEIGHT * scale }}>
+      <div className="flex w-full origin-top items-center justify-center" style={{ height: STAGE_HEIGHT, transform: scale < 1 ? `scale(${scale})` : undefined }}>
         {inPack ? (
           <BoosterPack
             name={packName}
@@ -1104,24 +1116,25 @@ export function BoosterReveal({
           </>
         )}
       </div>
+      </div>
 
-      {/* Hint / caption */}
-      <div className="relative z-10 min-h-[48px] flex flex-col items-center justify-center gap-2 px-4 text-center">
+      {/* Hint / caption: the room of both, so the pile doesn't jump when a caption comes */}
+      <div className="relative z-10 min-h-[66px] [@media(max-height:480px)]:hidden flex flex-col items-center justify-center gap-2 px-4 text-center">
         {caption && (
           <div className={clsx('text-sm font-bold', currentCard?.isDuplicate ? 'text-rose-300' : 'text-emerald-300')}>{caption}</div>
         )}
-        <div className="text-slate-300 text-xs tracking-widest uppercase font-bold bg-slate-900/60 border border-white/10 px-6 py-3 rounded-full backdrop-blur-md shadow-[0_4px_20px_rgba(0,0,0,0.5)]">
+        <div className="text-slate-300 text-xs sm:tracking-widest uppercase font-bold bg-slate-900/60 border border-white/10 px-4 py-2 sm:px-6 sm:py-3 rounded-full backdrop-blur-md shadow-[0_4px_20px_rgba(0,0,0,0.5)]">
           {hint}
         </div>
       </div>
 
       {/* Controls */}
-      <div className="relative z-10 flex flex-wrap items-center justify-center gap-3 px-4">
+      <div className="relative z-10 flex items-center justify-center gap-2 sm:gap-3 sm:px-4">
         {inPack && (
           <button
             onClick={skipIntro}
             disabled={stage === 'tearing'}
-            className="px-5 py-2.5 rounded-full bg-slate-800/80 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-bold tracking-widest uppercase transition-colors disabled:opacity-40"
+            className="min-h-11 whitespace-nowrap px-3.5 sm:px-5 py-2.5 rounded-full bg-slate-800/80 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-bold sm:tracking-widest uppercase transition-colors disabled:opacity-40"
           >
             {t('skipIntro')}
           </button>
@@ -1130,14 +1143,14 @@ export function BoosterReveal({
           <button
             onClick={() => flingTop(-1)}
             disabled={!isCurrentRevealed || busy}
-            className="md:hidden px-5 py-2.5 rounded-full bg-slate-800 border border-slate-600 text-white text-xs font-bold tracking-widest uppercase shadow-lg transition-opacity disabled:opacity-0 disabled:pointer-events-none"
+            className="md:hidden min-h-11 whitespace-nowrap px-3.5 py-2.5 rounded-full bg-slate-800 border border-slate-600 text-white text-xs font-bold sm:tracking-widest uppercase shadow-lg transition-opacity disabled:opacity-0 disabled:pointer-events-none"
           >
             {currentIndex === total - 1 ? t('viewSummary') : t('nextCard')}
           </button>
         )}
         <button
           onClick={revealAll}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-indigo-600/90 hover:bg-indigo-500 border border-indigo-400/60 text-white text-xs font-black tracking-widest uppercase shadow-[0_0_18px_rgba(79,70,229,0.35)] transition-colors"
+          className="inline-flex min-h-11 items-center gap-2 px-4 sm:px-5 py-2.5 rounded-full bg-indigo-600/90 hover:bg-indigo-500 border border-indigo-400/60 text-white text-xs font-black sm:tracking-widest uppercase shadow-[0_0_18px_rgba(79,70,229,0.35)] transition-colors"
         >
           {t('revealAll')}{!inPack && unrevealedLeft > 0 ? ` (${unrevealedLeft})` : ''}
           <FastForward size={14} weight="bold" />

@@ -385,7 +385,7 @@
       "id": "GG-UI-002",
       "phase": "F2",
       "priority": "P1",
-      "status": "READY",
+      "status": "DONE",
       "type": "bug",
       "size": "P",
       "horizon": "7d",
@@ -404,7 +404,7 @@
       "why": "Na primeira abertura, a lista fica por cima do pack e os botões ficam atrás da barra de abas.",
       "player": "O melhor momento do jogo fica inteiro na tela.",
       "solution": "Esconder a lista durante abertura e batalha. Corrigir o passo \"Abra seu pack inicial\", que fica resgatável antes de abrir porque conta as cartas de visitante.",
-      "tests": "onboarding.test.ts com cartas de visitante; conferir em 375 px.",
+      "tests": "onboarding.test.ts, o cenário testStarterStep em concurrency-test.ts e o pack inicial aberto de verdade por contas novas em 320x568, 375x553, 375x667, 390x844, 667x375 e 1280x800. Falta um aparelho físico (GG-QA-001).",
       "acceptance": [
         "Nenhum elemento sobre o pack em 375 px",
         "\"Revelar todas\" visível sem rolar",
@@ -644,7 +644,7 @@
       "metric": "Relatos em playtest.",
       "why": "O saldo do topo sobe no turno 3 e entrega a vitória. Conquista e nível aparecem antes de virar a carta. No replay, a vida cai antes do golpe.",
       "player": "O suspense volta a funcionar.",
-      "solution": "Segurar saldo, conquistas e nível até o fim da revelação ou do replay. Vida e placar mudam no impacto.",
+      "solution": "Segurar saldo, conquistas e nível até o fim da revelação ou do replay. Vida e placar mudam no impacto. Na abertura de pack, conquistas e desejos já esperam o fim (GG-UI-002).",
       "tests": "Conferir no navegador com reprodução lenta.",
       "acceptance": [
         "Nada na tela revela o resultado antes do fim",
